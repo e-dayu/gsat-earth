@@ -1164,11 +1164,12 @@
       const CAS = stars.filter((s) => s.grp === 'cas');
 
       // ---------- 狀態 ----------
-      const DEF = { yaw: 215 * DEG, pitch: 17 * DEG, dist: 720, az: 0, alt: LAT + 6, zoomIn: 1 };
+      const DEF = { yaw: 180 * DEG, pitch: 8 * DEG, dist: 438,   // 從南方略高處往北看（西左、東右）
+                      az: 0, alt: LAT + 6, zoomIn: 1 };
       const state = {
         t: 0, playing: true, speed: 0.3,
         e: 0, eTarget: 0,
-        yaw: DEF.yaw, pitch: DEF.pitch, dist: DEF.dist, autoRotate: true,
+        yaw: DEF.yaw, pitch: DEF.pitch, dist: DEF.dist, autoRotate: false,
         az: DEF.az, alt: DEF.alt, zoomIn: DEF.zoomIn,
         look: null,                       // 視線補間目標 {az, alt, zoom}
         L: { rise: false, pole: false, axis: false, circles: false, cap: false },
@@ -1983,7 +1984,7 @@
         state.L.rise = false; state.L.pole = false;
         state.expo.on = false; state.zoomPolaris = false; state.earthFrame = false;
         state.yaw = DEF.yaw; state.pitch = DEF.pitch;
-        state.dist = clamp(DEF.dist / Math.pow(1.18, 3), 330, 1500);   // 重置後再放大 3 次（同右下「＋」）
+        state.dist = DEF.dist;
         state.playing = true;
         syncUI(); guide('out');
       });
@@ -2029,7 +2030,7 @@
         setMode('out');
         const L = state.L; L.rise = L.pole = L.axis = L.circles = L.cap = false;
         state.expo.on = false; state.expo.hours = 2; state.earthFrame = false;
-        state.t = 0; state.playing = true; state.speed = 0.3; state.autoRotate = true;
+        state.t = 0; state.playing = true; state.speed = 0.3; state.autoRotate = false;
         state.yaw = DEF.yaw; state.pitch = DEF.pitch; state.dist = DEF.dist;
         state.az = DEF.az; state.alt = DEF.alt; state.zoomIn = 1;
         syncUI(); guide('intro');
