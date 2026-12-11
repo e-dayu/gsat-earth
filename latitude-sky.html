@@ -928,8 +928,8 @@
             <button type="button" id="btn1" class="btn btn-gold">1. 緯度 θ</button>
             <button type="button" id="btn2" class="btn">2. 地平面與天頂</button>
             <button type="button" id="btn3" class="btn btn-coral">3. 視線平行自轉軸</button>
-            <button type="button" id="btnMulti" class="btn btn-mini">👥 多個觀測者</button>
             <button type="button" id="btn4" class="btn btn-emerald">4. 仰角＝緯度的道理</button>
+            <button type="button" id="btnMulti" class="btn btn-mini">👥 多個觀測者</button>
             <button type="button" id="btn5" class="btn btn-magenta">5. 南半球：天球南極</button>
           </div>
         </div>
@@ -1045,6 +1045,7 @@
     </section>
 
     <h2 class="section-heading"><span class="icon-box">✏️</span>自我檢查（先想，再點開看答案）</h2>
+    <p style="margin:-4px 0 14px;color:#fde68a;font-size:.95rem;line-height:1.7">📌 這類把觀念套進情境的應用題，是學測很愛出的方向——先自己想一遍，再點開對答案。</p>
     <section class="check-list">
       <details>
         <summary>1.（打鐵趁熱）位於北緯 23 度的地區，北極星仰角約為 A 度。A ＝？</summary>
@@ -1259,8 +1260,8 @@
           '⭐ 每個人的地平面都不一樣：換個緯度，地平面就跟著傾斜。'],
         s3: () => ['3. 看向北極星：視線平行自轉軸',
           state.latT >= 0
-            ? '北極星非常非常遠，所以在北半球任何地方，<strong>朝北方、且平行自轉軸</strong>的方向都能看到它（橘色虛線箭頭）。白色短線是地平面上的「北方」。'
-            : '你現在在南半球。自轉軸朝南指向<strong>天球南極</strong>；朝南、平行自轉軸的方向就是天球南極（橘色虛線箭頭）。北極星在地平面下，看不到。',
+            ? '北極星非常非常遠，所以在北半球任何地方，<strong>朝北方、且平行自轉軸</strong>的方向都能看到它（橘色虛線箭頭）。白色短線是地平面上的「北方」。<br>人的身高和地球半徑相比小到可以忽略，所以視線就從觀測者腳下（地表）畫起。'
+            : '你現在在南半球。自轉軸朝南指向<strong>天球南極</strong>；朝南、平行自轉軸的方向就是天球南極（橘色虛線箭頭）。北極星在地平面下，看不到。<br>人的身高和地球半徑相比小到可以忽略，所以視線就從觀測者腳下（地表）畫起。',
           '🎯 <strong>如何觀察互動：</strong>點「👥 多個觀測者」，不同緯度的人看極星，視線全都平行。'],
         multi: () => ['👥 多個觀測者',
           '四個不同緯度的觀測者，看極星的視線<strong>全部平行自轉軸</strong>。但每個人的地平面（白色短線）斜度不同，所以極星離地平面的高度各不相同：<strong>緯度越高，極星越高</strong>。',
@@ -1548,7 +1549,6 @@
         const hp = north ? Nh : mul(Nh, -1);                             // 地平面上朝極的方向
         const O = mul(n, ER);
         const H = ER * 0.2;
-        const eye = add(O, mul(n, H * 0.87));
 
         // 自轉軸與天球極
         arrow([0, 0, -1.05 * ER], [0, 0, -1.42 * ER], '#f87171', { w: 2.4, head: 11 });
@@ -1592,8 +1592,15 @@
         if (EL.sight || EL.proof) {
           addLine(segPts(O, add(O, mul(hp, ER * 0.75)), 10), { c: '#f8fafc', w: 2, aN: 1, aF: 0.7 });
           addText(add(O, mul(hp, ER * 0.8)), north ? '北方' : '南方', { dx: north ? -6 : 6, dy: north ? 0 : 0, align: north ? 'right' : 'left', size: 12.5, c: '#f8fafc' });
-          arrow(eye, add(eye, mul(pd, ER * 1.0)), '#fb923c', { dash: [6, 5], w: 1.8, head: 10 });
-          addText(add(eye, mul(pd, ER * 0.78)), north ? '視線→北極星（平行自轉軸）' : '視線→天球南極（平行自轉軸）', { dx: 10, size: 12, c: '#fed7aa' });
+          // 視線從腳下（地表）畫起：人的身高和地球半徑相比可以忽略
+          arrow(O, add(O, mul(pd, ER * 1.0)), '#fb923c', { dash: [6, 5], w: 1.8, head: 10 });
+          const sl = add(O, mul(pd, ER * 0.78));
+          const ly = north && !isMobile() ? -30 : 0;   // 北半球往上移，避開仰角標籤；南半球放下方
+          addText(sl, north ? '視線→北極星（平行自轉軸）' : '視線→天球南極（平行自轉軸）', { dx: 10, dy: ly, size: 12, c: '#fed7aa' });
+          if (!isMobile()) {   // 手機版畫面太窄，這段說明放在說明卡
+            addText(sl, '人的身高比地球半徑小太多，', { dx: 10, dy: ly + 17, size: 11, c: '#e2c9a8', bold: false });
+            addText(sl, '視線可看成從腳下（地表）出發', { dx: 10, dy: ly + 32, size: 11, c: '#e2c9a8', bold: false });
+          }
         }
         if (EL.proof) {
           const a = Math.abs(th);
@@ -1608,8 +1615,7 @@
             const n2 = [Math.cos(la * DEG), 0, Math.sin(la * DEG)], N2 = [-Math.sin(la * DEG), 0, Math.cos(la * DEG)];
             const O2 = mul(n2, ER), h2 = ER * 0.13;
             addLine(segPts(add(O2, mul(N2, ER * 0.22)), add(O2, mul(N2, -ER * 0.22)), 8), { c: '#e2e8f0', w: 1.4, aN: 0.9, aF: 0.6 });
-            const e2 = add(O2, mul(n2, h2 * 0.87));
-            arrow(e2, add(e2, mul(pd, ER * 0.72)), '#fdba74', { dash: [5, 5], w: 1.4, head: 8 });
+            arrow(O2, add(O2, mul(pd, ER * 0.72)), '#fdba74', { dash: [5, 5], w: 1.4, head: 8 });
             addFig(O2, n2, h2, (north ? '北緯 ' : '南緯 ') + la0 + '°', true);
           });
         }
