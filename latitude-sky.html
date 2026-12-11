@@ -1251,7 +1251,7 @@
       const G = {
         intro: () => ['🧭 不同緯度的天空',
           '在台灣，北極星掛在北方天空約 23.5° 高；換到別的緯度，它的高度會變。為什麼？<br>請依序點下方 <strong>1 → 7 號按鈕</strong>：A 排是課本的「圖解通」地球剖面圖，B 排帶你站到地面親眼看。',
-          '🎯 <strong>如何觀察互動：</strong>拖曳旋轉、滾輪或雙指縮放。隨時拖 C 排的<strong>緯度滑桿</strong>換個地方站。'],
+          '🎯 <strong>如何觀察互動：</strong>拖曳旋轉、滾輪或雙指縮放，右鍵或兩指拖曳平移。隨時拖 C 排的<strong>緯度滑桿</strong>換個地方站。'],
         s1: () => ['1. 緯度 θ 是什麼？',
           '從<strong>地心</strong>畫一條線到觀測者，這條線和<strong>赤道面</strong>的夾角就是<strong>緯度 θ</strong>（綠色角）。在赤道以北叫北緯、以南叫南緯。',
           '🎯 <strong>如何觀察互動：</strong>拖 C 排的緯度滑桿，觀測者沿著地球表面移動，綠色角度跟著變。'],
@@ -1299,6 +1299,8 @@
       function guide(key, quiet) { state.guideKey = key; const g = G[key](); showGuide(g[0], g[1], g[2], quiet); }
 
       // ---------- 攝影機 ----------
+      // 平移畫面：滑鼠右鍵拖曳、平板兩指同時移動；按「重置」歸零
+      const pan = { x: 0, y: 0 };
       function curCam() { return state.cams[state.scene]; }
       function updateCam() {
         const sky = state.scene === 'sky';
@@ -1322,6 +1324,7 @@
         cam.F = lerp(FO, FI, e);
         cam.cx = (free.x0 + free.x1) / 2;
         cam.cy = (free.y0 + free.y1) / 2 + lerp(sky ? 6 : (mobE ? 30 : 10), 0, e);
+        cam.cx += pan.x * (1 - e); cam.cy += pan.y * (1 - e);   // 站在地面看時不平移
         cam.zc = -dot(cam.pos, cam.f);
         cam.camH = cam.pos;
       }
@@ -1947,7 +1950,7 @@
       // ---------- 場景與視角 ----------
       function setScene(s, inside) {
         const changed = state.scene !== s;
-        if (changed) { state.scene = s; state.fade = 1; }
+        if (changed) { state.scene = s; state.fade = 1; pan.x = 0; pan.y = 0; }
         if (s === 'sky') {
           const want = inside ? 1 : 0;
           if (inside) {
@@ -1964,6 +1967,7 @@
         else { const cs = curCam(); cs.dist = clamp(cs.dist / k, state.scene === 'earth' ? 300 : 330, 1800); }
       }
       function resetView() {
+        pan.x = 0; pan.y = 0;
         if (state.scene === 'earth') Object.assign(state.cams.earth, DEFE);
         else if (state.eTarget === 1) state.look = { az: faceAz(), alt: lookAlt(), zoom: 1 };
         else Object.assign(state.cams.sky, DEFS);
@@ -1974,7 +1978,8 @@
       const pinchDist = () => { const a = Array.from(ptrs.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
       canvas.addEventListener('pointerdown', (ev) => {
         try { canvas.setPointerCapture(ev.pointerId); } catch (err) { /* 合成事件沒有 pointer 可捕捉 */ }
-        ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        // 滑鼠右鍵（或中鍵）＝平移；左鍵＝旋轉
+        ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY, pan: ev.pointerType === 'mouse' && ev.button !== 0 });
         state.dragging = true;
         if (ptrs.size === 2) pinch0 = pinchDist();
       });
@@ -1983,12 +1988,15 @@
         if (!p) return;
         const dx = ev.clientX - p.x, dy = ev.clientY - p.y;
         p.x = ev.clientX; p.y = ev.clientY;
-        if (ptrs.size === 2) {
+        const canPan = !(state.scene === 'sky' && state.eTarget === 1);
+        if (ptrs.size === 2) {   // 兩指：張合＝縮放，同時移動＝平移（中點移動量＝每指位移的一半）
           const d = pinchDist();
           if (pinch0 > 0 && d > 0) zoomBy(d / pinch0);
           pinch0 = d;
+          if (canPan) { pan.x += dx / 2; pan.y += dy / 2; }
           return;
         }
+        if (p.pan) { if (canPan) { pan.x += dx; pan.y += dy; } return; }
         if (state.scene === 'sky' && state.eTarget === 1) {
           if (state.e < 1) return;
           state.look = null; state.dragLook = true;
@@ -2003,6 +2011,7 @@
       });
       const endPtr = (ev) => { ptrs.delete(ev.pointerId); if (ptrs.size === 0) state.dragging = false; pinch0 = 0; };
       canvas.addEventListener('pointerup', endPtr);
+      canvas.addEventListener('contextmenu', (ev) => ev.preventDefault());
       canvas.addEventListener('pointercancel', endPtr);
       canvas.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0 ? 1.1 : 1 / 1.1); }, { passive: false });
 
@@ -2129,6 +2138,7 @@
         syncUI(); guide('all');
       });
       B.btnResetAll.addEventListener('click', () => {
+        pan.x = 0; pan.y = 0;
         setScene('earth');
         const EL = state.EL; EL.lat = EL.hor = EL.sight = EL.proof = EL.multi = false;
         Object.assign(state.cams.earth, DEFE); Object.assign(state.cams.sky, DEFS);

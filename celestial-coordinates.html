@@ -877,7 +877,7 @@
             請依序點擊下方 <strong>1 → 6 號按鈕</strong>，親眼看著地球自轉軸延伸出「天球北／南極」、赤道延伸出「天球赤道」，再加入傾斜 23.5° 的「黃道」與「地心⇄日心無縫轉換」！
           </div>
           <div class="guide-tip" id="guideTip">
-            🎯 <strong>如何觀察互動：</strong>拖曳畫面旋轉 3D 空間、滾輪或雙指縮放，也可點右下「🗺️ 北極俯視」對照考卷 2D 視角！
+            🎯 <strong>如何觀察互動：</strong>拖曳畫面旋轉 3D 空間、滾輪或雙指縮放、右鍵或兩指拖曳平移，也可點右下「🗺️ 北極俯視」對照考卷 2D 視角！
           </div>
         </aside>
 
@@ -1555,13 +1555,16 @@
         return { x: x1, y: y2, z: z2 };
       }
 
+      // 平移畫面：滑鼠右鍵拖曳、平板兩指同時移動；按「重置」歸零
+      const pan = { x: 0, y: 0 };
+      function canPan() { return true; }
       function projectCameraSpace(c) {
         const depth = camera.dist - c.z;
         if (depth <= 25) return null;
         const scale = camera.focal / depth;
         return {
-          x: width * 0.5 + c.x * scale,
-          y: height * 0.50 - c.y * scale,
+          x: width * 0.5 + pan.x + c.x * scale,
+          y: height * 0.50 + pan.y - c.y * scale,
           z: c.z,
           depth: depth,
           scale: scale
@@ -1817,6 +1820,7 @@
       }
 
       function resetView3D() {
+        pan.x = 0; pan.y = 0;
         camera.targetYaw = shortestAngleTarget(camera.yaw, DEFAULT_CAM.yaw);
         camera.targetPitch = DEFAULT_CAM.pitch;
         camera.targetDist = DEFAULT_CAM.cameraDist;
@@ -2857,18 +2861,33 @@
         showAngleHud(false);
       }
 
+      let panDrag = null;   // 右鍵（或中鍵）拖曳＝平移
       canvas.addEventListener('mousedown', e => {
-        if (e.button !== 0) return;
+        if (e.button === 2 || e.button === 1) {
+          e.preventDefault();
+          if (canPan()) panDrag = { x: e.clientX, y: e.clientY };
+          return;
+        }
+        if (e.button !== 0) return; // 左鍵旋轉
         startDrag(e.clientX, e.clientY);
       });
-      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
-      window.addEventListener('mouseup', endDrag);
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      window.addEventListener('mousemove', e => {
+        if (panDrag) {
+          pan.x += e.clientX - panDrag.x; pan.y += e.clientY - panDrag.y;
+          panDrag.x = e.clientX; panDrag.y = e.clientY;
+          return;
+        }
+        moveDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => { panDrag = null; endDrag(); });
 
       canvas.addEventListener('wheel', e => {
         e.preventDefault();
         adjustZoom(e.deltaY * 0.45);
       }, { passive: false });
 
+      const touchMid = (e) => ({ x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 });
       canvas.addEventListener('touchstart', e => {
         if (e.touches.length === 1) {
           e.preventDefault();
@@ -2880,6 +2899,7 @@
             e.touches[0].clientX - e.touches[1].clientX,
             e.touches[0].clientY - e.touches[1].clientY
           );
+          state.pinchMid = touchMid(e);
           showAngleHud(true);
         }
       }, { passive: false });
@@ -2898,6 +2918,9 @@
             adjustZoom((state.pinchDist - curDist) * 2.2);
           }
           state.pinchDist = curDist;
+          const m = touchMid(e);   // 兩指同時移動＝平移
+          if (state.pinchMid && canPan()) { pan.x += m.x - state.pinchMid.x; pan.y += m.y - state.pinchMid.y; }
+          state.pinchMid = m;
         }
       }, { passive: false });
 
@@ -2905,6 +2928,7 @@
         const wasDragging = state.isDragging;
         endDrag();
         state.pinchDist = 0;
+        state.pinchMid = null;
         // 雙指縮放沒有經過 endDrag，要另外把 HUD 從「拖曳調整中」放回 3 秒自動隱藏
         if (!wasDragging && state.angleHudVisible) showAngleHud(false);
       }
@@ -3178,7 +3202,7 @@
           showCanvasGuide(
             '🧭 初始天球空間',
             '請依序點擊下方 <strong>1 → 6 號按鈕</strong>，親眼看著地球自轉軸延伸出「天球北／南極」、赤道延伸出「天球赤道」，再加入傾斜 23.5° 的「黃道」與「地心⇄日心無縫轉換」！',
-            '🎯 <strong>如何觀察互動：</strong>拖曳畫面旋轉 3D 空間、滾輪或雙指縮放，也可點右下「🗺️ 北極俯視」對照考卷 2D 視角！',
+            '🎯 <strong>如何觀察互動：</strong>拖曳畫面旋轉 3D 空間、滾輪或雙指縮放、右鍵或兩指拖曳平移，也可點右下「🗺️ 北極俯視」對照考卷 2D 視角！',
             true
           );
         });

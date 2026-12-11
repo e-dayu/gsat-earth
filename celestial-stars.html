@@ -899,7 +899,7 @@
           <button type="button" class="angle-copy-btn" id="btnCopyAngle">📋 一鍵複製角度</button>
         </div>
 
-        <div class="canvas-hint">🖱️ 左鍵拖曳旋轉 · 滾輪／雙指縮放</div>
+        <div class="canvas-hint">🖱️ 左鍵旋轉 · 右鍵平移 · 滾輪縮放｜兩指縮放、平移</div>
 
         <div class="canvas-fab">
           <button type="button" id="fabZoomIn" class="fab-btn" title="放大">＋</button>
@@ -1713,6 +1713,9 @@
       // =========================================================================
       // 3D 座標轉換與透視投影核心
       // =========================================================================
+      // 平移畫面：滑鼠右鍵拖曳、平板兩指同時移動；按「重置」歸零
+      const pan = { x: 0, y: 0 };
+      function canPan() { return state.view !== 'earth'; }
       function transform3D(p) {
         const x = p.x - cam.cx;
         const y = p.y - cam.cy;
@@ -1729,8 +1732,8 @@
 
         const scale = cam.f / depth;
         return {
-          x: width * 0.5 + x1 * scale,
-          y: height * 0.5 + cam.oy - y2 * scale,
+          x: width * 0.5 + pan.x * (1 - state.e) + x1 * scale,
+          y: height * 0.5 + pan.y * (1 - state.e) + cam.oy - y2 * scale,
           z: z2,
           depth: depth,
           scale: scale
@@ -1958,6 +1961,7 @@
       }
 
       function resetView() {
+        pan.x = 0; pan.y = 0;
         const def = SCENE_CAM[state.scene];
         if (state.view === 'earth') {
           applyEarthLook(false);
@@ -1978,6 +1982,7 @@
       }
 
       function setScene(s) {
+        pan.x = 0; pan.y = 0;
         if (!SCENE_CAM[s]) return;
         state.scene = s;
         state.view = '3d';
@@ -2035,7 +2040,7 @@
         if (canvasHint) {
           canvasHint.textContent = state.view === 'earth'
             ? '🖱️ 拖曳＝轉頭看四周 · 滾輪／雙指＝望遠'
-            : '🖱️ 左鍵拖曳旋轉 · 滾輪／雙指縮放';
+            : '🖱️ 左鍵旋轉 · 右鍵平移 · 滾輪縮放｜兩指縮放、平移';
         }
       }
 
@@ -3360,18 +3365,33 @@
         showAngleHud(false);
       }
 
+      let panDrag = null;   // 右鍵（或中鍵）拖曳＝平移
       canvas.addEventListener('mousedown', e => {
-        if (e.button !== 0) return;
+        if (e.button === 2 || e.button === 1) {
+          e.preventDefault();
+          if (canPan()) panDrag = { x: e.clientX, y: e.clientY };
+          return;
+        }
+        if (e.button !== 0) return; // 左鍵旋轉
         startDrag(e.clientX, e.clientY);
       });
-      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
-      window.addEventListener('mouseup', endDrag);
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      window.addEventListener('mousemove', e => {
+        if (panDrag) {
+          pan.x += e.clientX - panDrag.x; pan.y += e.clientY - panDrag.y;
+          panDrag.x = e.clientX; panDrag.y = e.clientY;
+          return;
+        }
+        moveDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => { panDrag = null; endDrag(); });
 
       canvas.addEventListener('wheel', e => {
         e.preventDefault();
         adjustZoom(e.deltaY * 0.45);
       }, { passive: false });
 
+      const touchMid = (e) => ({ x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 });
       canvas.addEventListener('touchstart', e => {
         if (e.touches.length === 1) {
           e.preventDefault();
@@ -3383,6 +3403,7 @@
             e.touches[0].clientX - e.touches[1].clientX,
             e.touches[0].clientY - e.touches[1].clientY
           );
+          state.pinchMid = touchMid(e);
           showAngleHud(true);
         }
       }, { passive: false });
@@ -3401,6 +3422,9 @@
             adjustZoom((state.pinchDist - curDist) * 2.2);
           }
           state.pinchDist = curDist;
+          const m = touchMid(e);   // 兩指同時移動＝平移
+          if (state.pinchMid && canPan()) { pan.x += m.x - state.pinchMid.x; pan.y += m.y - state.pinchMid.y; }
+          state.pinchMid = m;
         }
       }, { passive: false });
 
@@ -3408,6 +3432,7 @@
         endDrag();
         state.isDragging = false;
         state.pinchDist = 0;
+        state.pinchMid = null;
         showAngleHud(false);
       }
       canvas.addEventListener('touchend', endTouch);

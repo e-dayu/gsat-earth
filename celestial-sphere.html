@@ -736,7 +736,7 @@
           <button type="button" class="angle-copy-btn" id="btnCopyAngle">📋 一鍵複製角度</button>
         </div>
 
-        <div class="canvas-hint">🖱️ 左鍵拖曳旋轉 · 滾輪／雙指縮放</div>
+        <div class="canvas-hint">🖱️ 左鍵旋轉 · 右鍵平移 · 滾輪縮放｜兩指縮放、平移</div>
 
         <!-- 右下角懸浮操作鈕 -->
         <div class="canvas-fab">
@@ -1035,6 +1035,9 @@
       // =========================================================================
       // 3D 座標轉換與透視投影核心
       // =========================================================================
+      // 平移畫面：滑鼠右鍵拖曳、平板兩指同時移動；按「重置」歸零
+      const pan = { x: 0, y: 0 };
+      function canPan() { return true; }
       function transform3D(p) {
         const cosY = Math.cos(camera.yaw);
         const sinY = Math.sin(camera.yaw);
@@ -1052,8 +1055,8 @@
 
         const scale = camera.focal / depth;
         return {
-          x: width * 0.5 + x1 * scale,
-          y: height * 0.50 - y2 * scale,
+          x: width * 0.5 + pan.x + x1 * scale,
+          y: height * 0.50 + pan.y - y2 * scale,
           z: z2,
           depth: depth,
           scale: scale
@@ -1255,6 +1258,7 @@
       }
 
       function resetView3D() {
+        pan.x = 0; pan.y = 0;
         foldYaw(INIT_YAW);
         camera.targetYaw = INIT_YAW;
         camera.targetPitch = INIT_PITCH;
@@ -1866,18 +1870,33 @@
         showAngleHud(false); // 放開後保留面板，方便點擊一鍵複製
       }
 
+      let panDrag = null;   // 右鍵（或中鍵）拖曳＝平移
       canvas.addEventListener('mousedown', e => {
-        if (e.button !== 0) return; // 僅滑鼠左鍵
+        if (e.button === 2 || e.button === 1) {
+          e.preventDefault();
+          if (canPan()) panDrag = { x: e.clientX, y: e.clientY };
+          return;
+        }
+        if (e.button !== 0) return; // 左鍵旋轉
         startDrag(e.clientX, e.clientY);
       });
-      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
-      window.addEventListener('mouseup', endDrag);
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      window.addEventListener('mousemove', e => {
+        if (panDrag) {
+          pan.x += e.clientX - panDrag.x; pan.y += e.clientY - panDrag.y;
+          panDrag.x = e.clientX; panDrag.y = e.clientY;
+          return;
+        }
+        moveDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => { panDrag = null; endDrag(); });
 
       canvas.addEventListener('wheel', e => {
         e.preventDefault();
         adjustZoom(e.deltaY * 0.45);
       }, { passive: false });
 
+      const touchMid = (e) => ({ x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 });
       canvas.addEventListener('touchstart', e => {
         if (e.touches.length === 1) {
           e.preventDefault();
@@ -1889,6 +1908,7 @@
             e.touches[0].clientX - e.touches[1].clientX,
             e.touches[0].clientY - e.touches[1].clientY
           );
+          state.pinchMid = touchMid(e);
           showAngleHud(true);
         }
       }, { passive: false });
@@ -1907,12 +1927,16 @@
             adjustZoom((state.pinchDist - curDist) * 2.2);
           }
           state.pinchDist = curDist;
+          const m = touchMid(e);   // 兩指同時移動＝平移
+          if (state.pinchMid && canPan()) { pan.x += m.x - state.pinchMid.x; pan.y += m.y - state.pinchMid.y; }
+          state.pinchMid = m;
         }
       }, { passive: false });
 
       canvas.addEventListener('touchend', () => {
         endDrag();
         state.pinchDist = 0;
+        state.pinchMid = null;
       });
 
       // =========================================================================
