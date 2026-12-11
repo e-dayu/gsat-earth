@@ -662,6 +662,7 @@
             <div class="angle-row"><span>Pitch (俯仰角)</span><strong id="valPitch">-2.3° (-0.04)</strong></div>
             <div class="angle-row"><span>Zoom / 距離</span><strong id="valZoom">1.17x (530)</strong></div>
           </div>
+          <button type="button" class="angle-copy-btn" id="btnAutoRotate" style="margin-bottom:6px">⏸ 暫停自動旋轉</button>
           <button type="button" class="angle-copy-btn" id="btnCopyAngle">📋 一鍵複製角度</button>
         </div>
 
@@ -814,6 +815,7 @@
       const angleHudStatus = document.getElementById('angleHudStatus');
       const btnCloseAngleHud = document.getElementById('btnCloseAngleHud');
       const btnCopyAngle = document.getElementById('btnCopyAngle');
+      const btnAutoRotate = document.getElementById('btnAutoRotate');
       const valYaw = document.getElementById('valYaw');
       const valPitch = document.getElementById('valPitch');
       const valZoom = document.getElementById('valZoom');
@@ -867,7 +869,9 @@
         lastX: 0,
         lastY: 0,
         pinchDist: 0,
-        angleHudVisible: false
+        angleHudVisible: false,
+        autoRotate: true,   // 預設讓水平角緩緩轉動
+        hudHover: false
       };
 
       function normalize3(x, y, z) {
@@ -1014,8 +1018,30 @@
       // =========================================================================
       // 即時視角數值 HUD 更新與一鍵複製
       // =========================================================================
+      // 視角面板：出現後 3 秒自動隱藏（拖曳中或滑鼠停在面板上時不隱藏）
+      const HUD_HIDE_MS = 3000;
+      let hudHideTimer = null;
+
+      function hideAngleHud() {
+        state.angleHudVisible = false;
+        if (angleHud) angleHud.classList.remove('visible', 'dragging');
+      }
+
+      function scheduleHudHide() {
+        clearTimeout(hudHideTimer);
+        hudHideTimer = setTimeout(() => {
+          if (state.isDragging || state.hudHover) { scheduleHudHide(); return; }
+          hideAngleHud();
+        }, HUD_HIDE_MS);
+      }
+
+      function syncAutoRotateBtn() {
+        if (btnAutoRotate) btnAutoRotate.textContent = state.autoRotate ? '⏸ 暫停自動旋轉' : '▶ 繼續自動旋轉';
+      }
+
       function showAngleHud(isDraggingNow) {
         if (!angleHud) return;
+        if (isDraggingNow) clearTimeout(hudHideTimer); else scheduleHudHide();
         state.angleHudVisible = true;
         angleHud.classList.add('visible');
         angleHud.classList.toggle('dragging', Boolean(isDraggingNow));
@@ -1152,7 +1178,14 @@
         showAngleHud(false);
       }
 
+      // 自動旋轉會讓 yaw 累積很多圈，先折回離目標最近的一圈，免得復位時倒轉好幾圈
+      function foldYaw(target) {
+        const TWO_PI = Math.PI * 2;
+        camera.yaw -= Math.round((camera.yaw - target) / TWO_PI) * TWO_PI;
+      }
+
       function resetView3D() {
+        foldYaw(INIT_YAW);
         camera.targetYaw = INIT_YAW;
         camera.targetPitch = INIT_PITCH;
         camera.targetDist = INIT_DIST;
@@ -1163,6 +1196,7 @@
 
       function toggleTopView() {
         if (!state.isTopView) {
+          foldYaw(0);
           camera.targetYaw = 0;
           camera.targetPitch = 1.55; // 約 89° 正上方北極俯視
           state.isTopView = true;
@@ -1681,6 +1715,11 @@
         lastTime = now;
         state.elapsed += dt;
 
+        // 自動緩轉：拖曳中、正上方俯視（考卷圖）時不轉
+        if (state.autoRotate && !state.isDragging && !state.isTopView) {
+          camera.targetYaw += dt * 0.12;
+        }
+
         const camLerp = Math.min(1, dt * 9);
         camera.yaw += (camera.targetYaw - camera.yaw) * camLerp;
         camera.pitch += (camera.targetPitch - camera.pitch) * camLerp;
@@ -1854,7 +1893,8 @@
           ensureBodiesExist();
           state.floorProjected = !state.floorProjected;
           if (state.floorProjected) {
-            camera.targetYaw = 0;
+            foldYaw(0);
+          camera.targetYaw = 0;
             camera.targetPitch = 1.55; // 平滑切換至正上方北極俯視
             state.isTopView = true;
             if (btnTopView) btnTopView.classList.add('active');
@@ -1895,13 +1935,26 @@
 
       if (btnCloseAngleHud) {
         btnCloseAngleHud.addEventListener('click', () => {
-          state.angleHudVisible = false;
-          if (angleHud) angleHud.classList.remove('visible', 'dragging');
+          clearTimeout(hudHideTimer);
+          hideAngleHud();
         });
       }
 
       if (btnCopyAngle) {
         btnCopyAngle.addEventListener('click', copyAngleToClipboard);
+      }
+
+      if (btnAutoRotate) {
+        btnAutoRotate.addEventListener('click', () => {
+          state.autoRotate = !state.autoRotate;
+          syncAutoRotateBtn();
+          scheduleHudHide();
+        });
+      }
+
+      if (angleHud) {
+        angleHud.addEventListener('mouseenter', () => { state.hudHover = true; });
+        angleHud.addEventListener('mouseleave', () => { state.hudHover = false; scheduleHudHide(); });
       }
 
       // =========================================================================
@@ -1912,6 +1965,8 @@
         syncBodyButtons();
         applyShellOpacity(28);
         updateLiveExplanation();
+        syncAutoRotateBtn();
+        showAngleHud(false); // 一開始先露出 3 秒，讓人知道暫停鈕在這裡
         requestAnimationFrame(animate);
       });
     })();
