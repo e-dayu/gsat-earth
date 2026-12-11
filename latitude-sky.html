@@ -1324,6 +1324,16 @@
         cam.zc = -dot(cam.pos, cam.f);
         cam.camH = cam.pos;
       }
+      // 被地球擋住？（以畫出的地球圓盤為準：點在地球外、落在圓盤內、且在地心後方）
+      function behindEarth(p, Rad) {
+        const cl = Math.hypot(cam.pos[0], cam.pos[1], cam.pos[2]);
+        if (cl < Rad * 1.5) return false;
+        const v = [cam.pos[0] / cl, cam.pos[1] / cl, cam.pos[2] / cl];
+        const pv = dot(p, v), pp = dot(p, p);
+        if (pp < Rad * Rad * 0.99) return false;                 // 剖面內部（透視畫法）不算
+        return pv < -Rad * 0.02 && pp - pv * pv < Rad * Rad * 0.98;
+      }
+      const HID = '#374151', HID_HALO = 'rgba(203,213,225,0.55)', HID_FILL = 'rgba(31,41,55,0.62)', HID_T = '#9ca3af';
       function proj(p) {
         const dx = p[0] - cam.pos[0], dy = p[1] - cam.pos[1], dz = p[2] - cam.pos[2];
         const z = dx * cam.f[0] + dy * cam.f[1] + dz * cam.f[2];
@@ -1332,7 +1342,8 @@
         return {
           x: cam.cx + (dx * cam.r[0] + dy * cam.r[1] + dz * cam.r[2]) * k,
           y: cam.cy - (dx * cam.u[0] + dy * cam.u[1] + dz * cam.u[2]) * k,
-          z: z, b: state.scene === 'sky' && p[2] < -1e-6, far: z > cam.zc + 1
+          z: z, b: state.scene === 'sky' && p[2] < -1e-6, far: z > cam.zc + 1,
+          h: state.scene === 'earth' && behindEarth(p, ER)
         };
       }
 
@@ -1347,7 +1358,8 @@
       function addPoly(pts, o) {
         const pp = [];
         for (let i = 0; i < pts.length; i++) { const s = proj(pts[i]); if (!s) return; pp.push(s); }
-        items.push({ t: 'p', p: pp, fill: o.fill, stroke: o.stroke || null, w: o.w || 1.5, pass: o.pass });
+        const nh = pp.filter((s) => s.h).length;
+        items.push({ t: 'p', p: pp, fill: o.fill, stroke: o.stroke || null, w: o.w || 1.5, pass: o.pass, hid: nh * 2 > pp.length });
       }
       function addText(p, text, o) { const s = proj(p); if (s) items.push({ t: 't', s: s, text: text, o: o || {} }); }
       function addHead(tip, tail, c, size) {
@@ -1374,7 +1386,8 @@
           const it = items[n];
           if (it.t === 'l') {
             const p = it.p;
-            for (let far = 0; far < 2; far++) {
+            for (let g = 0; g < 4; g++) {
+              const far = g & 1, hid = g >> 1;
               let any = false, last = -2;
               ctx.beginPath();
               for (let i = 0; i < p.length - 1; i++) {
@@ -1383,15 +1396,17 @@
                 const below = a.b && b.b;
                 if ((below ? 'b' : 'a') !== pass) continue;
                 if ((a.far && b.far ? 1 : 0) !== far) continue;
+                if ((a.h && b.h ? 1 : 0) !== hid) continue;
                 if (last !== i - 1) ctx.moveTo(a.x, a.y);
                 ctx.lineTo(b.x, b.y);
                 last = i; any = true;
               }
               if (!any) continue;
               const aFar = lerp(it.aF, it.aN, e);
-              ctx.globalAlpha = (far ? aFar : it.aN) * (pass === 'b' ? it.bA : 1);
-              ctx.setLineDash(pass === 'b' && it.bDash ? it.bDash : (it.dash || []));
-              ctx.strokeStyle = it.c; ctx.lineWidth = it.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              ctx.globalAlpha = hid ? 1 : (far ? aFar : it.aN) * (pass === 'b' ? it.bA : 1);
+              ctx.setLineDash(hid ? [5, 4] : pass === 'b' && it.bDash ? it.bDash : (it.dash || []));
+              if (hid) { ctx.strokeStyle = HID_HALO; ctx.lineWidth = Math.min(it.w, 1.8) + 2.4; ctx.lineCap = 'round'; ctx.stroke(); }
+              ctx.strokeStyle = hid ? HID : it.c; ctx.lineWidth = hid ? Math.min(it.w, 1.8) : it.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
               ctx.stroke();
             }
             ctx.setLineDash([]); ctx.globalAlpha = 1;
@@ -1399,7 +1414,7 @@
             if ((it.s.b ? 'b' : 'a') !== pass) continue;
             let a = it.a * (it.s.far ? lerp(0.6, 1, e) : 1) * (it.s.b ? 0.4 : 1);
             ctx.globalAlpha = a;
-            ctx.fillStyle = it.c;
+            ctx.fillStyle = it.s.h ? HID : it.c;
             ctx.beginPath(); ctx.arc(it.s.x, it.s.y, it.r, 0, Math.PI * 2); ctx.fill();
             if (it.ring) { ctx.strokeStyle = it.ring; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(it.s.x, it.s.y, it.r + 4, 0, Math.PI * 2); ctx.stroke(); }
             ctx.globalAlpha = 1;
@@ -1408,19 +1423,26 @@
             ctx.beginPath();
             it.p.forEach((s, i) => (i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y)));
             ctx.closePath();
-            ctx.fillStyle = it.fill; ctx.fill();
-            if (it.stroke) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.w; ctx.stroke(); }
+            ctx.fillStyle = it.hid ? HID_FILL : it.fill; ctx.fill();
+            if (it.stroke) { ctx.strokeStyle = it.hid ? HID : it.stroke; ctx.lineWidth = it.w; ctx.stroke(); }
           } else if (it.t === 'h') {
             if ((it.a.b ? 'b' : 'a') !== pass) continue;
             const ang = Math.atan2(it.a.y - it.b.y, it.a.x - it.b.x), s = it.size;
-            ctx.globalAlpha = (it.a.far ? lerp(0.5, 1, e) : 1) * (it.a.b ? 0.45 : 1);
-            ctx.fillStyle = it.c;
+            ctx.globalAlpha = it.a.h ? 0.95 : (it.a.far ? lerp(0.5, 1, e) : 1) * (it.a.b ? 0.45 : 1);
+            ctx.fillStyle = it.a.h ? HID : it.c;
             ctx.beginPath();
             ctx.moveTo(it.a.x + Math.cos(ang) * s * 0.6, it.a.y + Math.sin(ang) * s * 0.6);
             ctx.lineTo(it.a.x + Math.cos(ang + 2.5) * s, it.a.y + Math.sin(ang + 2.5) * s);
             ctx.lineTo(it.a.x + Math.cos(ang - 2.5) * s, it.a.y + Math.sin(ang - 2.5) * s);
-            ctx.closePath(); ctx.fill();
+            ctx.closePath();
+            if (it.a.h) { ctx.strokeStyle = HID_HALO; ctx.lineWidth = 2; ctx.stroke(); }
+            ctx.fill();
             ctx.globalAlpha = 1;
+          } else if (it.t === 'c') {
+            if (pass !== 'a') continue;
+            const path = (list) => { ctx.beginPath(); list.forEach((pp) => { pp.forEach((s, i) => (i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y))); ctx.closePath(); }); };
+            if (it.vis.length) { path(it.vis); ctx.fillStyle = it.fill; ctx.fill(); }
+            if (it.hid.length) { path(it.hid); ctx.fillStyle = HID_FILL; ctx.fill(); }
           }
         }
       }
@@ -1431,18 +1453,32 @@
           const o = it.o;
           if (o.groundHide && it.s.b && cam.e > 0.6) continue;
           ctx.globalAlpha = (o.a == null ? 1 : o.a) * (it.s.b && !o.keep ? 0.6 : 1);
-          txt(it.s.x + (o.dx || 0), it.s.y + (o.dy || 0), it.text, o);
+          txt(it.s.x + (o.dx || 0), it.s.y + (o.dy || 0), it.text, it.s.h ? Object.assign({}, o, { c: HID_T }) : o);
           ctx.globalAlpha = 1;
         }
       }
 
+      function addCells(cells, outline, o) {
+        const vis = [], hid = [];
+        cells.forEach((c) => {
+          const pp = [];
+          for (let i = 0; i < c.length; i++) { const s = proj(c[i]); if (!s) return; pp.push(s); }
+          let m = [0, 0, 0]; c.forEach((p) => { m = add(m, p); });
+          (behindEarth(mul(m, 1 / c.length), ER) ? hid : vis).push(pp);
+        });
+        items.push({ t: 'c', vis: vis, hid: hid, fill: o.fill });
+        if (o.stroke) addLine(outline, { c: o.stroke, w: o.w || 1.3, aN: 1, aF: 1 });
+      }
+      function segPts(a, b, n) { const pts = []; for (let i = 0; i <= n; i++) pts.push(add(a, mul(sub(b, a), i / n))); return pts; }
       function addPolyRaw(pts, o) { addPoly(pts, Object.assign({ pass: 'a' }, o)); }
 
       // ---------- 人形觀測者（依螢幕上的「腳→頭」方向畫） ----------
       const figs = [];
       function addFig(foot, up, h, label, small) {
         const f0 = proj(foot), f1 = proj(add(foot, mul(up, h)));
-        if (f0 && f1) figs.push({ f0: f0, f1: f1, label: label, small: small });
+        // 剖面圖：用身體中段判斷是否在地球後方；天球場景：鏡頭在地平面下就被地面/地球擋住
+        const hid = state.scene === 'earth' ? behindEarth(add(foot, mul(up, h * 0.5)), ER) : cam.camH[2] < 0;
+        if (f0 && f1) figs.push({ f0: f0, f1: f1, label: label, small: small, hid: hid });
       }
       function drawFigs() {
         figs.forEach((g) => {
@@ -1454,15 +1490,17 @@
             ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
             ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
           };
-          const lw = Math.max(1.3, h * 0.13);
-          seg([P2(0, -0.16), P2(0.44, -0.04)], '#60a5fa', lw);
-          seg([P2(0, 0.16), P2(0.44, 0.04)], '#60a5fa', lw);
-          seg([P2(0.42, 0), P2(0.74, 0)], g.small ? '#fdba74' : '#fb923c', lw * 1.9);
-          seg([P2(0.72, -0.07), P2(0.46, -0.27)], '#fb923c', lw * 0.85);
-          seg([P2(0.72, 0.07), P2(0.46, 0.27)], '#fb923c', lw * 0.85);
-          const hc = P2(0.87, 0);
-          ctx.fillStyle = '#fde2c4'; ctx.beginPath(); ctx.arc(hc[0], hc[1], Math.max(2, h * 0.15), 0, Math.PI * 2); ctx.fill();
-          if (g.label) txt(Math.max(hc[0], f0.x) + 10, Math.max(hc[1], f0.y) + (g.small ? 2 : 12), g.label, { size: g.small ? 11 : 12.5, c: '#fed7aa', bold: !g.small });
+          const lw = Math.max(1.3, h * 0.13), X = g.hid, hr = Math.max(2, h * 0.15), hc = P2(0.87, 0);
+          const parts = [[[P2(0, -0.16), P2(0.44, -0.04)], '#60a5fa', lw], [[P2(0, 0.16), P2(0.44, 0.04)], '#60a5fa', lw],
+            [[P2(0.42, 0), P2(0.74, 0)], g.small ? '#fdba74' : '#fb923c', lw * 1.9],
+            [[P2(0.72, -0.07), P2(0.46, -0.27)], '#fb923c', lw * 0.85], [[P2(0.72, 0.07), P2(0.46, 0.27)], '#fb923c', lw * 0.85]];
+          if (X) {   // 被地球擋住：先畫淡色外框，再畫深灰色身體
+            parts.forEach((q) => seg(q[0], HID_HALO, q[2] + 2.4));
+            ctx.fillStyle = HID_HALO; ctx.beginPath(); ctx.arc(hc[0], hc[1], hr + 1.2, 0, Math.PI * 2); ctx.fill();
+          }
+          parts.forEach((q) => seg(q[0], X ? HID : q[1], q[2]));
+          ctx.fillStyle = X ? '#4b5563' : '#fde2c4'; ctx.beginPath(); ctx.arc(hc[0], hc[1], hr, 0, Math.PI * 2); ctx.fill();
+          if (g.label) txt(Math.max(hc[0], f0.x) + 10, Math.max(hc[1], f0.y) + (g.small ? 2 : 12), g.label + (X && !g.small ? (state.scene === 'earth' ? '（被地球擋住）' : '（被擋住）') : ''), { size: g.small ? 11 : 12.5, c: X ? HID_T : '#fed7aa', bold: !g.small });
         });
       }
 
@@ -1475,7 +1513,14 @@
         const pts = [C];
         const n = Math.max(3, Math.ceil(ang / (3 * DEG)));
         for (let i = 0; i <= n; i++) { const t = ang * i / n; pts.push(add(C, mul(add(mul(u, Math.cos(t)), mul(w, Math.sin(t))), r))); }
-        addPolyRaw(pts, { fill: fill, stroke: stroke, w: 1.3 });
+        if (state.scene === 'earth') {
+          const K = 5, cells = [];
+          for (let i = 1; i < pts.length - 1; i++) {
+            const d0 = sub(pts[i], C), d1 = sub(pts[i + 1], C);
+            for (let j = 0; j < K; j++) cells.push([add(C, mul(d0, j / K)), add(C, mul(d1, j / K)), add(C, mul(d1, (j + 1) / K)), add(C, mul(d0, (j + 1) / K))]);
+          }
+          addCells(cells, segPts(C, pts[1], 6).concat(pts.slice(2), segPts(pts[pts.length - 1], C, 6).slice(1)), { fill: fill, stroke: stroke, w: 1.3 });
+        } else addPolyRaw(pts, { fill: fill, stroke: stroke, w: 1.3 });
         if (label) {
           const mid = add(mul(u, Math.cos(ang / 2)), mul(w, Math.sin(ang / 2)));
           addText(add(C, mul(mid, r * (lr || 1.5))), label, { align: 'center', size: 12.5, c: lc });
@@ -1531,7 +1576,13 @@
         }
         if (EL.hor || EL.proof) {
           const a = ER * 0.62, Eh = [0, 1, 0];
-          addPolyRaw([add(add(O, mul(Nh, a)), mul(Eh, a)), add(add(O, mul(Nh, a)), mul(Eh, -a)), add(add(O, mul(Nh, -a)), mul(Eh, -a)), add(add(O, mul(Nh, -a)), mul(Eh, a))],
+          const HP = (s1, t1) => add(add(O, mul(Nh, a * s1)), mul(Eh, a * t1)), GN = 24, cells = [];
+          for (let i = 0; i < GN; i++) for (let j = 0; j < GN; j++) {
+            const s0 = -1 + 2 * i / GN, s1 = -1 + 2 * (i + 1) / GN, t0 = -1 + 2 * j / GN, t1 = -1 + 2 * (j + 1) / GN;
+            cells.push([HP(s0, t0), HP(s1, t0), HP(s1, t1), HP(s0, t1)]);
+          }
+          const c4 = [HP(1, 1), HP(1, -1), HP(-1, -1), HP(-1, 1)];
+          addCells(cells, segPts(c4[0], c4[1], 12).concat(segPts(c4[1], c4[2], 12).slice(1), segPts(c4[2], c4[3], 12).slice(1), segPts(c4[3], c4[0], 12).slice(1)),
             { fill: 'rgba(203,213,225,0.26)', stroke: 'rgba(226,232,240,0.75)', w: 1.2 });
           addText(add(O, mul(hp, -a * 0.82)), '地平面', { align: 'center', dy: 14, size: 12.5, c: '#e2e8f0' });
           arrow(add(O, mul(n, H * 1.15)), add(O, mul(n, ER * 0.85)), '#e2e8f0', { dash: [4, 5], w: 1.3 });
@@ -1539,7 +1590,7 @@
           rightAngle(O, mul(hp, -1), n, ER * 0.08);
         }
         if (EL.sight || EL.proof) {
-          addLine([O, add(O, mul(hp, ER * 0.75))], { c: '#f8fafc', w: 2, aN: 1, aF: 0.7 });
+          addLine(segPts(O, add(O, mul(hp, ER * 0.75)), 10), { c: '#f8fafc', w: 2, aN: 1, aF: 0.7 });
           addText(add(O, mul(hp, ER * 0.8)), north ? '北方' : '南方', { dx: north ? -6 : 6, dy: north ? 0 : 0, align: north ? 'right' : 'left', size: 12.5, c: '#f8fafc' });
           arrow(eye, add(eye, mul(pd, ER * 1.0)), '#fb923c', { dash: [6, 5], w: 1.8, head: 10 });
           addText(add(eye, mul(pd, ER * 0.78)), north ? '視線→北極星（平行自轉軸）' : '視線→天球南極（平行自轉軸）', { dx: 10, size: 12, c: '#fed7aa' });
@@ -1556,7 +1607,7 @@
             if (Math.abs(la - th) < 7) return;
             const n2 = [Math.cos(la * DEG), 0, Math.sin(la * DEG)], N2 = [-Math.sin(la * DEG), 0, Math.cos(la * DEG)];
             const O2 = mul(n2, ER), h2 = ER * 0.13;
-            addLine([add(O2, mul(N2, ER * 0.22)), add(O2, mul(N2, -ER * 0.22))], { c: '#e2e8f0', w: 1.4, aN: 0.9, aF: 0.6 });
+            addLine(segPts(add(O2, mul(N2, ER * 0.22)), add(O2, mul(N2, -ER * 0.22)), 8), { c: '#e2e8f0', w: 1.4, aN: 0.9, aF: 0.6 });
             const e2 = add(O2, mul(n2, h2 * 0.87));
             arrow(e2, add(e2, mul(pd, ER * 0.72)), '#fdba74', { dash: [5, 5], w: 1.4, head: 8 });
             addFig(O2, n2, h2, (north ? '北緯 ' : '南緯 ') + la0 + '°', true);

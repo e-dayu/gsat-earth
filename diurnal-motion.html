@@ -1657,7 +1657,8 @@
         drawGrid(circlePts(0, 10, RE), 'rgba(125,211,252,0.9)', 1.3);
         [-45, 45].forEach((d) => drawGrid(circlePts(d, 10, RE), 'rgba(255,255,255,0.28)', 0.8));
         // 觀測者（站在北緯 23.5° 的地面上，頭頂朝天頂）：依螢幕上的「腳→頭」方向畫人形
-        if (dot(UP, camH) > -RE * 2) {
+        {
+          const X = camH[2] < 0;   // 鏡頭在地平面下：觀測者被地面／地球擋住，改畫深灰色
           const f0 = proj(mul(UP, RE)), f1 = proj(mul(UP, RE + OBS_H));
           if (f0 && f1) {
             const vx = f1.x - f0.x, vy = f1.y - f0.y, h = Math.max(4, Math.hypot(vx, vy));
@@ -1668,14 +1669,22 @@
               ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
             };
             const lw = Math.max(1.3, h * 0.13);
-            seg([P2(0, -0.16), P2(0.44, -0.04)], '#60a5fa', lw);           // 左腿
-            seg([P2(0, 0.16), P2(0.44, 0.04)], '#60a5fa', lw);             // 右腿
-            seg([P2(0.42, 0), P2(0.74, 0)], '#fb923c', lw * 1.9);          // 身體
-            seg([P2(0.72, -0.07), P2(0.46, -0.27)], '#fb923c', lw * 0.85);  // 左手
-            seg([P2(0.72, 0.07), P2(0.46, 0.27)], '#fb923c', lw * 0.85);    // 右手
+            const cLeg = X ? '#374151' : '#60a5fa', cBody = X ? '#374151' : '#fb923c';
+            if (X) {   // 被擋住：先畫淡色外框，深灰身體才看得出來
+              const H2 = 'rgba(203,213,225,0.55)';
+              [[[P2(0, -0.16), P2(0.44, -0.04)], lw], [[P2(0, 0.16), P2(0.44, 0.04)], lw], [[P2(0.42, 0), P2(0.74, 0)], lw * 1.9],
+                [[P2(0.72, -0.07), P2(0.46, -0.27)], lw * 0.85], [[P2(0.72, 0.07), P2(0.46, 0.27)], lw * 0.85]].forEach((q) => seg(q[0], H2, q[1] + 2.4));
+              const hc0 = P2(0.87, 0);
+              ctx.fillStyle = H2; ctx.beginPath(); ctx.arc(hc0[0], hc0[1], Math.max(2, h * 0.15) + 1.2, 0, Math.PI * 2); ctx.fill();
+            }
+            seg([P2(0, -0.16), P2(0.44, -0.04)], cLeg, lw);           // 左腿
+            seg([P2(0, 0.16), P2(0.44, 0.04)], cLeg, lw);             // 右腿
+            seg([P2(0.42, 0), P2(0.74, 0)], cBody, lw * 1.9);          // 身體
+            seg([P2(0.72, -0.07), P2(0.46, -0.27)], cBody, lw * 0.85);  // 左手
+            seg([P2(0.72, 0.07), P2(0.46, 0.27)], cBody, lw * 0.85);    // 右手
             const hc = P2(0.87, 0);
-            ctx.fillStyle = '#fde2c4'; ctx.beginPath(); ctx.arc(hc[0], hc[1], Math.max(2, h * 0.15), 0, Math.PI * 2); ctx.fill();
-            txt(hc[0] + 9, hc[1] + 2, '觀測者', { size: 11.5, c: '#fed7aa', bold: false });
+            ctx.fillStyle = X ? '#4b5563' : '#fde2c4'; ctx.beginPath(); ctx.arc(hc[0], hc[1], Math.max(2, h * 0.15), 0, Math.PI * 2); ctx.fill();
+            txt(hc[0] + 9, hc[1] + 2, X ? '觀測者（被擋住）' : '觀測者', { size: 11.5, c: X ? '#9ca3af' : '#fed7aa', bold: false });
           }
         }
         ctx.globalAlpha = 1;
