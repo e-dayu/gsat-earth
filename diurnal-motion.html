@@ -1982,7 +1982,8 @@
         setMode('out');
         state.L.rise = false; state.L.pole = false;
         state.expo.on = false; state.zoomPolaris = false; state.earthFrame = false;
-        state.yaw = DEF.yaw; state.pitch = DEF.pitch; state.dist = DEF.dist;
+        state.yaw = DEF.yaw; state.pitch = DEF.pitch;
+        state.dist = clamp(DEF.dist / Math.pow(1.18, 3), 330, 1500);   // 重置後再放大 3 次（同右下「＋」）
         state.playing = true;
         syncUI(); guide('out');
       });
