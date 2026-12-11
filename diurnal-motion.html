@@ -958,8 +958,8 @@
             <button type="button" id="btnPlay" class="btn btn-emerald active">⏸️ 時間暫停</button>
             <div class="slider-group emerald-slider">
               <label for="speedSlider">⏩ 時間快轉</label>
-              <input type="range" id="speedSlider" min="1" max="40" value="6" />
-              <span class="slider-val" id="speedVal" style="color:var(--emerald);min-width:86px;">1 秒＝0.6 h</span>
+              <input type="range" id="speedSlider" min="1" max="40" value="3" />
+              <span class="slider-val" id="speedVal" style="color:var(--emerald);min-width:86px;">1 秒＝0.3 h</span>
             </div>
             <button type="button" id="btnShowAll" class="btn btn-ghost">✨ 全部顯示</button>
             <button type="button" id="btnResetAll" class="btn btn-ghost">↺ 回到初始</button>
@@ -1165,7 +1165,7 @@
       // ---------- 狀態 ----------
       const DEF = { yaw: 215 * DEG, pitch: 17 * DEG, dist: 720, az: 0, alt: LAT + 6, zoomIn: 1 };
       const state = {
-        t: 0, playing: true, speed: 0.6,
+        t: 0, playing: true, speed: 0.3,
         e: 0, eTarget: 0,
         yaw: DEF.yaw, pitch: DEF.pitch, dist: DEF.dist, autoRotate: true,
         az: DEF.az, alt: DEF.alt, zoomIn: DEF.zoomIn,
@@ -1277,8 +1277,8 @@
           '面向正西：星星<strong>斜斜往右下方</strong>落入地平線（右手邊是北方）。',
           '🎯 東邊升起的星，大約半天後從西邊落下。'],
         out: ['5. 跳到天球外面看',
-          '鏡頭退到天球外面。中間小地球上站著觀測者，灰色圓盤是<strong>地平面</strong>（標著 N、E、S、W），圓盤以上的半個天球才是看得到的天空。',
-          '🎯 <strong>如何觀察互動：</strong>剛才朝北看到的星星，其實就貼在這顆球的內側。拖曳轉一轉，找到 N 那一側。'],
+          '鏡頭退到天球外面，A 排的箭頭、星跡已清掉、視角已重置。中間小地球上站著觀測者，灰色圓盤是<strong>地平面</strong>（標著 N、E、S、W），圓盤以上的半個天球才是看得到的天空。',
+          '🎯 <strong>如何觀察互動：</strong>橘色虛線箭頭是觀測者的<strong>視線方向</strong>：朝北、仰角 23.5°，正好對準天球北極——剛才朝北看到的星空就在這個方向。接著依序點 6 → 9。'],
         axis: ['6. 自轉軸指向天球北極',
           '紅線是<strong>地球自轉軸</strong>，往外延伸碰到天球的點就是<strong>天球北極</strong>。觀測者站在北緯 23.5°，所以這條軸不是直立的，而是<strong>朝北方斜斜往上 23.5°</strong>。',
           '⭐ 整個天球繞這條軸轉，軸上的點當然不動——這就是按鈕 3 的不動點。順便記：<strong>北極星的仰角 ≈ 當地緯度</strong>。'],
@@ -1506,7 +1506,7 @@
           for (let a = 0; a <= LAT + 0.01; a += 2.35) arc.push(mul(hz(0, a), R * 0.5));
           addLine(arc, { c: '#fde047', w: 2, aN: outA, aF: outA });
           addText(mul(hz(0, LAT / 2), R * 0.5), '仰角 23.5°', { dx: -9, dy: 8, align: 'right', size: 12, c: '#fde68a', a: outA });
-          addText(mul(P, R * 0.62), '地球自轉軸', { dx: 8, dy: -10, size: 12, c: '#fca5a5', a: outA });
+          addText(mul(P, R * 0.62), '地球自轉軸', { dx: -10, dy: 10, align: 'right', size: 12, c: '#fca5a5', a: outA });
         }
         // 自轉方向環形箭頭
         if ((L.axis || state.earthFrame) && outA > 0.02) {
@@ -1516,6 +1516,15 @@
           const tipA = 332 * DEG;
           addHead(add(c0, add(mul(M, rr * Math.cos(tipA)), mul(EAST, rr * Math.sin(tipA)))), pts[pts.length - 1], '#22d3ee', 8);
           addText([0, 0, 0], '自轉：西 → 東', { dx: 0, dy: cam.F * RE / Math.max(1, cam.zc) + 14, align: 'center', keep: true, size: 12, c: '#67e8f9', a: outA });
+        }
+        // 觀測者視線：從眼睛朝北、仰角 23.5° 看向天球北極（天外視角才畫）
+        if (outA > 0.02) {
+          const eye = mul(UP, RE + 17), tip = mul(P, R * 0.965);
+          const sl = [];
+          for (let i = 0; i <= 20; i++) sl.push(add(eye, mul(add(tip, mul(eye, -1)), i / 20)));
+          addLine(sl, { c: '#fdba74', w: 1.2, aN: 0.95 * outA, aF: 0.8 * outA, dash: [5, 5] });
+          addHead(tip, sl[18], '#fdba74', 8);
+          addText(sl[10], '視線方向', { dx: 12, dy: -10, size: 12, c: '#fed7aa', a: outA });
         }
         // 天球北極
         if (L.pole || L.axis || state.zoomPolaris || (ex.on && elapsed > 0.01)) {
@@ -1908,7 +1917,6 @@
         ex.on = true; ex.t0 = state.t; ex.raD = LST0 + state.t + 6;   // 示範星從天球北極正右方出發
         if (ex.hours <= 0) ex.hours = 2;
         state.playing = true;
-        if (state.speed < 0.5) state.speed = 0.5;
       }
 
       // ---------- 按鈕 ----------
@@ -1957,7 +1965,14 @@
         syncUI();
         guide({ 0: 'faceN', 90: 'faceE', 180: 'faceS', 270: 'faceW' }[az]);
       }));
-      B.btnOut.addEventListener('click', () => { setMode('out'); syncUI(); guide('out'); });
+      B.btnOut.addEventListener('click', () => {
+        setMode('out');
+        state.L.rise = false; state.L.pole = false;
+        state.expo.on = false; state.zoomPolaris = false; state.earthFrame = false;
+        state.yaw = DEF.yaw; state.pitch = DEF.pitch; state.dist = DEF.dist;
+        state.playing = true;
+        syncUI(); guide('out');
+      });
       B.btnAxis.addEventListener('click', () => {
         state.L.axis = !state.L.axis;
         if (state.L.axis) { setMode('out'); guide('axis'); }
@@ -1979,7 +1994,6 @@
           setMode('out'); state.earthFrame = true;
           state.L.axis = true; state.expo.on = false;
           state.autoRotate = false; state.playing = true;
-          if (state.speed < 1.5) state.speed = 1.5;
           guide('earth');
         }
         syncUI();
@@ -2001,7 +2015,7 @@
         setMode('out');
         const L = state.L; L.rise = L.pole = L.axis = L.circles = L.cap = false;
         state.expo.on = false; state.expo.hours = 2; state.earthFrame = false;
-        state.t = 0; state.playing = true; state.speed = 0.6; state.autoRotate = true;
+        state.t = 0; state.playing = true; state.speed = 0.3; state.autoRotate = true;
         state.yaw = DEF.yaw; state.pitch = DEF.pitch; state.dist = DEF.dist;
         state.az = DEF.az; state.alt = DEF.alt; state.zoomIn = 1;
         syncUI(); guide('intro');
