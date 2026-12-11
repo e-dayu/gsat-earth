@@ -113,8 +113,40 @@
     }
 
     /* CSS 滿版模式與原生 Fullscreen API 統一樣式 */
-    .lab-shell.is-fullscreen,
-    .lab-shell:fullscreen,
+    .lab-shell.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 12px 14px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #050816 !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
+    .lab-shell:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 12px 14px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #050816 !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
     .lab-shell:-webkit-full-screen {
       position: fixed !important;
       inset: 0 !important;
@@ -132,8 +164,20 @@
       overflow-y: auto !important;
     }
 
-    .lab-shell.is-fullscreen .canvas-wrapper,
-    .lab-shell:fullscreen .canvas-wrapper,
+    .lab-shell.is-fullscreen .canvas-wrapper {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 260px;
+      margin-bottom: 10px;
+    }
+
+    .lab-shell:fullscreen .canvas-wrapper {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 260px;
+      margin-bottom: 10px;
+    }
+
     .lab-shell:-webkit-full-screen .canvas-wrapper {
       flex: 1 1 auto;
       height: auto;
@@ -141,8 +185,24 @@
       margin-bottom: 10px;
     }
 
-    .lab-shell.is-fullscreen .controls-grid,
-    .lab-shell:fullscreen .controls-grid,
+    .lab-shell.is-fullscreen .controls-grid {
+      background: rgba(13, 20, 46, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .lab-shell:fullscreen .controls-grid {
+      background: rgba(13, 20, 46, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
     .lab-shell:-webkit-full-screen .controls-grid {
       background: rgba(13, 20, 46, 0.78);
       backdrop-filter: blur(8px);
@@ -152,8 +212,18 @@
       flex-shrink: 0;
     }
 
-    .lab-shell.is-fullscreen .live-bar,
-    .lab-shell:fullscreen .live-bar,
+    .lab-shell.is-fullscreen .live-bar {
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      flex-shrink: 0;
+    }
+
+    .lab-shell:fullscreen .live-bar {
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      flex-shrink: 0;
+    }
+
     .lab-shell:-webkit-full-screen .live-bar {
       padding: 8px 14px;
       font-size: 0.86rem;
