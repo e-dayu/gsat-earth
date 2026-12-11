@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <script src="assets/line.js"></script>
+  <title>主題 9-2 不同緯度的天空｜高中地科 3D 視覺教室</title>
+  <style>
+    /* =========================================================================
+       全域設計變數與深邃星空主題（純原生 CSS3，零外部套件依賴）
+       ========================================================================= */
+    :root {
+      --bg-deep: #050816;
+      --bg-panel: rgba(13, 20, 46, 0.92);
+      --bg-card: rgba(18, 27, 60, 0.88);
+      --border-glow: rgba(56, 189, 248, 0.34);
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --sky: #38bdf8;
+      --cyan: #22d3ee;
+      --gold: #ffd54f;
+      --amber: #f59e0b;
+      --coral: #fb7185;
+      --magenta: #e879f9;
+      --emerald: #34d399;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.52);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at 22% 10%, #101b42 0%, #060918 55%, #03050d 100%);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    /* =========================================================================
+       1. 頂部標題列
+       ========================================================================= */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      padding: 16px 22px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(18, 27, 60, 0.94), rgba(9, 14, 34, 0.96));
+      border: 1px solid var(--border-glow);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .top-header h1 {
+      font-size: clamp(1.25rem, 3vw, 1.78rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #38bdf8 50%, #ffd54f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .top-header p {
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      margin-top: 3px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       2. 核心 3D 互動展示區與全螢幕雙重相容
+       ========================================================================= */
+    .lab-shell {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lab-shell.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 12px 14px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #050816 !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
+    .lab-shell:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 12px 14px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #050816 !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
+    .lab-shell:-webkit-full-screen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 12px 14px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #050816 !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
+    .lab-shell.is-fullscreen .canvas-wrapper {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 280px;
+      margin-bottom: 10px;
+    }
+
+    .lab-shell:fullscreen .canvas-wrapper {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 280px;
+      margin-bottom: 10px;
+    }
+
+    .lab-shell:-webkit-full-screen .canvas-wrapper {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 280px;
+      margin-bottom: 10px;
+    }
+
+    .lab-shell.is-fullscreen .controls-grid {
+      background: rgba(13, 20, 46, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      gap: 7px;
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    .lab-shell:fullscreen .controls-grid {
+      background: rgba(13, 20, 46, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      gap: 7px;
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    .lab-shell:-webkit-full-screen .controls-grid {
+      background: rgba(13, 20, 46, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      gap: 7px;
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 550px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0e173a 0%, #050816 82%);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      margin-bottom: 14px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (max-width: 720px) {
+      .canvas-wrapper {
+        height: 480px;
+      }
+    }
+
+    #sceneCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #sceneCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* =========================================================================
+       畫布內：直立式黑曜琥珀金教學互動面板（靠下、依內容伸縮、過高可捲動）
+       ========================================================================= */
+    .canvas-guide-card {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: 286px;
+      max-width: calc(100% - 28px);
+      height: auto;
+      max-height: calc(100% - 108px);
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(28, 22, 16, 0.93) 0%, rgba(16, 13, 10, 0.95) 100%);
+      border: 1px solid rgba(245, 198, 96, 0.52);
+      border-radius: 15px;
+      padding: 15px 16px;
+      color: #fef3c7;
+      box-shadow:
+        0 16px 38px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(254, 243, 199, 0.16);
+      backdrop-filter: blur(10px);
+      z-index: 9;
+      transform-origin: center center;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .canvas-guide-card::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .canvas-guide-card::-webkit-scrollbar-thumb {
+      background: rgba(245, 198, 96, 0.42);
+      border-radius: 999px;
+    }
+
+    .canvas-guide-card.is-collapsed {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(var(--fly-x, 260px), var(--fly-y, 40px)) scale(0.12);
+    }
+
+    .canvas-guide-card.is-flash {
+      box-shadow:
+        0 0 0 2px rgba(251, 191, 36, 0.72),
+        0 18px 42px rgba(0, 0, 0, 0.70),
+        inset 0 1px 0 rgba(254, 243, 199, 0.25);
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(245, 198, 96, 0.24);
+    }
+
+    .guide-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      line-height: 1.38;
+      color: #fde68a;
+      letter-spacing: 0.01em;
+    }
+
+    .guide-close-btn {
+      appearance: none;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 198, 96, 0.35);
+      background: rgba(245, 198, 96, 0.12);
+      color: #fde68a;
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+
+    .guide-close-btn:hover {
+      background: rgba(245, 198, 96, 0.28);
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .guide-body {
+      font-size: 0.98rem;
+      line-height: 1.68;
+      color: #fef9c3;
+      margin-bottom: 11px;
+    }
+
+    .guide-body strong {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .guide-tip {
+      font-size: 0.92rem;
+      line-height: 1.58;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .guide-tip strong {
+      color: #ffffff;
+    }
+
+    @media (max-width: 720px) {
+      .canvas-guide-card {
+        width: 248px;
+        bottom: 140px;
+        max-height: calc(100% - 232px);
+        padding: 12px 13px;
+      }
+      .guide-title { font-size: 0.98rem; }
+      .guide-body { font-size: 0.91rem; }
+      .guide-tip { font-size: 0.85rem; }
+    }
+
+    /* =========================================================================
+       畫布右下懸浮操作區（縮放、北極俯視、重置、自動旋轉圖示、全螢幕、教學說明）
+       ========================================================================= */
+    .canvas-fab {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      z-index: 8;
+    }
+
+    .fab-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      background: rgba(10, 16, 40, 0.88);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      backdrop-filter: blur(6px);
+      transition: all 0.16s ease;
+    }
+
+    .fab-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--sky);
+    }
+
+    .fab-btn.active {
+      background: rgba(255, 213, 79, 0.24);
+      border-color: var(--gold);
+      color: #fefce8;
+    }
+
+    .fab-btn-icon {
+      width: 36px;
+      padding: 0;
+    }
+
+    .fab-btn-icon.is-playing {
+      background: rgba(52, 211, 153, 0.26);
+      border-color: var(--emerald);
+      color: #d1fae5;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.28);
+    }
+
+    .fab-btn-icon.is-locked {
+      opacity: 0.48;
+    }
+
+    .fab-btn-fs {
+      background: rgba(56, 189, 248, 0.20);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+
+    .fab-btn-fs.is-active {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(248, 113, 113, 0.75);
+      color: #fee2e2;
+    }
+
+    .fab-btn-guide {
+      background: linear-gradient(135deg, rgba(48, 36, 18, 0.92), rgba(28, 21, 12, 0.94));
+      border-color: rgba(245, 198, 96, 0.62);
+      color: #fde68a;
+    }
+
+    .fab-btn-guide:hover {
+      background: linear-gradient(135deg, rgba(84, 60, 22, 0.95), rgba(48, 35, 14, 0.95));
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .fab-btn-guide.pulse-catch {
+      animation: catchPulse 0.55s ease;
+    }
+
+    @keyframes catchPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
+      45% { transform: scale(1.12); box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    }
+
+    .fab-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       右上角：即時視角數值與一鍵複製面板（3 秒自動隱藏、滑鼠停駐不隱藏）
+       ========================================================================= */
+    .angle-hud {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 244px;
+      background: rgba(6, 11, 28, 0.90);
+      border: 1px solid rgba(56, 189, 248, 0.40);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+      z-index: 10;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .angle-hud.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .angle-hud.dragging {
+      border-color: rgba(255, 213, 79, 0.85);
+      box-shadow: 0 0 0 2px rgba(255, 213, 79, 0.22), 0 10px 28px rgba(0, 0, 0, 0.58);
+    }
+
+    .angle-hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .angle-hud-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--sky);
+    }
+
+    .angle-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .angle-hud.dragging .angle-status-dot {
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      animation: pulseDot 0.9s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .angle-close-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .angle-close-btn:hover {
+      color: #ffffff;
+      background: rgba(148, 163, 184, 0.22);
+    }
+
+    .angle-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      margin-bottom: 9px;
+    }
+
+    .angle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-sub);
+    }
+
+    .angle-row strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .angle-copy-btn {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(56, 189, 248, 0.50);
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .angle-copy-btn:hover {
+      background: rgba(56, 189, 248, 0.34);
+      border-color: var(--sky);
+    }
+
+    .angle-copy-btn.copied {
+      background: rgba(52, 211, 153, 0.28);
+      border-color: var(--emerald);
+      color: #d1fae5;
+    }
+
+    /* =========================================================================
+       控制面板與按鈕樣式（A～D 四排清楚分區）
+       ========================================================================= */
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(9, 14, 34, 0.76);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+
+    .row-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 96px;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(22, 33, 72, 0.84);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--sky);
+      background: rgba(34, 52, 108, 0.94);
+      transform: translateY(-1px);
+    }
+
+    .btn.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--sky);
+      color: #e0f2fe;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.26);
+    }
+
+    .btn-coral.active {
+      background: rgba(251, 113, 133, 0.24);
+      border-color: var(--coral);
+      color: #ffe4e6;
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.28);
+    }
+
+    .btn-gold.active {
+      background: rgba(255, 213, 79, 0.24);
+      border-color: var(--gold);
+      color: #fefce8;
+      box-shadow: 0 0 12px rgba(255, 213, 79, 0.28);
+    }
+
+    .btn-emerald.active {
+      background: rgba(52, 211, 153, 0.24);
+      border-color: var(--emerald);
+      color: #ecfdf5;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.28);
+    }
+
+    .btn-magenta.active {
+      background: rgba(232, 121, 249, 0.24);
+      border-color: var(--magenta);
+      color: #fdf4ff;
+      box-shadow: 0 0 12px rgba(232, 121, 249, 0.28);
+    }
+
+    .btn-mini {
+      padding: 6px 10px;
+      font-size: 0.79rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-style: dashed;
+      color: var(--text-sub);
+    }
+
+    .slider-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(15, 23, 52, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      padding: 5px 11px;
+      border-radius: 9px;
+    }
+
+    .slider-group label {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .slider-group input[type="range"] {
+      width: 108px;
+      accent-color: var(--sky);
+      cursor: pointer;
+    }
+
+    .slider-group.gold-slider input[type="range"] {
+      accent-color: var(--gold);
+      width: 132px;
+    }
+
+    .slider-group.emerald-slider input[type="range"] {
+      accent-color: var(--emerald);
+      width: 94px;
+    }
+
+    .slider-group.cyan-slider input[type="range"] {
+      accent-color: var(--cyan);
+      width: 100px;
+    }
+
+    .slider-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: var(--sky);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* =========================================================================
+       3. 下方：高中地科學測核心觀念卡片區
+       ========================================================================= */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #ffffff;
+    }
+
+    .icon-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 1rem;
+    }
+
+    .knowledge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .k-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .k-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-glow);
+    }
+
+    .k-num {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .k-card h3 {
+      font-size: 1.03rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .k-card p {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .hl-sky { color: var(--sky); font-weight: 700; }
+    .hl-gold { color: var(--gold); font-weight: 700; }
+    .hl-coral { color: var(--coral); font-weight: 700; }
+    .hl-mag { color: var(--magenta); font-weight: 700; }
+    .hl-eme { color: var(--emerald); font-weight: 700; }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+  </style>
+  <style>
+    /* ===== 3D-5 追加樣式 ===== */
+    .cmp-table-wrap { overflow-x: auto; margin-bottom: 28px; border-radius: var(--radius-md); border: 1px solid var(--border-soft); box-shadow: var(--shadow-card); }
+    table.cmp-table { width: 100%; border-collapse: collapse; background: var(--bg-card); font-size: 0.92rem; min-width: 560px; }
+    .cmp-table th { background: rgba(56, 189, 248, 0.16); color: #ffffff; font-weight: 800; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border-glow); }
+    .cmp-table td { padding: 12px 14px; color: var(--text-sub); vertical-align: top; border-bottom: 1px solid var(--border-soft); line-height: 1.7; }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .cmp-table th:first-child, .cmp-table td:first-child { width: 92px; border-right: 1px solid var(--border-soft); color: #fff; font-weight: 800; white-space: nowrap; }
+    .cmp-table button.jump { appearance: none; border: 1px solid rgba(245, 198, 96, 0.5); background: rgba(245, 198, 96, 0.12); color: #fde68a; font-family: inherit; font-size: 0.78rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; cursor: pointer; margin-left: 4px; white-space: nowrap; }
+    .cmp-table button.jump:hover { background: rgba(245, 198, 96, 0.28); color: #fff; }
+    .check-list { display: grid; gap: 10px; margin-bottom: 32px; }
+    .check-list details { background: var(--bg-card); border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 12px 16px; }
+    .check-list summary { cursor: pointer; font-weight: 700; color: #ffffff; font-size: 0.94rem; }
+    .check-list details p { margin-top: 8px; font-size: 0.9rem; color: var(--text-sub); }
+    .k-card.k-trap { border-color: rgba(251, 113, 133, 0.45); }
+    .k-card.k-trap .k-num { color: var(--coral); background: rgba(251, 113, 133, 0.14); }
+    .k-card a { color: var(--sky); }
+    .guide-body details { margin-top: 8px; background: rgba(245, 158, 11, 0.10); border: 1px dashed rgba(251, 191, 36, 0.45); border-radius: 8px; padding: 6px 10px; }
+    .guide-body summary { cursor: pointer; color: #fde68a; font-weight: 800; }
+    .lat-val { min-width: 74px; color: var(--gold); }
+    .btn-mini.lat-btn.active { background: rgba(255, 213, 79, 0.24); border-color: var(--gold); color: #fefce8; }
+    @media (max-width: 720px) {
+      .canvas-wrapper { height: 640px; }
+      .canvas-guide-card { left: 8px; right: 8px; top: 8px; bottom: auto; width: auto; max-width: none; max-height: 45%; padding: 10px 12px; }
+      .guide-header { margin-bottom: 6px; padding-bottom: 6px; }
+      .guide-body { margin-bottom: 8px; line-height: 1.58; }
+      .row-label { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="top-header">
+      <div>
+        <a href="index.html?openExternalBrowser=1" style="color:#7dd3fc;font-size:.85rem;text-decoration:none">← 地科3D教室</a>
+        <h1>主題 9-2　不同緯度的天空</h1>
+        <p>高中地球科學 3D 互動視覺教室｜北極星仰角＝緯度、天頂角＝90°−緯度、南半球看天球南極</p>
+      </div>
+      <span class="badge-pill">🌏 純原生 Canvas 3D 引擎</span>
+    </header>
+
+    <section class="lab-shell" id="labShell">
+      <div class="canvas-wrapper">
+        <canvas id="sceneCanvas"></canvas>
+
+        <aside class="canvas-guide-card" id="canvasGuideCard" aria-live="polite">
+          <div class="guide-header">
+            <div class="guide-title" id="guideTitle">🧭 不同緯度的天空</div>
+            <button type="button" class="guide-close-btn" id="btnCloseGuide" title="收合至右下方教學說明">✕</button>
+          </div>
+          <div class="guide-body" id="guideBody"></div>
+          <div class="guide-tip" id="guideTip"></div>
+        </aside>
+
+        <div class="canvas-fab">
+          <button type="button" id="fabZoomIn" class="fab-btn" title="放大">＋</button>
+          <button type="button" id="fabZoomOut" class="fab-btn" title="縮小">－</button>
+          <button type="button" id="fabReset" class="fab-btn" title="重置視角">🔄 重置視角</button>
+          <button type="button" id="fabAutoRotate" class="fab-btn fab-btn-icon" title="切換視角自動旋轉" aria-label="切換視角自動旋轉"></button>
+          <button type="button" id="fabFullscreen" class="fab-btn fab-btn-fs" title="一鍵全螢幕">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span>全螢幕</span>
+          </button>
+          <button type="button" id="fabGuideToggle" class="fab-btn fab-btn-guide" title="開啟／收合教學說明">📖 教學說明</button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-row">
+          <span class="row-label">A. 圖解通<br>（地球剖面圖）</span>
+          <div class="btn-wrap">
+            <button type="button" id="btn1" class="btn btn-gold">1. 緯度 θ</button>
+            <button type="button" id="btn2" class="btn">2. 地平面與天頂</button>
+            <button type="button" id="btn3" class="btn btn-coral">3. 視線平行自轉軸</button>
+            <button type="button" id="btnMulti" class="btn btn-mini">👥 多個觀測者</button>
+            <button type="button" id="btn4" class="btn btn-emerald">4. 仰角＝緯度的道理</button>
+            <button type="button" id="btn5" class="btn btn-magenta">5. 南半球：天球南極</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="row-label">B. 站到地面看</span>
+          <div class="btn-wrap">
+            <button type="button" id="btn6" class="btn btn-coral">6. 站到地面看極星</button>
+            <button type="button" id="btn7" class="btn btn-gold">7. 跳到天球外：周日圈</button>
+            <button type="button" id="btnPlay" class="btn btn-emerald active">⏸️ 時間暫停</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="row-label">C. 換個緯度</span>
+          <div class="btn-wrap">
+            <div class="slider-group gold-slider">
+              <label for="latSlider">🌐 緯度</label>
+              <input type="range" id="latSlider" min="-90" max="90" step="0.5" value="23.5" />
+              <span class="slider-val lat-val" id="latVal">北緯 23.5°</span>
+            </div>
+            <button type="button" class="btn btn-mini lat-btn" data-lat="90">北極 90°N</button>
+            <button type="button" class="btn btn-mini lat-btn" data-lat="60">60°N</button>
+            <button type="button" class="btn btn-mini lat-btn" data-lat="23.5">台灣 23.5°N</button>
+            <button type="button" class="btn btn-mini lat-btn" data-lat="0">赤道 0°</button>
+            <button type="button" class="btn btn-mini lat-btn" data-lat="-30">30°S</button>
+            <button type="button" class="btn btn-mini lat-btn" data-lat="-90">南極 90°S</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="row-label">D. 打鐵趁熱</span>
+          <div class="btn-wrap">
+            <button type="button" id="btnQ1" class="btn btn-ghost">✏️ 題 1：北緯 23°</button>
+            <button type="button" id="btnQ2" class="btn btn-ghost">✏️ 題 2：南緯 30°</button>
+            <button type="button" id="btnShowAll" class="btn btn-ghost">✨ 剖面圖全部顯示</button>
+            <button type="button" id="btnResetAll" class="btn btn-ghost">↺ 回到初始</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-heading"><span class="icon-box">📋</span>課本重點：北極星仰角（觀測者緯度為 θ）</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr>
+            <td rowspan="2">北半球</td>
+            <td><span class="hl-coral">天球北極</span>仰角 ＝ 地球自轉軸與地平面的夾角 ＝ <span class="hl-gold">θ</span>。<button type="button" class="jump" data-jump="btn4">看 3D ▸</button></td>
+          </tr>
+          <tr>
+            <td>由於北極星在天球北極附近，所以<span class="hl-gold">北極星仰角約等於觀測者所在緯度</span>。<button type="button" class="jump" data-jump="btn6">看 3D ▸</button></td>
+          </tr>
+          <tr>
+            <td>南半球</td>
+            <td><span class="hl-coral">天球南極</span>的仰角 ＝ 地球自轉軸與地平面的夾角 ＝ <span class="hl-gold">θ</span>。<button type="button" class="jump" data-jump="btn5">看 3D ▸</button></td>
+          </tr>
+          <tr>
+            <td>圖解通</td>
+            <td>1. 自轉軸朝北指向天球北極，朝南指向天球南極。<br>2. 因為北極星很遠，所以在北半球任何一個位置<span class="hl-gold">朝北方且平行轉軸</span>的方向均可看見北極星。<button type="button" class="jump" data-jump="btnMulti">看 3D ▸</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-heading"><span class="icon-box">📖</span>核心觀念（配合上方 3D 一起看）</h2>
+    <section class="knowledge-grid">
+      <article class="k-card">
+        <span class="k-num">觀念 01</span>
+        <h3>北極星仰角 ≈ 緯度</h3>
+        <p>在北緯 θ 的地方，<span class="hl-coral">天球北極</span>離北方地平線的高度（仰角）剛好是 <span class="hl-gold">θ</span>。北極星離天球北極不到 1°，所以北極星仰角<span class="hl-gold">約等於</span>緯度。台灣約 23.5°，北極星就掛在北方天空 23.5° 高的地方。</p>
+      </article>
+      <article class="k-card">
+        <span class="k-num">觀念 02</span>
+        <h3>為什麼視線都平行？</h3>
+        <p>北極星距離地球約 400 多光年，地球大小和它相比小到可以忽略。所以不管站在哪裡，看北極星的視線都<span class="hl-gold">平行地球自轉軸</span>——就像從教室不同座位看遠方的月亮，方向幾乎一樣。</p>
+      </article>
+      <article class="k-card">
+        <span class="k-num">觀念 03</span>
+        <h3>仰角＝θ 的證明</h3>
+        <p>① 地心處：緯度 θ ＋（自轉軸與天頂線夾角）＝ 90°，所以後者 ＝ <span class="hl-coral">90°−θ</span>。<br>② 視線平行自轉軸 → 觀測者處的<span class="hl-coral">天頂角也是 90°−θ</span>。<br>③ 天頂 ⟂ 地平面：仰角 ＝ 90° − (90°−θ) ＝ <span class="hl-gold">θ</span>。</p>
+      </article>
+      <article class="k-card">
+        <span class="k-num">觀念 04</span>
+        <h3>南半球看天球南極</h3>
+        <p>在南緯 θ，北極星在地平面下看不到；改<span class="hl-gold">朝南</span>看，<span class="hl-coral">天球南極</span>的仰角 ＝ θ。天球南極附近沒有亮的「南極星」，南半球常用<span class="hl-sky">南十字座</span>來找它。</p>
+      </article>
+      <article class="k-card">
+        <span class="k-num">觀念 05</span>
+        <h3>三個特別的地方</h3>
+        <p><span class="hl-gold">北極（90°N）</span>：北極星在頭頂（天頂）。<br><span class="hl-gold">赤道（0°）</span>：天球北極、南極都貼在地平線上。<br><span class="hl-gold">南半球</span>：看不到北極星。</p>
+      </article>
+      <article class="k-card">
+        <span class="k-num">觀念 06</span>
+        <h3>周日圈的斜度跟著緯度變</h3>
+        <p>周日圈垂直自轉軸，而自轉軸和地平面夾 θ，所以：<br>北極：周日圈和地平面<span class="hl-eme">平行</span>，星星不升不落。<br>赤道：周日圈和地平面<span class="hl-eme">垂直</span>，每顆星都升落。<br>中緯度：斜的；極星附近半徑 θ 內的星永不落下。</p>
+      </article>
+      <article class="k-card k-trap">
+        <span class="k-num">小陷阱 A</span>
+        <h3>仰角 vs. 天頂角</h3>
+        <p><span class="hl-gold">仰角</span>從地平線往上量；<span class="hl-coral">天頂角</span>從頭頂往下量，兩者相加 ＝ 90°。北緯 23.5°：仰角 23.5°、天頂角 66.5°。題目問哪一個要看清楚。</p>
+      </article>
+      <article class="k-card k-trap">
+        <span class="k-num">小陷阱 B</span>
+        <h3>「約」等於</h3>
+        <p>嚴格說，等於緯度的是<span class="hl-coral">天球北極</span>的仰角；北極星差了約 0.7°，所以課本寫「北極星仰角<span class="hl-gold">約</span>等於緯度」。真正的不動點見 <a href="diurnal-motion.html?openExternalBrowser=1">3D-4</a>。</p>
+      </article>
+      <article class="k-card k-trap">
+        <span class="k-num">小提醒</span>
+        <h3>方位別搞反</h3>
+        <p>北半球的極星在<span class="hl-gold">北方</span>天空；南半球的天球南極在<span class="hl-gold">南方</span>天空。題目問「位於哪邊天空」，北緯答北、南緯答南。</p>
+      </article>
+    </section>
+
+    <h2 class="section-heading"><span class="icon-box">✏️</span>自我檢查（先想，再點開看答案）</h2>
+    <section class="check-list">
+      <details>
+        <summary>1.（打鐵趁熱）位於北緯 23 度的地區，北極星仰角約為 A 度。A ＝？</summary>
+        <p><strong>A ＝ 23</strong>。北極星仰角 ≈ 當地緯度。</p>
+      </details>
+      <details>
+        <summary>2.（打鐵趁熱）位於南緯 30 度的地區，天球南極位於 B 邊天空，仰角 C 度。B、C ＝？</summary>
+        <p><strong>B ＝ 南、C ＝ 30</strong>。南半球朝南看，天球南極仰角 ＝ 南緯度數。</p>
+      </details>
+      <details>
+        <summary>3. 在北緯 40° 的地方，北極星的天頂角約幾度？</summary>
+        <p>天頂角 ＝ 90° − 仰角 ＝ 90° − 40° ＝ <strong>50°</strong>。</p>
+      </details>
+      <details>
+        <summary>4. 某地測得北極星仰角約 60°，這裡的緯度約多少？</summary>
+        <p><strong>北緯約 60°</strong>（看得到北極星，一定在北半球）。</p>
+      </details>
+      <details>
+        <summary>5. 站在赤道上，北極星在哪裡？</summary>
+        <p>在<strong>正北方的地平線上</strong>（仰角約 0°）。同時天球南極也在正南方的地平線上。</p>
+      </details>
+      <details>
+        <summary>6. 在南緯 25° 的雪梨附近，看得到北極星嗎？</summary>
+        <p><strong>看不到</strong>。北極星在那裡的地平線下約 25°。要找極點得朝南看天球南極（仰角 25°）。</p>
+      </details>
+      <details>
+        <summary>7. 從台灣往北走到日本北海道（約北緯 43°），北極星會變高還是變低？</summary>
+        <p><strong>變高</strong>，從約 23.5° 升到約 43°。緯度越高，北極星越高；到北極就在頭頂。</p>
+      </details>
+    </section>
+
+    <footer>
+      純原生 HTML5 + Canvas 2D 手寫 3D 透視引擎｜零外部套件、離線與手機皆可流暢操作
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       主題 9-2 不同緯度的天空 —— 純原生 Canvas 2D 3D 引擎
+       兩個場景：
+       - earth（地球剖面）：世界座標 +Z＝地球自轉軸（北），觀測者在 X–Z 平面、緯度 θ
+       - sky（觀測者天球）：世界座標 +X 東、+Y 北、+Z 天頂（與 3D-4 相同）
+       ========================================================================= */
+    (function () {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const labShell = $('labShell');
+      const canvas = $('sceneCanvas');
+      if (!labShell || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const wrap = canvas.parentElement;
+      const card = $('canvasGuideCard');
+      const guideTitle = $('guideTitle'), guideBody = $('guideBody'), guideTip = $('guideTip');
+      const fabGuideToggle = $('fabGuideToggle');
+
+      // ---------- 數學工具 ----------
+      const DEG = Math.PI / 180;
+      const R = 200;               // 觀測者天球半徑
+      const RE = 24;               // 天球中央小地球半徑
+      const OBS_H = 8.5;           // 小地球上的觀測者身高（示意）
+      const ER = 120;              // 地球剖面場景的地球半徑
+      const LST0 = 8.4;
+      const WEST = [-1, 0, 0], EAST = [1, 0, 0], UP = [0, 0, 1];
+      let sL = 0, cL = 1, P = [0, 1, 0], M = [0, 0, 1];
+      const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+      const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+      const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+      const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+      const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+      const angDiff = (from, to) => { let d = (to - from) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
+      function setLatVec(lat) {
+        sL = Math.sin(lat * DEG); cL = Math.cos(lat * DEG);
+        P = [0, cL, sL];           // 天球北極方向（北緯時在北方地平線上 θ）
+        M = [0, -sL, cL];          // 天球赤道過中天的方向
+      }
+      function eq(dec, H) {
+        const d = dec * DEG, h = H * DEG, cd = Math.cos(d), sd = Math.sin(d), ch = Math.cos(h), sh = Math.sin(h);
+        return [
+          sd * P[0] + cd * (ch * M[0] + sh * WEST[0]),
+          sd * P[1] + cd * (ch * M[1] + sh * WEST[1]),
+          sd * P[2] + cd * (ch * M[2] + sh * WEST[2])
+        ];
+      }
+      function hz(az, alt) {
+        const a = az * DEG, h = alt * DEG;
+        return [Math.cos(h) * Math.sin(a), Math.cos(h) * Math.cos(a), Math.sin(h)];
+      }
+      const fmt1 = (v) => (Math.round(v * 10) / 10).toString();
+      function latName(l) {
+        if (l > 0.05) return '北緯 ' + fmt1(l) + '°';
+        if (l < -0.05) return '南緯 ' + fmt1(-l) + '°';
+        return '赤道 0°';
+      }
+
+      // ---------- 星星資料 ----------
+      const stars = [];
+      (function makeStars() {
+        let seed = 20261212;
+        const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+        for (let i = 0; i < 170; i++) stars.push({ ra: rnd() * 24, dec: Math.asin(2 * rnd() - 1) / DEG, r: 0.7 + Math.pow(rnd(), 3) * 1.5 });
+        for (let i = 0; i < 24; i++) stars.push({ ra: rnd() * 24, dec: 90 - (3 + rnd() * 30), r: 0.8 + Math.pow(rnd(), 2) * 1.3 });
+        for (let i = 0; i < 24; i++) stars.push({ ra: rnd() * 24, dec: -90 + (3 + rnd() * 30), r: 0.8 + Math.pow(rnd(), 2) * 1.3 });
+        const named = [
+          [11.06, 61.75, 'dipper'], [11.03, 56.38, 'dipper'], [11.90, 53.69, 'dipper'], [12.26, 57.03, 'dipper'], [12.90, 55.96, 'dipper'], [13.40, 54.93, 'dipper'], [13.79, 49.31, 'dipper'],
+          [0.15, 59.15, 'cas'], [0.675, 56.54, 'cas'], [0.945, 60.72, 'cas'], [1.43, 60.24, 'cas'], [1.91, 63.67, 'cas'],
+          [12.519, -57.11, 'crux'], [12.443, -63.10, 'crux'], [12.795, -59.69, 'crux'], [12.252, -58.75, 'crux']
+        ];
+        named.forEach((s) => stars.push({ ra: s[0], dec: s[1], r: 2.1, grp: s[2] }));
+        stars.push({ ra: 2.53, dec: 89.26, r: 2.6, polaris: true });
+      })();
+      const GRP = (g) => stars.filter((s) => s.grp === g);
+      const DIPPER = GRP('dipper'), CAS = GRP('cas'), CRUX = GRP('crux');
+
+      // ---------- 狀態 ----------
+      const DEFE = { yaw: 180 * DEG, pitch: 8 * DEG, dist: 560 };
+      const DEFS = { yaw: 180 * DEG, pitch: 8 * DEG, dist: 600 };
+      const state = {
+        scene: 'earth',
+        lat: 23.5, latT: 23.5,
+        t: 0, playing: true, speed: 0.3,
+        e: 0, eTarget: 0,
+        cams: { earth: Object.assign({}, DEFE), sky: Object.assign({}, DEFS) },
+        autoRotate: false,
+        az: 0, alt: 24, zoomIn: 1, look: null,
+        EL: { lat: false, hor: false, sight: false, proof: false, multi: false },
+        guideKey: 'intro', guideCollapsed: false, dragging: false, fade: 0
+      };
+      setLatVec(state.lat);
+      const cam = { pos: [0, 0, 0], f: [0, 1, 0], r: [1, 0, 0], u: [0, 0, 1], F: 500, cx: 0, cy: 0, zc: 0, e: 0, camH: [0, 0, 0] };
+      const free = { x0: 0, y0: 0, x1: 0, y1: 0, tx0: 0, ty0: 0 };
+      let Wd = 0, Hd = 0, dpr = 1;
+      const faceAz = () => (state.lat >= 0 ? 0 : 180);
+      const lookAlt = () => clamp(Math.abs(state.lat) * 0.75 + 6, 18, 58);
+
+      // ---------- 畫布尺寸 ----------
+      function isMobile() { return window.innerWidth <= 720; }
+      function resizeCanvas() {
+        const rect = wrap.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        Wd = Math.max(200, rect.width); Hd = Math.max(200, rect.height);
+        canvas.width = Math.round(Wd * dpr); canvas.height = Math.round(Hd * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        computeFree(true);
+      }
+      function computeFree(snap) {
+        let x0 = 0, y0 = 0;
+        if (!state.guideCollapsed && card) {
+          if (isMobile()) y0 = card.offsetTop + card.offsetHeight + 4;
+          else x0 = card.offsetLeft + card.offsetWidth + 6;
+        }
+        if (Wd - x0 < 300) x0 = 0;
+        if (Hd - y0 < 240) y0 = Math.max(0, Hd - 240);
+        free.tx0 = x0; free.ty0 = y0;
+        free.x1 = Wd; free.y1 = Hd - (isMobile() ? 92 : 54);
+        if (snap) { free.x0 = x0; free.y0 = y0; }
+      }
+
+      // ---------- 教學說明卡（比照 3D-2） ----------
+      function syncGuideMotionVector() {
+        if (!card || !fabGuideToggle) return;
+        const a = card.getBoundingClientRect(), b = fabGuideToggle.getBoundingClientRect();
+        if (a.width === 0 || b.width === 0) return;
+        card.style.setProperty('--fly-x', ((b.left + b.width / 2) - (a.left + a.width / 2)).toFixed(1) + 'px');
+        card.style.setProperty('--fly-y', ((b.top + b.height / 2) - (a.top + a.height / 2)).toFixed(1) + 'px');
+      }
+      function closeGuideCard() {
+        if (!card || state.guideCollapsed) return;
+        syncGuideMotionVector();
+        state.guideCollapsed = true;
+        card.classList.add('is-collapsed');
+        computeFree(false);
+        setTimeout(() => {
+          fabGuideToggle.classList.remove('pulse-catch');
+          void fabGuideToggle.offsetWidth;
+          fabGuideToggle.classList.add('pulse-catch');
+        }, 260);
+      }
+      function openGuideCard() {
+        if (!card) return;
+        state.guideCollapsed = false;
+        card.classList.remove('is-collapsed');
+        computeFree(false);
+      }
+      function showGuide(title, bodyHtml, tipHtml, quiet) {
+        guideTitle.textContent = title;
+        guideBody.innerHTML = bodyHtml;
+        guideTip.innerHTML = tipHtml;
+        if (quiet) return;
+        openGuideCard();
+        card.scrollTop = 0;
+        card.classList.remove('is-flash');
+        void card.offsetWidth;
+        card.classList.add('is-flash');
+        setTimeout(() => card.classList.remove('is-flash'), 520);
+        computeFree(false);
+      }
+
+      const G = {
+        intro: () => ['🧭 不同緯度的天空',
+          '在台灣，北極星掛在北方天空約 23.5° 高；換到別的緯度，它的高度會變。為什麼？<br>請依序點下方 <strong>1 → 7 號按鈕</strong>：A 排是課本的「圖解通」地球剖面圖，B 排帶你站到地面親眼看。',
+          '🎯 <strong>如何觀察互動：</strong>拖曳旋轉、滾輪或雙指縮放。隨時拖 C 排的<strong>緯度滑桿</strong>換個地方站。'],
+        s1: () => ['1. 緯度 θ 是什麼？',
+          '從<strong>地心</strong>畫一條線到觀測者，這條線和<strong>赤道面</strong>的夾角就是<strong>緯度 θ</strong>（綠色角）。在赤道以北叫北緯、以南叫南緯。',
+          '🎯 <strong>如何觀察互動：</strong>拖 C 排的緯度滑桿，觀測者沿著地球表面移動，綠色角度跟著變。'],
+        s2: () => ['2. 地平面與天頂',
+          '觀測者腳下的<strong>地平面</strong>（灰色方板）和地球表面相切，所以它和「地心→觀測者」這條線<strong>垂直</strong>（直角記號）。這條線往上延伸就是<strong>天頂</strong>，也就是頭頂正上方。',
+          '⭐ 每個人的地平面都不一樣：換個緯度，地平面就跟著傾斜。'],
+        s3: () => ['3. 看向北極星：視線平行自轉軸',
+          state.latT >= 0
+            ? '北極星非常非常遠，所以在北半球任何地方，<strong>朝北方、且平行自轉軸</strong>的方向都能看到它（橘色虛線箭頭）。白色短線是地平面上的「北方」。'
+            : '你現在在南半球。自轉軸朝南指向<strong>天球南極</strong>；朝南、平行自轉軸的方向就是天球南極（橘色虛線箭頭）。北極星在地平面下，看不到。',
+          '🎯 <strong>如何觀察互動：</strong>點「👥 多個觀測者」，不同緯度的人看極星，視線全都平行。'],
+        multi: () => ['👥 多個觀測者',
+          '四個不同緯度的觀測者，看極星的視線<strong>全部平行自轉軸</strong>。但每個人的地平面（白色短線）斜度不同，所以極星離地平面的高度各不相同：<strong>緯度越高，極星越高</strong>。',
+          '🎯 再點一次「👥 多個觀測者」收起來。'],
+        s4: () => {
+          const a = Math.abs(state.latT), z = 90 - a;
+          return ['4. 為什麼仰角＝緯度？',
+            '① 地心處：緯度 θ ＋ 粉紅角 ＝ 90°，所以自轉軸和天頂線夾 <strong>90°−θ</strong>。<br>② 視線平行自轉軸，所以觀測者處的<strong>天頂角也是 90°−θ</strong>（同位角）。<br>③ 天頂和地平面垂直：仰角 ＝ 90° −（90°−θ）＝ <strong>θ</strong>。<br>現在：θ ＝ ' + fmt1(a) + '°，天頂角 ＝ ' + fmt1(z) + '°，仰角 ＝ <strong>' + fmt1(a) + '°</strong>。',
+            '⭐ 天球' + (state.latT >= 0 ? '北' : '南') + '極仰角 ＝ 自轉軸與地平面的夾角 ＝ θ。' + (state.latT >= 0 ? '北極星在天球北極附近，所以<strong>北極星仰角 ≈ 緯度</strong>。' : '')];
+        },
+        s5: () => ['5. 南半球：看天球南極',
+          '在<strong>南緯 θ</strong>，北極星在地平面下看不到。改<strong>朝南</strong>看：<strong>天球南極的仰角 ＝ 南緯 θ</strong>，證明方法和北半球完全一樣（綠色 ＝ θ、粉紅 ＝ 90°−θ）。',
+          '🎯 天球南極附近沒有亮星，南半球常用<strong>南十字座</strong>找它。按 6 站到地面看看；再按一次 5 回到台灣。'],
+        s6: () => {
+          const l = state.latT, a = fmt1(Math.abs(l));
+          let body;
+          if (l > 0.05) body = '你站在<strong>北緯 ' + a + '°</strong>，面向正北。北極星（黃點）離北方地平線 <strong>' + a + '°</strong>，這就是它的仰角。<br>拖 C 排緯度滑桿：越往北，北極星越高；到北極（90°）就在頭頂。';
+          else if (l < -0.05) body = '你站在<strong>南緯 ' + a + '°</strong>，面向正南。<strong>天球南極</strong>（紅色十字）離南方地平線 <strong>' + a + '°</strong>，旁邊是南十字座。北極星在你腳下，看不到。';
+          else body = '你站在<strong>赤道</strong>上。天球北極剛好貼在北方地平線上（仰角 0°），天球南極也貼在南方地平線上。';
+          return ['6. 站到地面看極星', body, '🎯 <strong>如何觀察互動：</strong>星星後面的短尾巴是它剛走過的路——所有星星都繞著天球極轉。拖曳畫面可以轉頭看四周。'];
+        },
+        s7: () => ['7. 跳到天球外：周日圈跟著緯度斜',
+          '自轉軸和地平面的夾角 ＝ 緯度，所以周日圈的斜度也跟著變：<br><strong>北極</strong>：周日圈和地平面平行，星星不升不落。<br><strong>赤道</strong>：周日圈和地平面垂直，每顆星都升落。<br><strong>中緯度</strong>：斜的；紅色區域的星永不落下，半徑 ＝ 緯度。',
+          '🎯 <strong>如何觀察互動：</strong>點 C 排「北極 90°N」「台灣」「赤道 0°」快速比較。黃色弧 ＝ 極星仰角。'],
+        q1: () => ['✏️ 打鐵趁熱 題 1',
+          '位於北緯 23 度的地區，北極星仰角約為 <strong>A</strong> 度。<details><summary>看答案</summary>A ＝ <strong>23</strong>。北極星仰角 ≈ 當地緯度（綠色角）。</details>',
+          '🎯 畫面已切到北緯 23°，綠色的「仰角」就是答案。'],
+        q2: () => ['✏️ 打鐵趁熱 題 2',
+          '位於南緯 30 度的地區，天球南極位於 <strong>B</strong> 邊天空，仰角 <strong>C</strong> 度。<details><summary>看答案</summary>B ＝ <strong>南</strong>、C ＝ <strong>30</strong>。南半球朝南看，天球南極仰角 ＝ 南緯度數。</details>',
+          '🎯 畫面已切到南緯 30°：橘色視線朝南、平行自轉軸指向天球南極。天頂角 ＝ 90° − 30° ＝ 60°。'],
+        all: () => ['✨ 剖面圖全部顯示',
+          '緯度角、地平面與天頂、平行自轉軸的視線、仰角與天頂角一次打開，對照課本「圖解通」。',
+          '🎯 拖 C 排緯度滑桿，所有角度即時跟著變。']
+      };
+      function guide(key, quiet) { state.guideKey = key; const g = G[key](); showGuide(g[0], g[1], g[2], quiet); }
+
+      // ---------- 攝影機 ----------
+      function curCam() { return state.cams[state.scene]; }
+      function updateCam() {
+        const sky = state.scene === 'sky';
+        const e = sky ? smooth(state.e) : 0;
+        cam.e = e;
+        free.x0 += (free.tx0 - free.x0) * 0.18;
+        free.y0 += (free.ty0 - free.y0) * 0.18;
+        const fw = free.x1 - free.x0, fh = free.y1 - free.y0;
+        const cs = curCam();
+        const cp = Math.cos(cs.pitch), sp = Math.sin(cs.pitch);
+        const posO = [cs.dist * cp * Math.sin(cs.yaw), cs.dist * cp * Math.cos(cs.yaw), cs.dist * sp];
+        const fO = norm(mul(posO, -1));
+        const fI = hz(state.az, state.alt);
+        cam.pos = mul(posO, 1 - e);
+        cam.f = norm([lerp(fO[0], fI[0], e), lerp(fO[1], fI[1], e), lerp(fO[2], fI[2], e)]);
+        cam.r = norm(cross(cam.f, UP));
+        cam.u = cross(cam.r, cam.f);
+        const mobE = !sky && isMobile();   // 手機的剖面圖：縮小一點並下移，讓出上方的讀數
+        const FO = 1.3 * Math.min(fw, fh * 1.04) * (mobE ? 0.8 : 1);
+        const FI = Math.min((fw / 2) / Math.tan(52 * DEG), (fh / 2) / Math.tan(36 * DEG)) * state.zoomIn;
+        cam.F = lerp(FO, FI, e);
+        cam.cx = (free.x0 + free.x1) / 2;
+        cam.cy = (free.y0 + free.y1) / 2 + lerp(sky ? 6 : (mobE ? 30 : 10), 0, e);
+        cam.zc = -dot(cam.pos, cam.f);
+        cam.camH = cam.pos;
+      }
+      function proj(p) {
+        const dx = p[0] - cam.pos[0], dy = p[1] - cam.pos[1], dz = p[2] - cam.pos[2];
+        const z = dx * cam.f[0] + dy * cam.f[1] + dz * cam.f[2];
+        if (z < 4) return null;
+        const k = cam.F / z;
+        return {
+          x: cam.cx + (dx * cam.r[0] + dy * cam.r[1] + dz * cam.r[2]) * k,
+          y: cam.cy - (dx * cam.u[0] + dy * cam.u[1] + dz * cam.u[2]) * k,
+          z: z, b: state.scene === 'sky' && p[2] < -1e-6, far: z > cam.zc + 1
+        };
+      }
+
+      // ---------- 顯示清單 ----------
+      const items = [];
+      function addLine(pts, o) {
+        const pp = new Array(pts.length);
+        for (let i = 0; i < pts.length; i++) pp[i] = proj(pts[i]);
+        items.push({ t: 'l', p: pp, c: o.c, w: o.w || 1.5, aN: o.aN == null ? 1 : o.aN, aF: o.aF == null ? 0.45 : o.aF, dash: o.dash || null, bDash: o.bDash || null, bA: o.bA == null ? 0.45 : o.bA });
+      }
+      function addDot(p, o) { const s = proj(p); if (s) items.push({ t: 'd', s: s, r: o.r, c: o.c, a: o.a == null ? 1 : o.a, ring: o.ring || null }); }
+      function addPoly(pts, o) {
+        const pp = [];
+        for (let i = 0; i < pts.length; i++) { const s = proj(pts[i]); if (!s) return; pp.push(s); }
+        items.push({ t: 'p', p: pp, fill: o.fill, stroke: o.stroke || null, w: o.w || 1.5, pass: o.pass });
+      }
+      function addText(p, text, o) { const s = proj(p); if (s) items.push({ t: 't', s: s, text: text, o: o || {} }); }
+      function addHead(tip, tail, c, size) {
+        const a = proj(tip), b = proj(tail);
+        if (a && b) items.push({ t: 'h', a: a, b: b, c: c, size: size || 9 });
+      }
+
+      function txt(x, y, text, o) {
+        o = o || {};
+        ctx.font = (o.bold === false ? '600 ' : '800 ') + (o.size || 13) + 'px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+        ctx.textAlign = o.align || 'left';
+        ctx.textBaseline = o.base || 'middle';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(3,6,18,0.88)';
+        ctx.strokeText(text, x, y);
+        ctx.fillStyle = o.c || '#f8fafc';
+        ctx.fillText(text, x, y);
+      }
+
+      function flush(pass) {
+        const e = cam.e;
+        for (let n = 0; n < items.length; n++) {
+          const it = items[n];
+          if (it.t === 'l') {
+            const p = it.p;
+            for (let far = 0; far < 2; far++) {
+              let any = false, last = -2;
+              ctx.beginPath();
+              for (let i = 0; i < p.length - 1; i++) {
+                const a = p[i], b = p[i + 1];
+                if (!a || !b) continue;
+                const below = a.b && b.b;
+                if ((below ? 'b' : 'a') !== pass) continue;
+                if ((a.far && b.far ? 1 : 0) !== far) continue;
+                if (last !== i - 1) ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                last = i; any = true;
+              }
+              if (!any) continue;
+              const aFar = lerp(it.aF, it.aN, e);
+              ctx.globalAlpha = (far ? aFar : it.aN) * (pass === 'b' ? it.bA : 1);
+              ctx.setLineDash(pass === 'b' && it.bDash ? it.bDash : (it.dash || []));
+              ctx.strokeStyle = it.c; ctx.lineWidth = it.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              ctx.stroke();
+            }
+            ctx.setLineDash([]); ctx.globalAlpha = 1;
+          } else if (it.t === 'd') {
+            if ((it.s.b ? 'b' : 'a') !== pass) continue;
+            let a = it.a * (it.s.far ? lerp(0.6, 1, e) : 1) * (it.s.b ? 0.4 : 1);
+            ctx.globalAlpha = a;
+            ctx.fillStyle = it.c;
+            ctx.beginPath(); ctx.arc(it.s.x, it.s.y, it.r, 0, Math.PI * 2); ctx.fill();
+            if (it.ring) { ctx.strokeStyle = it.ring; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(it.s.x, it.s.y, it.r + 4, 0, Math.PI * 2); ctx.stroke(); }
+            ctx.globalAlpha = 1;
+          } else if (it.t === 'p') {
+            if (it.pass !== pass) continue;
+            ctx.beginPath();
+            it.p.forEach((s, i) => (i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y)));
+            ctx.closePath();
+            ctx.fillStyle = it.fill; ctx.fill();
+            if (it.stroke) { ctx.strokeStyle = it.stroke; ctx.lineWidth = it.w; ctx.stroke(); }
+          } else if (it.t === 'h') {
+            if ((it.a.b ? 'b' : 'a') !== pass) continue;
+            const ang = Math.atan2(it.a.y - it.b.y, it.a.x - it.b.x), s = it.size;
+            ctx.globalAlpha = (it.a.far ? lerp(0.5, 1, e) : 1) * (it.a.b ? 0.45 : 1);
+            ctx.fillStyle = it.c;
+            ctx.beginPath();
+            ctx.moveTo(it.a.x + Math.cos(ang) * s * 0.6, it.a.y + Math.sin(ang) * s * 0.6);
+            ctx.lineTo(it.a.x + Math.cos(ang + 2.5) * s, it.a.y + Math.sin(ang + 2.5) * s);
+            ctx.lineTo(it.a.x + Math.cos(ang - 2.5) * s, it.a.y + Math.sin(ang - 2.5) * s);
+            ctx.closePath(); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+      function flushText() {
+        for (let n = 0; n < items.length; n++) {
+          const it = items[n];
+          if (it.t !== 't') continue;
+          const o = it.o;
+          if (o.groundHide && it.s.b && cam.e > 0.6) continue;
+          ctx.globalAlpha = (o.a == null ? 1 : o.a) * (it.s.b && !o.keep ? 0.6 : 1);
+          txt(it.s.x + (o.dx || 0), it.s.y + (o.dy || 0), it.text, o);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      function addPolyRaw(pts, o) { addPoly(pts, Object.assign({ pass: 'a' }, o)); }
+
+      // ---------- 人形觀測者（依螢幕上的「腳→頭」方向畫） ----------
+      const figs = [];
+      function addFig(foot, up, h, label, small) {
+        const f0 = proj(foot), f1 = proj(add(foot, mul(up, h)));
+        if (f0 && f1) figs.push({ f0: f0, f1: f1, label: label, small: small });
+      }
+      function drawFigs() {
+        figs.forEach((g) => {
+          const f0 = g.f0, f1 = g.f1;
+          const vx = f1.x - f0.x, vy = f1.y - f0.y, h = Math.max(4, Math.hypot(vx, vy));
+          const ux = vx / h, uy = vy / h, nx = -uy, ny = ux;
+          const P2 = (a, b) => [f0.x + ux * h * a + nx * h * b, f0.y + uy * h * a + ny * h * b];
+          const seg = (pts, col, w) => {
+            ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
+          };
+          const lw = Math.max(1.3, h * 0.13);
+          seg([P2(0, -0.16), P2(0.44, -0.04)], '#60a5fa', lw);
+          seg([P2(0, 0.16), P2(0.44, 0.04)], '#60a5fa', lw);
+          seg([P2(0.42, 0), P2(0.74, 0)], g.small ? '#fdba74' : '#fb923c', lw * 1.9);
+          seg([P2(0.72, -0.07), P2(0.46, -0.27)], '#fb923c', lw * 0.85);
+          seg([P2(0.72, 0.07), P2(0.46, 0.27)], '#fb923c', lw * 0.85);
+          const hc = P2(0.87, 0);
+          ctx.fillStyle = '#fde2c4'; ctx.beginPath(); ctx.arc(hc[0], hc[1], Math.max(2, h * 0.15), 0, Math.PI * 2); ctx.fill();
+          if (g.label) txt(Math.max(hc[0], f0.x) + 10, Math.max(hc[1], f0.y) + (g.small ? 2 : 12), g.label, { size: g.small ? 11 : 12.5, c: '#fed7aa', bold: !g.small });
+        });
+      }
+
+      // 角度扇形：C 為頂點，從方向 u 轉到 v
+      function wedge(C, u, v, r, fill, stroke, label, lc, lr) {
+        u = norm(u); v = norm(v);
+        const ang = Math.acos(clamp(dot(u, v), -1, 1));
+        if (ang < 0.6 * DEG) return;
+        const w = norm(sub(v, mul(u, Math.cos(ang))));
+        const pts = [C];
+        const n = Math.max(3, Math.ceil(ang / (3 * DEG)));
+        for (let i = 0; i <= n; i++) { const t = ang * i / n; pts.push(add(C, mul(add(mul(u, Math.cos(t)), mul(w, Math.sin(t))), r))); }
+        addPolyRaw(pts, { fill: fill, stroke: stroke, w: 1.3 });
+        if (label) {
+          const mid = add(mul(u, Math.cos(ang / 2)), mul(w, Math.sin(ang / 2)));
+          addText(add(C, mul(mid, r * (lr || 1.5))), label, { align: 'center', size: 12.5, c: lc });
+        }
+      }
+      function rightAngle(C, u, v, s) {
+        addLine([add(C, mul(u, s)), add(add(C, mul(u, s)), mul(v, s)), add(C, mul(v, s))], { c: '#e2e8f0', w: 1.2, aN: 0.9, aF: 0.6 });
+      }
+      function arrow(a, b, col, o) {
+        o = o || {};
+        const n = 16, pts = [];
+        for (let i = 0; i <= n; i++) pts.push(add(a, mul(sub(b, a), i / n)));
+        addLine(pts, { c: col, w: o.w || 1.6, aN: 1, aF: 0.7, dash: o.dash || null });
+        addHead(b, pts[n - 2], col, o.head || 9);
+      }
+
+      // ---------- 場景一：地球剖面 ----------
+      function buildEarth() {
+        items.length = 0; figs.length = 0;
+        const th = state.lat, EL = state.EL;
+        const n = [Math.cos(th * DEG), 0, Math.sin(th * DEG)];          // 地心→觀測者
+        const Nh = [-Math.sin(th * DEG), 0, Math.cos(th * DEG)];        // 地平面上的「北方」
+        const north = th >= 0;
+        const pd = north ? [0, 0, 1] : [0, 0, -1];                       // 看向的天球極方向
+        const hp = north ? Nh : mul(Nh, -1);                             // 地平面上朝極的方向
+        const O = mul(n, ER);
+        const H = ER * 0.2;
+        const eye = add(O, mul(n, H * 0.87));
+
+        // 自轉軸與天球極
+        arrow([0, 0, -1.05 * ER], [0, 0, -1.42 * ER], '#f87171', { w: 2.4, head: 11 });
+        arrow([0, 0, 1.05 * ER], [0, 0, 1.42 * ER], '#f87171', { w: 2.4, head: 11 });
+        addLine([[0, 0, -1.05 * ER], [0, 0, 1.05 * ER]], { c: '#f87171', w: 2.2, aN: 0.9, aF: 0.6 });
+        addText([0, 0, 1.46 * ER], '天球北極 ≈ 北極星', { align: 'center', dy: -26, size: 14, c: '#fecaca' });
+        addText([0, 0, 1.46 * ER], '（在非常遠的地方）', { align: 'center', dy: -9, size: 11, c: '#fca5a5', bold: false });
+        addText([0, 0, -1.46 * ER], '天球南極', { dx: 14, dy: -4, size: 14, c: '#fecaca' });
+        addText([0, 0, 1.2 * ER], '自轉軸', { dx: -8, align: 'right', size: 12, c: '#fca5a5', bold: false });
+        // 赤道
+        addLine([[-1.3 * ER, 0, 0], [1.3 * ER, 0, 0]], { c: '#38bdf8', w: 1.4, aN: 0.85, aF: 0.6, dash: [6, 5] });
+        addText([-1.3 * ER, 0, 0], '赤道', { dx: -8, align: 'right', size: 13, c: '#7dd3fc' });
+        addText([-0.5 * ER, 0, 0.62 * ER], '北半球', { align: 'center', size: 13, c: '#e0f2fe' });
+        addText([-0.5 * ER, 0, -0.62 * ER], '南半球', { align: 'center', size: 13, c: '#e0f2fe' });
+
+        // 主觀測者
+        addFig(O, n, H, '觀測者（' + latName(th) + '）');
+
+        if (EL.lat || EL.proof) {
+          addLine([[0, 0, 0], O], { c: '#f8fafc', w: 1.6, aN: 0.95, aF: 0.7 });
+          if (Math.abs(th) > 0.6) wedge([0, 0, 0], [1, 0, 0], n, ER * 0.3, 'rgba(74,222,128,0.38)', '#4ade80', '緯度 θ＝' + fmt1(Math.abs(th)) + '°', '#bbf7d0', 1.75);
+        }
+        if (EL.proof && Math.abs(th) < 89.4) {
+          wedge([0, 0, 0], n, pd, ER * 0.22, 'rgba(244,114,182,0.35)', '#f472b6', '90°−θ', '#fbcfe8', 1.6);
+        }
+        if (EL.hor || EL.proof) {
+          const a = ER * 0.62, Eh = [0, 1, 0];
+          addPolyRaw([add(add(O, mul(Nh, a)), mul(Eh, a)), add(add(O, mul(Nh, a)), mul(Eh, -a)), add(add(O, mul(Nh, -a)), mul(Eh, -a)), add(add(O, mul(Nh, -a)), mul(Eh, a))],
+            { fill: 'rgba(203,213,225,0.26)', stroke: 'rgba(226,232,240,0.75)', w: 1.2 });
+          addText(add(O, mul(hp, -a * 0.82)), '地平面', { align: 'center', dy: 14, size: 12.5, c: '#e2e8f0' });
+          arrow(add(O, mul(n, H * 1.15)), add(O, mul(n, ER * 0.85)), '#e2e8f0', { dash: [4, 5], w: 1.3 });
+          addText(add(O, mul(n, ER * 0.88)), '天頂', { dx: 8, dy: -6, size: 13, c: '#f1f5f9' });
+          rightAngle(O, mul(hp, -1), n, ER * 0.08);
+        }
+        if (EL.sight || EL.proof) {
+          addLine([O, add(O, mul(hp, ER * 0.75))], { c: '#f8fafc', w: 2, aN: 1, aF: 0.7 });
+          addText(add(O, mul(hp, ER * 0.8)), north ? '北方' : '南方', { dx: north ? -6 : 6, dy: north ? 0 : 0, align: north ? 'right' : 'left', size: 12.5, c: '#f8fafc' });
+          arrow(eye, add(eye, mul(pd, ER * 1.0)), '#fb923c', { dash: [6, 5], w: 1.8, head: 10 });
+          addText(add(eye, mul(pd, ER * 0.78)), north ? '視線→北極星（平行自轉軸）' : '視線→天球南極（平行自轉軸）', { dx: 10, size: 12, c: '#fed7aa' });
+        }
+        if (EL.proof) {
+          const a = Math.abs(th);
+          if (a > 0.6) wedge(O, hp, pd, ER * 0.42, 'rgba(74,222,128,0.4)', '#4ade80', '仰角 ' + fmt1(a) + '°', '#bbf7d0', 1.35);
+          if (a < 89.4) wedge(O, pd, n, ER * 0.28, 'rgba(244,114,182,0.38)', '#f472b6', '天頂角 ' + fmt1(90 - a) + '°', '#fbcfe8', 1.75);
+        }
+        if (EL.multi) {
+          const sgn = north ? 1 : -1;
+          [75, 50, 25, 5].forEach((la0) => {
+            const la = la0 * sgn;
+            if (Math.abs(la - th) < 7) return;
+            const n2 = [Math.cos(la * DEG), 0, Math.sin(la * DEG)], N2 = [-Math.sin(la * DEG), 0, Math.cos(la * DEG)];
+            const O2 = mul(n2, ER), h2 = ER * 0.13;
+            addLine([add(O2, mul(N2, ER * 0.22)), add(O2, mul(N2, -ER * 0.22))], { c: '#e2e8f0', w: 1.4, aN: 0.9, aF: 0.6 });
+            const e2 = add(O2, mul(n2, h2 * 0.87));
+            arrow(e2, add(e2, mul(pd, ER * 0.72)), '#fdba74', { dash: [5, 5], w: 1.4, head: 8 });
+            addFig(O2, n2, h2, (north ? '北緯 ' : '南緯 ') + la0 + '°', true);
+          });
+        }
+      }
+
+      // ---------- 場景二：觀測者天球 ----------
+      function circlePts(dec, step, rad) {
+        const pts = [];
+        for (let H = 0; H <= 360.01; H += step) pts.push(mul(eq(dec, H), rad || R));
+        return pts;
+      }
+      function arcPts(dec, H0, H1, rad) {
+        const n = Math.max(1, Math.ceil(Math.abs(H1 - H0) / 2));
+        const pts = [];
+        for (let i = 0; i <= n; i++) pts.push(mul(eq(dec, lerp(H0, H1, i / n)), rad || R));
+        return pts;
+      }
+      const hourAngle = (ra, t) => 15 * (LST0 + t - ra);
+
+      function buildSky() {
+        items.length = 0; figs.length = 0;
+        const e = cam.e;
+        const outA = 1 - smooth((e - 0.1) / 0.55);
+        const lat = state.lat, alat = Math.abs(lat), fa = faceAz();
+        const Pv = lat >= 0 ? P : mul(P, -1);
+
+        // 地平圈與方位
+        const ring = [];
+        for (let a = 0; a <= 360; a += 4) ring.push(mul(hz(a, 0), R));
+        addLine(ring, { c: '#94a3b8', w: 1.6, aN: 0.9 * outA, aF: 0.6 * outA });
+        if (outA > 0.02) {
+          addLine([mul(hz(0, 0), R), mul(hz(180, 0), R)], { c: '#cbd5e1', w: 1, aN: 0.35 * outA, aF: 0.35 * outA });
+          addLine([mul(hz(90, 0), R), mul(hz(270, 0), R)], { c: '#cbd5e1', w: 1, aN: 0.35 * outA, aF: 0.35 * outA });
+          [['N 北', 0], ['E 東', 90], ['S 南', 180], ['W 西', 270]].forEach((d) => {
+            addText(mul(hz(d[1], 0), R * 0.86), d[0], { align: 'center', size: 14, c: '#e2e8f0', a: outA, keep: true });
+          });
+        }
+
+        // 星星與短尾巴
+        const tailOn = state.playing;
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          const H = hourAngle(s.ra, state.t);
+          if (tailOn && !s.polaris) addLine(arcPts(s.dec, H - 15 * 0.5, H), { c: '#e2e8f0', w: 1, aN: 0.38, aF: 0.2, bA: 0.3 });
+          const p = mul(eq(s.dec, H), R);
+          if (s.polaris) {
+            addDot(p, { r: 3.2, c: '#fde047' });
+            addText(p, '北極星', { dx: 9, dy: 12, size: 13, c: '#fde68a', groundHide: true });
+          } else addDot(p, { r: s.r, c: s.grp ? '#bae6fd' : '#f1f5f9', a: s.grp ? 1 : 0.9 });
+        }
+        const pos = (s) => mul(eq(s.dec, hourAngle(s.ra, state.t)), R);
+        addLine(DIPPER.map(pos), { c: '#7dd3fc', w: 1, aN: 0.55, aF: 0.3, bA: 0.3 });
+        addLine(CAS.map(pos), { c: '#7dd3fc', w: 1, aN: 0.55, aF: 0.3, bA: 0.3 });
+        addLine([pos(CRUX[0]), pos(CRUX[1])], { c: '#7dd3fc', w: 1, aN: 0.55, aF: 0.3, bA: 0.3 });
+        addLine([pos(CRUX[2]), pos(CRUX[3])], { c: '#7dd3fc', w: 1, aN: 0.55, aF: 0.3, bA: 0.3 });
+        addText(pos(DIPPER[3]), '北斗七星', { dx: 8, dy: -12, size: 11.5, c: '#bae6fd', bold: false, groundHide: true });
+        addText(pos(CAS[2]), '仙后座', { dx: 8, dy: -12, size: 11.5, c: '#bae6fd', bold: false, groundHide: true });
+        addText(pos(CRUX[2]), '南十字座', { dx: 10, dy: -10, size: 11.5, c: '#bae6fd', bold: false, groundHide: true });
+
+        // 天球兩極
+        addDot(mul(P, R), { r: 3.6, c: '#ef4444', ring: 'rgba(248,113,113,0.85)' });
+        addText(mul(P, R), '天球北極', { dx: -12, dy: -14, align: 'right', size: 13.5, c: '#fecaca', groundHide: true });
+        addDot(mul(P, -R), { r: 3.6, c: '#ef4444', ring: 'rgba(248,113,113,0.85)' });
+        addText(mul(P, -R), '天球南極', { dx: 12, dy: -14, size: 13.5, c: '#fecaca', groundHide: true });
+
+        // 極星仰角（黃色弧）
+        if (alat > 0.6) {
+          const rr = e > 0.5 ? R : R * 0.5;
+          const arc = [];
+          for (let a = 0; a <= alat + 0.01; a += Math.max(0.5, alat / 30)) arc.push(mul(hz(fa, a), rr));
+          addLine(arc, { c: '#fde047', w: e > 0.5 ? 2.6 : 2, aN: 1, aF: 0.8 });
+          addText(mul(hz(fa, alat / 2), rr), '仰角 ' + fmt1(alat) + '°', { dx: e > 0.5 ? 12 : -9, dy: e > 0.5 ? 0 : 8, align: e > 0.5 ? 'left' : 'right', size: e > 0.5 ? 15 : 12, c: '#fde68a' });
+        }
+
+        if (outA > 0.02) {
+          // 自轉軸
+          const ax = [];
+          for (let k = -1.14; k <= 1.141; k += 0.06) ax.push(mul(P, R * k));
+          addLine(ax, { c: '#f87171', w: 2.2, aN: outA, aF: 0.7 * outA, bA: 0.6 });
+          // 周日圈
+          [75, 50, 25, 0, -25, -50, -75].forEach((dec) => {
+            const col = dec === 0 ? '#38bdf8' : '#fde047';
+            addLine(circlePts(dec, 3), { c: col, w: dec === 0 ? 2 : 1.5, aN: 0.9 * outA, aF: 0.45 * outA, bDash: [5, 6], bA: 0.55 });
+            [-55, 55].forEach((Hh) => {
+              const s = eq(dec, Hh), v = norm(mul(cross(P, s), -1));
+              if (Math.abs(dec) < 89) addHead(mul(add(s, mul(v, 0.05)), R), mul(s, R), col, 9);
+            });
+          });
+          // 永不落下 / 永不升起
+          if (alat > 0.6) {
+            const capDec = lat > 0 ? 90 - alat : -(90 - alat);
+            addPolyRaw(circlePts(capDec, 6), { fill: 'rgba(248,113,113,0.24)', stroke: '#f87171', w: 1.6, pass: 'a' });
+            addPoly(circlePts(-capDec, 6), { fill: 'rgba(148,163,184,0.2)', stroke: '#94a3b8', w: 1.3, pass: 'b' });
+            if (alat < 85) addText(mul(Pv, R), '永不落下的區域', { dx: 12, dy: 16, size: 12, c: '#fecaca' });
+          }
+          // 觀測者視線 → 看得到的天球極
+          const eyeP = mul(UP, RE + OBS_H * 0.87), tip = mul(Pv, R * 0.965);
+          if (Pv[2] > -0.01) {
+            const sl = [];
+            for (let i = 0; i <= 20; i++) sl.push(add(eyeP, mul(sub(tip, eyeP), i / 20)));
+            addLine(sl, { c: '#fdba74', w: 1.2, aN: 0.95 * outA, aF: 0.8 * outA, dash: [5, 5] });
+            addHead(tip, sl[18], '#fdba74', 8);
+          }
+        }
+      }
+
+      // ---------- 繪圖 ----------
+      function drawBackground() {
+        const g = ctx.createRadialGradient(Wd * 0.5, Hd * 0.45, 20, Wd * 0.5, Hd * 0.45, Math.max(Wd, Hd) * 0.75);
+        g.addColorStop(0, '#0e173a'); g.addColorStop(1, '#050816');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, Wd, Hd);
+      }
+      function horizonY() { return cam.cy + cam.F * Math.tan(Math.asin(clamp(cam.f[2], -0.999, 0.999))); }
+      function drawInsideSky(a) {
+        if (a <= 0) return;
+        const yH = horizonY();
+        const g = ctx.createLinearGradient(0, yH - Hd * 0.9, 0, yH);
+        g.addColorStop(0, 'rgba(6,10,32,0)'); g.addColorStop(0.55, 'rgba(18,30,82,0.55)'); g.addColorStop(1, 'rgba(38,58,128,0.9)');
+        ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(0, 0, Wd, Math.max(0, yH)); ctx.globalAlpha = 1;
+      }
+      function drawShell(a) {
+        const d = Math.hypot(cam.pos[0], cam.pos[1], cam.pos[2]);
+        if (a <= 0.01 || d < R * 1.08) return;
+        const c = proj([0, 0, 0]); if (!c) return;
+        const rr = cam.F * R / Math.sqrt(d * d - R * R);
+        const g = ctx.createRadialGradient(c.x - rr * 0.3, c.y - rr * 0.35, rr * 0.1, c.x, c.y, rr);
+        g.addColorStop(0, 'rgba(96,165,250,0.16)'); g.addColorStop(1, 'rgba(30,64,175,0.10)');
+        ctx.globalAlpha = a;
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(147,197,253,0.55)'; ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      function drawDisc(a) {
+        if (a <= 0.01) return;
+        const pts = [];
+        for (let az = 0; az < 360; az += 5) { const s = proj(mul(hz(az, 0), R)); if (!s) return; pts.push(s); }
+        ctx.globalAlpha = a;
+        ctx.beginPath(); pts.forEach((s, i) => (i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y))); ctx.closePath();
+        ctx.fillStyle = 'rgba(100,116,139,0.50)'; ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+      const hill = (az) => { const a = az * DEG; return Math.max(0.25, 1.3 + 0.9 * Math.sin(3 * a + 1) + 0.6 * Math.sin(7 * a + 2.1) + 0.35 * Math.sin(13 * a + 0.5)); };
+      const TREES = [[-49, 8], [-43, 6], [-35, 9], [-29, 5], [33, 6], [39, 9], [46, 7], [52, 5], [118, 8], [127, 6], [205, 7], [214, 9], [262, 6], [300, 7]];
+      const DIR8 = ['北', '東北', '東', '東南', '南', '西南', '西', '西北'];
+      function drawGround(a) {
+        if (a <= 0.01) return;
+        const yH = horizonY();
+        ctx.globalAlpha = a;
+        const g = ctx.createLinearGradient(0, yH, 0, Hd);
+        g.addColorStop(0, '#070b18'); g.addColorStop(1, '#03050c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, yH, Wd, Math.max(0, Hd - yH));
+        const azC = Math.atan2(cam.f[0], cam.f[1]) / DEG;
+        const pts = [];
+        for (let d = -86; d <= 86; d += 2) { const s = proj(mul(hz(azC + d, hill(azC + d)), R)); if (s) pts.push(s); }
+        if (pts.length > 2) {
+          ctx.beginPath(); ctx.moveTo(pts[0].x, Hd + 5);
+          pts.forEach((s) => ctx.lineTo(s.x, s.y));
+          ctx.lineTo(pts[pts.length - 1].x, Hd + 5); ctx.closePath();
+          ctx.fillStyle = '#070b18'; ctx.fill();
+        }
+        TREES.forEach((t) => {
+          const b = proj(mul(hz(t[0], 0.3), R)), top = proj(mul(hz(t[0], t[1]), R));
+          if (!b || !top) return;
+          const h = b.y - top.y, w = h * 0.3;
+          ctx.fillStyle = '#060a15';
+          ctx.fillRect(b.x - w * 0.09, top.y + h * 0.5, w * 0.18, h * 0.5);
+          for (let k = 0; k < 3; k++) {
+            const y0 = top.y + h * 0.22 * k, y1 = top.y + h * (0.42 + 0.2 * k), ww = w * (0.55 + 0.25 * k);
+            ctx.beginPath(); ctx.moveTo(b.x, y0); ctx.lineTo(b.x - ww, y1); ctx.lineTo(b.x + ww, y1); ctx.closePath(); ctx.fill();
+          }
+        });
+        [['北 N', 0], ['東 E', 90], ['南 S', 180], ['西 W', 270]].forEach((d) => {
+          const s = proj(mul(hz(d[1], 0), R));
+          if (s) txt(s.x, yH + 20, d[0], { align: 'center', size: 15, c: '#fde68a' });
+        });
+        // 左右手邊各是哪個方位
+        if (state.zoomIn < 3) {
+          const fz = ((Math.round(azC / 45) % 8) + 8) % 8;
+          const y = Math.min(yH - 14, Hd - 60);
+          txt(free.x0 + 12, y, '← ' + DIR8[(fz + 6) % 8], { size: 15, c: '#e2e8f0' });
+          txt(free.x1 - 12, y, DIR8[(fz + 2) % 8] + ' →', { size: 15, c: '#e2e8f0', align: 'right' });
+        }
+        ctx.globalAlpha = 1;
+      }
+      function drawSmallEarth(a) {
+        if (a <= 0.01) return;
+        const c = proj([0, 0, 0]); if (!c || c.z < RE * 3) return;
+        const rr = cam.F * RE / c.z;
+        ctx.globalAlpha = a;
+        const g = ctx.createRadialGradient(c.x - rr * 0.35, c.y - rr * 0.4, rr * 0.1, c.x, c.y, rr);
+        g.addColorStop(0, '#7dd3fc'); g.addColorStop(0.6, '#2563eb'); g.addColorStop(1, '#172554');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2); ctx.fill();
+        const camH = cam.camH;
+        const drawGrid = (pts, col, w) => {
+          ctx.beginPath(); let pen = false;
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (dot(p, camH) <= RE * RE * 0.05) { pen = false; continue; }
+            const s = proj(p); if (!s) { pen = false; continue; }
+            if (pen) ctx.lineTo(s.x, s.y); else ctx.moveTo(s.x, s.y);
+            pen = true;
+          }
+          ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+        };
+        for (let H = 0; H < 180; H += 30) {
+          const pts = [];
+          for (let d = -90; d <= 270; d += 10) pts.push(mul(d <= 90 ? eq(d, H) : eq(180 - d, H + 180), RE));
+          drawGrid(pts, 'rgba(255,255,255,0.33)', 0.9);
+        }
+        drawGrid(circlePts(0, 10, RE), 'rgba(125,211,252,0.9)', 1.3);
+        ctx.globalAlpha = 1;
+        figs.length = 0;
+        addFig(mul(UP, RE), UP, OBS_H, '觀測者');
+        ctx.globalAlpha = a; drawFigs(); ctx.globalAlpha = 1;
+        figs.length = 0;
+      }
+      function drawBigEarth() {
+        const c = proj([0, 0, 0]); if (!c) return;
+        const rr = cam.F * ER / c.z;
+        const g = ctx.createRadialGradient(c.x - rr * 0.35, c.y - rr * 0.4, rr * 0.1, c.x, c.y, rr);
+        g.addColorStop(0, 'rgba(125,211,252,0.85)'); g.addColorStop(0.6, 'rgba(37,99,235,0.78)'); g.addColorStop(1, 'rgba(23,37,84,0.85)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(147,197,253,0.6)'; ctx.lineWidth = 1.2; ctx.stroke();
+        const cp = cam.pos;
+        const grid = (pts, col, w) => {
+          ctx.beginPath(); let pen = false;
+          pts.forEach((p) => {
+            if (dot(p, cp) <= ER * ER) { pen = false; return; }
+            const s = proj(p); if (!s) { pen = false; return; }
+            if (pen) ctx.lineTo(s.x, s.y); else ctx.moveTo(s.x, s.y);
+            pen = true;
+          });
+          ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke();
+        };
+        const latC = (la) => { const pts = []; for (let a = 0; a <= 360; a += 5) pts.push([ER * Math.cos(la * DEG) * Math.cos(a * DEG), ER * Math.cos(la * DEG) * Math.sin(a * DEG), ER * Math.sin(la * DEG)]); return pts; };
+        const lonC = (lo) => { const pts = []; for (let a = -90; a <= 90; a += 5) pts.push([ER * Math.cos(a * DEG) * Math.cos(lo * DEG), ER * Math.cos(a * DEG) * Math.sin(lo * DEG), ER * Math.sin(a * DEG)]); return pts; };
+        [-60, -30, 30, 60].forEach((la) => grid(latC(la), 'rgba(255,255,255,0.22)', 0.9));
+        for (let lo = 0; lo < 360; lo += 30) grid(lonC(lo), 'rgba(255,255,255,0.16)', 0.8);
+        grid(latC(0), 'rgba(125,211,252,0.85)', 1.5);
+      }
+      function drawReadout() {
+        const l = state.lat, a = Math.abs(l);
+        let line1, line2;
+        if (Math.abs(l) <= 0.05) { line1 = '赤道 0° → 天球北極、南極都在地平線上'; line2 = '仰角 0°｜天頂角 90°'; }
+        else if (l > 0) { line1 = latName(l) + ' → 北極星仰角 ≈ ' + fmt1(a) + '°（北方天空）'; line2 = '天頂角 ＝ 90° − ' + fmt1(a) + '° ＝ ' + fmt1(90 - a) + '°'; }
+        else { line1 = latName(l) + ' → 天球南極仰角 ＝ ' + fmt1(a) + '°（南方天空）'; line2 = '北極星在地平面下，看不到'; }
+        if (state.scene === 'earth' && !isMobile()) {   // 剖面圖：放左下，避開上方的天球北極標籤
+          const y = free.y1 - 30;
+          txt(free.x0 + 14, y, line1, { size: 13.5, c: '#fde68a' });
+          txt(free.x0 + 14, y + 20, line2, { size: 12, c: '#cbd5e1', bold: false });
+          return;
+        }
+        const y = free.y0 + 16;
+        txt(Wd - 12, y, line1, { align: 'right', size: 13.5, c: '#fde68a' });
+        txt(Wd - 12, y + 20, line2, { align: 'right', size: 12, c: '#cbd5e1', bold: false });
+      }
+
+      // ---------- 主迴圈 ----------
+      let lastT = 0, lastLat = null;
+      function frame(now) {
+        const dt = Math.min(0.1, lastT ? (now - lastT) / 1000 : 0.016);
+        lastT = now;
+        if (state.playing) state.t += dt * state.speed;
+        // 緯度平滑移動
+        if (state.lat !== state.latT) {
+          const d = state.latT - state.lat;
+          state.lat = Math.abs(d) < 0.05 ? state.latT : state.lat + d * Math.min(1, dt * 5);
+        }
+        if (state.lat !== lastLat) {
+          setLatVec(state.lat);
+          lastLat = state.lat;
+          if (state.scene === 'sky' && state.eTarget === 1 && !state.dragLook) state.look = { az: faceAz(), alt: lookAlt(), zoom: state.zoomIn };
+        }
+        const cs = curCam();
+        if (state.scene === 'sky') {
+          if (state.e !== state.eTarget) {
+            const dir = state.eTarget > state.e ? 1 : -1;
+            state.e = clamp(state.e + dir * dt * 0.95, 0, 1);
+            if (dir > 0) {
+              cs.yaw += angDiff(cs.yaw / DEG, state.az + 180) * DEG * Math.min(1, dt * 5);
+              cs.pitch += (8 * DEG - cs.pitch) * Math.min(1, dt * 4);
+            }
+          }
+        }
+        if (state.autoRotate && !state.dragging && !(state.scene === 'sky' && state.eTarget === 1)) cs.yaw += dt * 0.07;
+        if (state.look) {
+          const k = Math.min(1, dt * 4.5), lk = state.look;
+          state.az += angDiff(state.az, lk.az) * k;
+          state.alt += (lk.alt - state.alt) * k;
+          state.zoomIn *= Math.pow(lk.zoom / state.zoomIn, k);
+          if (Math.abs(angDiff(state.az, lk.az)) < 0.05 && Math.abs(lk.alt - state.alt) < 0.05 && Math.abs(lk.zoom / state.zoomIn - 1) < 0.004) {
+            state.az = lk.az; state.alt = lk.alt; state.zoomIn = lk.zoom; state.look = null;
+          }
+        }
+        updateCam();
+        ctx.clearRect(0, 0, Wd, Hd);
+        drawBackground();
+        if (state.scene === 'earth') {
+          buildEarth();
+          drawBigEarth();
+          flush('a');
+          drawFigs();
+          flushText();
+        } else {
+          buildSky();
+          const e = cam.e;
+          const outA = 1 - smooth((e - 0.1) / 0.55);
+          const inA = smooth((e - 0.72) / 0.28);
+          drawInsideSky(inA);
+          drawShell(outA);
+          const camBelow = cam.camH[2] < 0;
+          flush(camBelow ? 'a' : 'b');
+          drawDisc(outA);
+          drawSmallEarth(outA);
+          flush(camBelow ? 'b' : 'a');
+          drawGround(inA);
+          flushText();
+        }
+        drawReadout();
+        if (state.fade > 0) {
+          ctx.fillStyle = 'rgba(5,8,22,' + state.fade.toFixed(3) + ')';
+          ctx.fillRect(0, 0, Wd, Hd);
+          state.fade = Math.max(0, state.fade - dt * 2.5);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      // ---------- 場景與視角 ----------
+      function setScene(s, inside) {
+        const changed = state.scene !== s;
+        if (changed) { state.scene = s; state.fade = 1; }
+        if (s === 'sky') {
+          const want = inside ? 1 : 0;
+          if (inside) {
+            state.look = { az: faceAz(), alt: lookAlt(), zoom: 1 };
+            if (changed) { state.az = faceAz(); state.alt = lookAlt(); state.zoomIn = 1; state.look = null; }
+          }
+          if (changed) state.e = want;   // 從剖面圖切過來就直接到位
+          state.eTarget = want;
+          if (!inside) { Object.assign(state.cams.sky, DEFS); state.cams.sky.yaw = state.latT >= 0 ? DEFS.yaw : 0; }
+        }
+      }
+      function zoomBy(k) {
+        if (state.scene === 'sky' && state.eTarget === 1) { state.look = null; state.zoomIn = clamp(state.zoomIn * k, 0.6, 12); }
+        else { const cs = curCam(); cs.dist = clamp(cs.dist / k, state.scene === 'earth' ? 300 : 330, 1800); }
+      }
+      function resetView() {
+        if (state.scene === 'earth') Object.assign(state.cams.earth, DEFE);
+        else if (state.eTarget === 1) state.look = { az: faceAz(), alt: lookAlt(), zoom: 1 };
+        else Object.assign(state.cams.sky, DEFS);
+      }
+
+      const ptrs = new Map();
+      let pinch0 = 0;
+      const pinchDist = () => { const a = Array.from(ptrs.values()); return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+      canvas.addEventListener('pointerdown', (ev) => {
+        try { canvas.setPointerCapture(ev.pointerId); } catch (err) { /* 合成事件沒有 pointer 可捕捉 */ }
+        ptrs.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+        state.dragging = true;
+        if (ptrs.size === 2) pinch0 = pinchDist();
+      });
+      canvas.addEventListener('pointermove', (ev) => {
+        const p = ptrs.get(ev.pointerId);
+        if (!p) return;
+        const dx = ev.clientX - p.x, dy = ev.clientY - p.y;
+        p.x = ev.clientX; p.y = ev.clientY;
+        if (ptrs.size === 2) {
+          const d = pinchDist();
+          if (pinch0 > 0 && d > 0) zoomBy(d / pinch0);
+          pinch0 = d;
+          return;
+        }
+        if (state.scene === 'sky' && state.eTarget === 1) {
+          if (state.e < 1) return;
+          state.look = null; state.dragLook = true;
+          const k = 1 / (cam.F * DEG);
+          state.az = ((state.az - dx * k) % 360 + 360) % 360;
+          state.alt = clamp(state.alt + dy * k, -5, 88);
+        } else {
+          const cs = curCam();
+          cs.yaw -= dx * 0.008;
+          cs.pitch = clamp(cs.pitch + dy * 0.006, -80 * DEG, 85 * DEG);
+        }
+      });
+      const endPtr = (ev) => { ptrs.delete(ev.pointerId); if (ptrs.size === 0) state.dragging = false; pinch0 = 0; };
+      canvas.addEventListener('pointerup', endPtr);
+      canvas.addEventListener('pointercancel', endPtr);
+      canvas.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0 ? 1.1 : 1 / 1.1); }, { passive: false });
+
+      // ---------- 全螢幕 ----------
+      const fabFullscreen = $('fabFullscreen');
+      function isFS() { return document.fullscreenElement === labShell || document.webkitFullscreenElement === labShell || labShell.classList.contains('is-fullscreen'); }
+      function afterFS() {
+        fabFullscreen.classList.toggle('is-active', isFS());
+        fabFullscreen.querySelector('span').textContent = isFS() ? '離開全螢幕' : '全螢幕';
+        setTimeout(resizeCanvas, 60); setTimeout(resizeCanvas, 320);
+      }
+      function toggleFullscreen() {
+        if (!isFS()) {
+          const req = labShell.requestFullscreen || labShell.webkitRequestFullscreen;
+          if (req) {
+            try {
+              const r = req.call(labShell);
+              if (r && r.catch) r.catch(() => { labShell.classList.add('is-fullscreen'); afterFS(); });
+            } catch (err) { labShell.classList.add('is-fullscreen'); }
+          } else labShell.classList.add('is-fullscreen');
+        } else {
+          labShell.classList.remove('is-fullscreen');
+          if (document.fullscreenElement || document.webkitFullscreenElement) {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+          }
+        }
+        afterFS();
+      }
+      document.addEventListener('fullscreenchange', afterFS);
+      document.addEventListener('webkitfullscreenchange', afterFS);
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape' && labShell.classList.contains('is-fullscreen')) { labShell.classList.remove('is-fullscreen'); afterFS(); }
+      });
+
+      // ---------- UI 同步 ----------
+      const B = {};
+      ['btn1', 'btn2', 'btn3', 'btnMulti', 'btn4', 'btn5', 'btn6', 'btn7', 'btnPlay', 'btnQ1', 'btnQ2', 'btnShowAll', 'btnResetAll',
+        'fabZoomIn', 'fabZoomOut', 'fabReset', 'fabAutoRotate', 'latSlider', 'latVal'].forEach((id) => { B[id] = $(id); });
+      const latBtns = Array.from(document.querySelectorAll('.lat-btn'));
+      const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"></polygon></svg>';
+      const ICON_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect></svg>';
+      function syncUI() {
+        const EL = state.EL, earth = state.scene === 'earth';
+        B.btn1.classList.toggle('active', earth && (EL.lat || EL.proof));
+        B.btn2.classList.toggle('active', earth && (EL.hor || EL.proof));
+        B.btn3.classList.toggle('active', earth && (EL.sight || EL.proof));
+        B.btnMulti.classList.toggle('active', earth && EL.multi);
+        B.btn4.classList.toggle('active', earth && EL.proof);
+        B.btn5.classList.toggle('active', state.latT < 0);
+        B.btn6.classList.toggle('active', !earth && state.eTarget === 1);
+        B.btn7.classList.toggle('active', !earth && state.eTarget === 0);
+        B.btnPlay.classList.toggle('active', state.playing);
+        B.btnPlay.textContent = state.playing ? '⏸️ 時間暫停' : '▶ 時間流動';
+        B.latSlider.value = state.latT;
+        B.latVal.textContent = latName(state.latT);
+        latBtns.forEach((b) => b.classList.toggle('active', Math.abs(Number(b.dataset.lat) - state.latT) < 0.01));
+        const locked = !earth && state.eTarget === 1;
+        B.fabAutoRotate.innerHTML = state.autoRotate ? ICON_PAUSE : ICON_PLAY;
+        B.fabAutoRotate.classList.toggle('is-playing', state.autoRotate && !locked);
+        B.fabAutoRotate.classList.toggle('is-locked', locked);
+      }
+      function setLat(v, instant) {
+        const prev = state.latT;
+        state.latT = clamp(Number(v), -90, 90);
+        if (instant) state.lat = state.latT;
+        if (state.scene === 'sky' && state.eTarget === 0 && (prev >= 0) !== (state.latT >= 0)) state.cams.sky.yaw = state.latT >= 0 ? DEFS.yaw : 0;
+        syncUI();
+        const k = state.guideKey;
+        if (k === 's3' || k === 's4' || k === 's6') guide(k, true);
+      }
+
+      // ---------- 按鈕 ----------
+      function layerBtn(key, gk) {
+        return () => {
+          const EL = state.EL, wasEarth = state.scene === 'earth';
+          setScene('earth');
+          if (!wasEarth) EL[key] = true; else EL[key] = !EL[key];
+          if (key !== 'proof' && !EL[key] && EL.proof) { EL.proof = false; EL[key] = false; }
+          if (EL[key]) guide(gk);
+          syncUI();
+        };
+      }
+      B.btn1.addEventListener('click', layerBtn('lat', 's1'));
+      B.btn2.addEventListener('click', layerBtn('hor', 's2'));
+      B.btn3.addEventListener('click', layerBtn('sight', 's3'));
+      B.btnMulti.addEventListener('click', () => {
+        setScene('earth');
+        state.EL.multi = !state.EL.multi;
+        if (state.EL.multi) { state.EL.sight = true; guide('multi'); }
+        syncUI();
+      });
+      B.btn4.addEventListener('click', () => {
+        const EL = state.EL, wasEarth = state.scene === 'earth';
+        setScene('earth');
+        EL.proof = wasEarth ? !EL.proof : true;
+        if (EL.proof) { EL.lat = EL.hor = EL.sight = true; guide('s4'); }
+        syncUI();
+      });
+      B.btn5.addEventListener('click', () => {
+        setScene('earth');
+        const EL = state.EL;
+        if (state.latT < 0) { setLat(23.5); guide('intro'); }
+        else { setLat(-30); EL.lat = EL.hor = EL.sight = EL.proof = true; EL.multi = false; guide('s5'); }
+        syncUI();
+      });
+      B.btn6.addEventListener('click', () => { setScene('sky', true); state.dragLook = false; syncUI(); guide('s6'); });
+      B.btn7.addEventListener('click', () => { setScene('sky', false); syncUI(); guide('s7'); });
+      B.btnPlay.addEventListener('click', () => { state.playing = !state.playing; syncUI(); });
+      B.latSlider.addEventListener('input', () => setLat(B.latSlider.value, true));
+      latBtns.forEach((b) => b.addEventListener('click', () => setLat(b.dataset.lat)));
+      B.btnQ1.addEventListener('click', () => {
+        setScene('earth'); setLat(23);
+        const EL = state.EL; EL.lat = EL.hor = EL.sight = EL.proof = true; EL.multi = false;
+        syncUI(); guide('q1');
+      });
+      B.btnQ2.addEventListener('click', () => {
+        setScene('earth'); setLat(-30);
+        const EL = state.EL; EL.lat = EL.hor = EL.sight = EL.proof = true; EL.multi = false;
+        syncUI(); guide('q2');
+      });
+      B.btnShowAll.addEventListener('click', () => {
+        setScene('earth');
+        const EL = state.EL; EL.lat = EL.hor = EL.sight = EL.proof = true;
+        syncUI(); guide('all');
+      });
+      B.btnResetAll.addEventListener('click', () => {
+        setScene('earth');
+        const EL = state.EL; EL.lat = EL.hor = EL.sight = EL.proof = EL.multi = false;
+        Object.assign(state.cams.earth, DEFE); Object.assign(state.cams.sky, DEFS);
+        state.autoRotate = false; state.playing = true; state.t = 0;
+        setLat(23.5);
+        syncUI(); guide('intro');
+      });
+      B.fabZoomIn.addEventListener('click', () => zoomBy(1.18));
+      B.fabZoomOut.addEventListener('click', () => zoomBy(1 / 1.18));
+      B.fabReset.addEventListener('click', resetView);
+      B.fabAutoRotate.addEventListener('click', () => {
+        if (state.scene === 'sky' && state.eTarget === 1) return;
+        state.autoRotate = !state.autoRotate; syncUI();
+      });
+      fabFullscreen.addEventListener('click', toggleFullscreen);
+      $('btnCloseGuide').addEventListener('click', closeGuideCard);
+      fabGuideToggle.addEventListener('click', () => { if (state.guideCollapsed) openGuideCard(); else closeGuideCard(); });
+      document.querySelectorAll('button.jump').forEach((b) => b.addEventListener('click', () => {
+        const t = $(b.dataset.jump);
+        if (!t) return;
+        if (!t.classList.contains('active')) t.click();
+        labShell.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+
+      // ---------- 啟動 ----------
+      window.addEventListener('resize', resizeCanvas);
+      if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(wrap);
+      guide('intro', true);
+      resizeCanvas();
+      syncUI();
+      const STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btn4', 5: 'btn5', 6: 'btn6', 7: 'btn7' };
+      const m = /[?&]step=(\d)/.exec(location.search);
+      if (m && STEP[m[1]]) B[STEP[m[1]]].click();
+      const ml = /[?&]lat=(-?[\d.]+)/.exec(location.search);
+      if (ml) setLat(ml[1], true);
+      state.fade = 0;
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
