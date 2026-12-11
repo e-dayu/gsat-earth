@@ -1,0 +1,3228 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <script src="assets/line.js"></script>
+  <title>單元二：天球座標、黃赤交角 23.5° 與地心⇄日心無縫轉換｜高中地科 3D 視覺教室</title>
+  <style>
+    /* =========================================================================
+       全域設計變數與深邃星空主題（純原生 CSS3，零外部套件依賴）
+       ========================================================================= */
+    :root {
+      --bg-deep: #050816;
+      --bg-panel: rgba(13, 20, 46, 0.92);
+      --bg-card: rgba(18, 27, 60, 0.88);
+      --border-glow: rgba(56, 189, 248, 0.34);
+      --border-soft: rgba(148, 163, 184, 0.22);
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --sky: #38bdf8;
+      --cyan: #22d3ee;
+      --gold: #ffd54f;
+      --amber: #f59e0b;
+      --coral: #fb7185;
+      --magenta: #e879f9;
+      --emerald: #34d399;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.52);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at 22% 10%, #101b42 0%, #060918 55%, #03050d 100%);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    /* =========================================================================
+       1. 頂部標題列
+       ========================================================================= */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      padding: 16px 22px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(18, 27, 60, 0.94), rgba(9, 14, 34, 0.96));
+      border: 1px solid var(--border-glow);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .top-header h1 {
+      font-size: clamp(1.25rem, 3vw, 1.78rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #38bdf8 50%, #ffd54f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .top-header p {
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      margin-top: 3px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      white-space: nowrap;
+    }
+
+    /* =========================================================================
+       2. 核心 3D 互動展示區與全螢幕雙重相容
+       ========================================================================= */
+    .lab-shell {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lab-shell.is-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 12px 14px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #050816 !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
+    .lab-shell:fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 12px 14px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #050816 !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
+    .lab-shell:-webkit-full-screen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 12px 14px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #050816 !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
+    .lab-shell.is-fullscreen .canvas-wrapper {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 280px;
+      margin-bottom: 10px;
+    }
+
+    .lab-shell:fullscreen .canvas-wrapper {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 280px;
+      margin-bottom: 10px;
+    }
+
+    .lab-shell:-webkit-full-screen .canvas-wrapper {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 280px;
+      margin-bottom: 10px;
+    }
+
+    .lab-shell.is-fullscreen .controls-grid {
+      background: rgba(13, 20, 46, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      gap: 7px;
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    .lab-shell:fullscreen .controls-grid {
+      background: rgba(13, 20, 46, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      gap: 7px;
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    .lab-shell:-webkit-full-screen .controls-grid {
+      background: rgba(13, 20, 46, 0.82);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      gap: 7px;
+      margin-bottom: 0;
+      flex-shrink: 0;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 550px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0e173a 0%, #050816 82%);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      margin-bottom: 14px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (max-width: 720px) {
+      .canvas-wrapper {
+        height: 480px;
+      }
+    }
+
+    #sceneCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #sceneCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* =========================================================================
+       畫布內：直立式黑曜琥珀金教學互動面板（靠下、依內容伸縮、過高可捲動）
+       ========================================================================= */
+    .canvas-guide-card {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: 286px;
+      max-width: calc(100% - 28px);
+      height: auto;
+      max-height: calc(100% - 108px);
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(28, 22, 16, 0.93) 0%, rgba(16, 13, 10, 0.95) 100%);
+      border: 1px solid rgba(245, 198, 96, 0.52);
+      border-radius: 15px;
+      padding: 15px 16px;
+      color: #fef3c7;
+      box-shadow:
+        0 16px 38px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(254, 243, 199, 0.16);
+      backdrop-filter: blur(10px);
+      z-index: 9;
+      transform-origin: center center;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .canvas-guide-card::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .canvas-guide-card::-webkit-scrollbar-thumb {
+      background: rgba(245, 198, 96, 0.42);
+      border-radius: 999px;
+    }
+
+    .canvas-guide-card.is-collapsed {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(var(--fly-x, 260px), var(--fly-y, 40px)) scale(0.12);
+    }
+
+    .canvas-guide-card.is-flash {
+      box-shadow:
+        0 0 0 2px rgba(251, 191, 36, 0.72),
+        0 18px 42px rgba(0, 0, 0, 0.70),
+        inset 0 1px 0 rgba(254, 243, 199, 0.25);
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(245, 198, 96, 0.24);
+    }
+
+    .guide-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      line-height: 1.38;
+      color: #fde68a;
+      letter-spacing: 0.01em;
+    }
+
+    .guide-close-btn {
+      appearance: none;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 198, 96, 0.35);
+      background: rgba(245, 198, 96, 0.12);
+      color: #fde68a;
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+
+    .guide-close-btn:hover {
+      background: rgba(245, 198, 96, 0.28);
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .guide-body {
+      font-size: 0.98rem;
+      line-height: 1.68;
+      color: #fef9c3;
+      margin-bottom: 11px;
+    }
+
+    .guide-body strong {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .guide-tip {
+      font-size: 0.92rem;
+      line-height: 1.58;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .guide-tip strong {
+      color: #ffffff;
+    }
+
+    @media (max-width: 720px) {
+      .canvas-guide-card {
+        width: 248px;
+        bottom: 140px;
+        max-height: calc(100% - 232px);
+        padding: 12px 13px;
+      }
+      .guide-title { font-size: 0.98rem; }
+      .guide-body { font-size: 0.91rem; }
+      .guide-tip { font-size: 0.85rem; }
+    }
+
+    /* =========================================================================
+       畫布右下懸浮操作區（縮放、北極俯視、重置、自動旋轉圖示、全螢幕、教學說明）
+       ========================================================================= */
+    .canvas-fab {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      z-index: 8;
+    }
+
+    .fab-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      background: rgba(10, 16, 40, 0.88);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      backdrop-filter: blur(6px);
+      transition: all 0.16s ease;
+    }
+
+    .fab-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--sky);
+    }
+
+    .fab-btn.active {
+      background: rgba(255, 213, 79, 0.24);
+      border-color: var(--gold);
+      color: #fefce8;
+    }
+
+    .fab-btn-icon {
+      width: 36px;
+      padding: 0;
+    }
+
+    .fab-btn-icon.is-playing {
+      background: rgba(52, 211, 153, 0.26);
+      border-color: var(--emerald);
+      color: #d1fae5;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.28);
+    }
+
+    .fab-btn-icon.is-locked {
+      opacity: 0.48;
+    }
+
+    .fab-btn-fs {
+      background: rgba(56, 189, 248, 0.20);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+
+    .fab-btn-fs.is-active {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(248, 113, 113, 0.75);
+      color: #fee2e2;
+    }
+
+    .fab-btn-guide {
+      background: linear-gradient(135deg, rgba(48, 36, 18, 0.92), rgba(28, 21, 12, 0.94));
+      border-color: rgba(245, 198, 96, 0.62);
+      color: #fde68a;
+    }
+
+    .fab-btn-guide:hover {
+      background: linear-gradient(135deg, rgba(84, 60, 22, 0.95), rgba(48, 35, 14, 0.95));
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .fab-btn-guide.pulse-catch {
+      animation: catchPulse 0.55s ease;
+    }
+
+    @keyframes catchPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
+      45% { transform: scale(1.12); box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    }
+
+    .fab-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       右上角：即時視角數值與一鍵複製面板（3 秒自動隱藏、滑鼠停駐不隱藏）
+       ========================================================================= */
+    .angle-hud {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 244px;
+      background: rgba(6, 11, 28, 0.90);
+      border: 1px solid rgba(56, 189, 248, 0.40);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+      z-index: 10;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .angle-hud.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .angle-hud.dragging {
+      border-color: rgba(255, 213, 79, 0.85);
+      box-shadow: 0 0 0 2px rgba(255, 213, 79, 0.22), 0 10px 28px rgba(0, 0, 0, 0.58);
+    }
+
+    .angle-hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .angle-hud-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--sky);
+    }
+
+    .angle-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .angle-hud.dragging .angle-status-dot {
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      animation: pulseDot 0.9s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .angle-close-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .angle-close-btn:hover {
+      color: #ffffff;
+      background: rgba(148, 163, 184, 0.22);
+    }
+
+    .angle-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      margin-bottom: 9px;
+    }
+
+    .angle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-sub);
+    }
+
+    .angle-row strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .angle-copy-btn {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(56, 189, 248, 0.50);
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .angle-copy-btn:hover {
+      background: rgba(56, 189, 248, 0.34);
+      border-color: var(--sky);
+    }
+
+    .angle-copy-btn.copied {
+      background: rgba(52, 211, 153, 0.28);
+      border-color: var(--emerald);
+      color: #d1fae5;
+    }
+
+    /* =========================================================================
+       控制面板與按鈕樣式（A～D 四排清楚分區）
+       ========================================================================= */
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(9, 14, 34, 0.76);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+
+    .row-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 96px;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(22, 33, 72, 0.84);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--sky);
+      background: rgba(34, 52, 108, 0.94);
+      transform: translateY(-1px);
+    }
+
+    .btn.active {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: var(--sky);
+      color: #e0f2fe;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.26);
+    }
+
+    .btn-coral.active {
+      background: rgba(251, 113, 133, 0.24);
+      border-color: var(--coral);
+      color: #ffe4e6;
+      box-shadow: 0 0 12px rgba(251, 113, 133, 0.28);
+    }
+
+    .btn-gold.active {
+      background: rgba(255, 213, 79, 0.24);
+      border-color: var(--gold);
+      color: #fefce8;
+      box-shadow: 0 0 12px rgba(255, 213, 79, 0.28);
+    }
+
+    .btn-emerald.active {
+      background: rgba(52, 211, 153, 0.24);
+      border-color: var(--emerald);
+      color: #ecfdf5;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.28);
+    }
+
+    .btn-magenta.active {
+      background: rgba(232, 121, 249, 0.24);
+      border-color: var(--magenta);
+      color: #fdf4ff;
+      box-shadow: 0 0 12px rgba(232, 121, 249, 0.28);
+    }
+
+    .btn-mini {
+      padding: 6px 10px;
+      font-size: 0.79rem;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-style: dashed;
+      color: var(--text-sub);
+    }
+
+    .slider-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(15, 23, 52, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      padding: 5px 11px;
+      border-radius: 9px;
+    }
+
+    .slider-group label {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .slider-group input[type="range"] {
+      width: 108px;
+      accent-color: var(--sky);
+      cursor: pointer;
+    }
+
+    .slider-group.gold-slider input[type="range"] {
+      accent-color: var(--gold);
+      width: 132px;
+    }
+
+    .slider-group.emerald-slider input[type="range"] {
+      accent-color: var(--emerald);
+      width: 94px;
+    }
+
+    .slider-group.cyan-slider input[type="range"] {
+      accent-color: var(--cyan);
+      width: 100px;
+    }
+
+    .slider-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: var(--sky);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    /* =========================================================================
+       3. 下方：高中地科學測核心觀念卡片區
+       ========================================================================= */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #ffffff;
+    }
+
+    .icon-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 1rem;
+    }
+
+    .knowledge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .k-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .k-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-glow);
+    }
+
+    .k-num {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .k-card h3 {
+      font-size: 1.03rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .k-card p {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .hl-sky { color: var(--sky); font-weight: 700; }
+    .hl-gold { color: var(--gold); font-weight: 700; }
+    .hl-coral { color: var(--coral); font-weight: 700; }
+    .hl-mag { color: var(--magenta); font-weight: 700; }
+    .hl-eme { color: var(--emerald); font-weight: 700; }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. 頂部標題列 -->
+    <header class="top-header">
+      <div>
+        <a href="index.html?openExternalBrowser=1" style="color:#7dd3fc;font-size:.85rem;text-decoration:none">← 地科錯題本</a>
+        <h1>單元二：天球座標、黃赤交角 23.5° 與地心⇄日心無縫轉換</h1>
+        <p>高中地球科學 3D 互動視覺教室｜親眼看懂自轉軸延伸、天球赤道、黃道四季與逆時針公轉迷思</p>
+      </div>
+      <span class="badge-pill">🌍 純原生 Canvas 3D 引擎</span>
+    </header>
+
+    <!-- 2. 核心 3D 互動展示區 -->
+    <section class="lab-shell" id="labShell">
+      <div class="canvas-wrapper">
+        <canvas id="sceneCanvas"></canvas>
+
+        <!-- 畫布內：直立式黑曜琥珀金教學說明面板 -->
+        <aside class="canvas-guide-card" id="canvasGuideCard" aria-live="polite">
+          <div class="guide-header">
+            <div class="guide-title" id="guideTitle">🧭 初始天球空間</div>
+            <button type="button" class="guide-close-btn" id="btnCloseGuide" title="收合至右下方教學說明">✕</button>
+          </div>
+          <div class="guide-body" id="guideBody">
+            請依序點擊下方 <strong>1 → 6 號按鈕</strong>，親眼看著地球自轉軸延伸出「天球北／南極」、赤道延伸出「天球赤道」，再加入傾斜 23.5° 的「黃道」與「地心⇄日心無縫轉換」！
+          </div>
+          <div class="guide-tip" id="guideTip">
+            🎯 <strong>如何觀察互動：</strong>拖曳畫面旋轉 3D 空間、滾輪或雙指縮放，也可點右下「🗺️ 北極俯視」對照考卷 2D 視角！
+          </div>
+        </aside>
+
+        <!-- 右上角：即時視角數值與一鍵複製面板（3 秒自動隱藏、滑鼠停駐保留） -->
+        <div class="angle-hud" id="angleHud">
+          <div class="angle-hud-header">
+            <span class="angle-hud-title">
+              <span class="angle-status-dot"></span>
+              <span id="angleHudStatus">目前視角數值</span>
+            </span>
+            <button type="button" class="angle-close-btn" id="btnCloseAngleHud" title="關閉面板">×</button>
+          </div>
+          <div class="angle-rows">
+            <div class="angle-row"><span>Yaw (水平角)</span><strong id="valYaw">-8.0° (-0.14)</strong></div>
+            <div class="angle-row"><span>Pitch (俯仰角)</span><strong id="valPitch">-2.3° (-0.04)</strong></div>
+            <div class="angle-row"><span>Zoom / 距離</span><strong id="valZoom">1.17x (530)</strong></div>
+          </div>
+          <button type="button" class="angle-copy-btn" id="btnCopyAngle">📋 一鍵複製角度</button>
+        </div>
+
+        <!-- 右下角懸浮操作區 -->
+        <div class="canvas-fab">
+          <button type="button" id="fabZoomIn" class="fab-btn" title="放大">＋</button>
+          <button type="button" id="fabZoomOut" class="fab-btn" title="縮小">－</button>
+          <button type="button" id="fabTopView" class="fab-btn" title="切換至天球北極正上方俯視">🗺️ 北極俯視</button>
+          <button type="button" id="fabReset" class="fab-btn" title="重置立體 3D 視角">🔄 重置 3D</button>
+          <button type="button" id="fabAutoRotate" class="fab-btn fab-btn-icon" title="開啟視角自動旋轉" aria-label="切換視角自動旋轉">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"></polygon></svg>
+          </button>
+          <button type="button" id="fabFullscreen" class="fab-btn fab-btn-fs" title="一鍵全螢幕">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span>全螢幕</span>
+          </button>
+          <button type="button" id="fabGuideToggle" class="fab-btn fab-btn-guide" title="開啟／收合教學說明">📖 教學說明</button>
+        </div>
+      </div>
+
+      <!-- 四排互動控制面板 -->
+      <div class="controls-grid">
+        <!-- A. 天球座標 -->
+        <div class="control-row">
+          <span class="row-label">A. 天球座標</span>
+          <div class="btn-wrap">
+            <button type="button" id="btnEarthAxis" class="btn btn-coral">1. 地球自轉軸＆自轉</button>
+            <button type="button" id="btnCelestialPoles" class="btn btn-coral">2. 延伸天球北／南極</button>
+            <button type="button" id="btnEarthEquator" class="btn">3. 地球赤道＆回歸線</button>
+            <button type="button" id="btnCelestialEquator" class="btn">4. 延伸天球赤道</button>
+          </div>
+        </div>
+
+        <!-- B. 黃道四季 -->
+        <div class="control-row">
+          <span class="row-label">B. 黃道四季</span>
+          <div class="btn-wrap">
+            <button type="button" id="btnEcliptic" class="btn btn-gold">5. 天球黃道＆黃赤交角 23.5°</button>
+            <button type="button" id="btnSeasons" class="btn btn-gold">6. 四季節氣＆太陽直射</button>
+            <button type="button" class="btn btn-gold btn-mini season-btn" data-season="vernal">🌸 春分</button>
+            <button type="button" class="btn btn-gold btn-mini season-btn" data-season="summer">☀️ 夏至</button>
+            <button type="button" class="btn btn-gold btn-mini season-btn" data-season="autumnal">🍁 秋分</button>
+            <button type="button" class="btn btn-gold btn-mini season-btn" data-season="winter">❄️ 冬至</button>
+            <button type="button" id="btnOrbitPlay" class="btn btn-emerald">▶ 公轉連續運行</button>
+            <div class="slider-group emerald-slider">
+              <label for="orbitSpeedSlider">🪐 公轉轉速</label>
+              <input type="range" id="orbitSpeedSlider" min="2" max="50" value="10" />
+              <span class="slider-val" id="orbitSpeedVal" style="color:var(--emerald);">1.0x</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- C. 地心 ⇄ 日心無縫過渡 -->
+        <div class="control-row">
+          <span class="row-label">C. 雙視角轉換</span>
+          <div class="btn-wrap">
+            <button type="button" id="btnSwitchBlend" class="btn btn-magenta">🔄 平滑切換：地心天球 ⇄ 日心公轉</button>
+            <div class="slider-group gold-slider">
+              <label for="blendSlider">🌍 地心 ⇄ ☀️ 日心</label>
+              <input type="range" id="blendSlider" min="0" max="100" value="0" />
+              <span class="slider-val" id="blendVal" style="color:var(--gold);">0%</span>
+            </div>
+            <button type="button" id="btnShowAll" class="btn btn-ghost">✨ 全部顯示</button>
+            <button type="button" id="btnResetLayers" class="btn btn-ghost">↺ 回到初始</button>
+          </div>
+        </div>
+
+        <!-- D. 地球自轉速度與天球外觀 -->
+        <div class="control-row">
+          <span class="row-label">D. 自轉與外觀</span>
+          <div class="btn-wrap">
+            <button type="button" id="btnSpinToggle" class="btn btn-emerald active">⏸️ 自轉暫停</button>
+            <div class="slider-group cyan-slider">
+              <label for="spinSpeedSlider">🌀 自轉轉速</label>
+              <input type="range" id="spinSpeedSlider" min="0" max="40" value="10" />
+              <span class="slider-val" id="spinSpeedVal" style="color:var(--cyan);">1.0x</span>
+            </div>
+            <button type="button" class="btn btn-mini spin-preset" data-speed="0">0x</button>
+            <button type="button" class="btn btn-mini spin-preset" data-speed="0.5">0.5x</button>
+            <button type="button" class="btn btn-mini spin-preset active" data-speed="1">1x</button>
+            <button type="button" class="btn btn-mini spin-preset" data-speed="2.5">2.5x</button>
+            <button type="button" class="btn btn-mini spin-preset" data-speed="4">4x</button>
+
+            <div class="slider-group">
+              <label for="shellOpacitySlider">🔮 天球透明度</label>
+              <input type="range" id="shellOpacitySlider" min="0" max="100" value="28" />
+              <span class="slider-val" id="shellOpacityVal">28%</span>
+            </div>
+            <button type="button" id="btnQuickOpacity" class="btn btn-mini">✨ 開關球面</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 下方：高中地科學測核心觀念補充 -->
+    <h2 class="section-heading">
+      <span class="icon-box">📖</span>
+      高中地科學測核心觀念（地心天球 vs. 日心公轉一次打通）
+    </h2>
+    <section class="knowledge-grid">
+      <article class="k-card">
+        <span class="k-num">觀念 01</span>
+        <h3>天球北／南極與天球赤道</h3>
+        <p>
+          將<span class="hl-coral">地球自轉軸</span>向南北兩端無限延伸，與假想天球相交的兩點就是<span class="hl-coral">天球北極（NCP）</span>與<span class="hl-coral">天球南極（SCP）</span>；將<span class="hl-sky">地球赤道面</span>向外延伸投影至天球的大圓，稱為<span class="hl-sky">天球赤道</span>。
+        </p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">觀念 02</span>
+        <h3>黃赤交角 23.5° 的成因</h3>
+        <p>
+          因為地球自轉軸相對於公轉軌道面法線傾斜了 <span class="hl-gold">23.5°</span>，所以從地球往外看時，太陽一年之中在天球上移動的軌跡（<span class="hl-gold">天球黃道</span>）會與天球赤道斜交 <span class="hl-gold">23.5°</span>，這就是「黃赤交角」。
+        </p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">觀念 03</span>
+        <h3>四季節氣與太陽直射緯度</h3>
+        <p>
+          太陽在黃道上運行會改變直射地球的緯度：<span class="hl-gold">夏至</span>直射<span class="hl-coral">北回歸線（23.5°N，經過台灣嘉義／花蓮）</span>；<span class="hl-gold">冬至</span>直射南回歸線（23.5°S）；<span class="hl-gold">春分、秋分</span>則剛好直射赤道（0°）。
+        </p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">觀念 04</span>
+        <h3>為何地心與日心都是「逆時針」？</h3>
+        <p>
+          學測最愛考的陷阱！從北極正上方往下看，地球繞太陽公轉是<span class="hl-eme">逆時針</span>；站在地球上往外看太陽在天球上的投影，太陽沿黃道運行的方向<strong>同樣是<span class="hl-eme">逆時針</span></strong>（春分→夏至→秋分→冬至），絕對不是順時針！
+        </p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">觀念 05</span>
+        <h3>學測最常考哪一種視角？</h3>
+        <p>
+          <strong>日心公轉圖（太陽在中心）</strong>最常考地軸傾角判斷季節、晝夜長短與半夜可見星座；<strong>地心天球圖（地球在中心）</strong>最常考黃赤交角 23.5° 與太陽周年視運動。試著拖拉 C 區「<span class="hl-mag">0%～100% 過渡滑桿</span>」，兩張圖其實永遠是同一條視線！
+        </p>
+      </article>
+    </section>
+
+    <footer>
+      純原生 HTML5 + Canvas 2D 手寫 3D 透視引擎｜零外部套件、離線與手機皆可流暢操作
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       單元二：天球座標、黃赤交角 23.5° 與地心⇄日心無縫轉換
+       純原生 Canvas 2D 3D 透視引擎
+       - 右手座標系：+X 向右、+Y 向上（北極）、+Z 朝向觀測者
+       - 攝影機投影：depth = camera.dist - z2（z2 越大離觀測者越近）
+       - 畫家演算法：依 z2 由小到大（由遠到近）排序繪製
+       ========================================================================= */
+    (function () {
+      'use strict';
+
+      const labShell = document.getElementById('labShell');
+      const canvas = document.getElementById('sceneCanvas');
+      if (!labShell || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // 舊版瀏覽器 Canvas roundRect 相容保護
+      if (typeof ctx.roundRect !== 'function') {
+        ctx.roundRect = function (x, y, w, h, r) {
+          const radius = Math.min(r || 0, w / 2, h / 2);
+          this.moveTo(x + radius, y);
+          this.arcTo(x + w, y, x + w, y + h, radius);
+          this.arcTo(x + w, y + h, x, y + h, radius);
+          this.arcTo(x, y + h, x, y, radius);
+          this.arcTo(x, y, x + w, y, radius);
+          this.closePath();
+        };
+      }
+
+      // DOM 參照
+      const canvasGuideCard = document.getElementById('canvasGuideCard');
+      const guideTitle = document.getElementById('guideTitle');
+      const guideBody = document.getElementById('guideBody');
+      const guideTip = document.getElementById('guideTip');
+      const btnCloseGuide = document.getElementById('btnCloseGuide');
+      const fabGuideToggle = document.getElementById('fabGuideToggle');
+
+      const angleHud = document.getElementById('angleHud');
+      const angleHudStatus = document.getElementById('angleHudStatus');
+      const btnCloseAngleHud = document.getElementById('btnCloseAngleHud');
+      const btnCopyAngle = document.getElementById('btnCopyAngle');
+      const valYaw = document.getElementById('valYaw');
+      const valPitch = document.getElementById('valPitch');
+      const valZoom = document.getElementById('valZoom');
+
+      const fabZoomIn = document.getElementById('fabZoomIn');
+      const fabZoomOut = document.getElementById('fabZoomOut');
+      const fabTopView = document.getElementById('fabTopView');
+      const fabReset = document.getElementById('fabReset');
+      const fabAutoRotate = document.getElementById('fabAutoRotate');
+      const fabFullscreen = document.getElementById('fabFullscreen');
+
+      const btnEarthAxis = document.getElementById('btnEarthAxis');
+      const btnCelestialPoles = document.getElementById('btnCelestialPoles');
+      const btnEarthEquator = document.getElementById('btnEarthEquator');
+      const btnCelestialEquator = document.getElementById('btnCelestialEquator');
+
+      const btnEcliptic = document.getElementById('btnEcliptic');
+      const btnSeasons = document.getElementById('btnSeasons');
+      const seasonBtns = document.querySelectorAll('.season-btn');
+      const btnOrbitPlay = document.getElementById('btnOrbitPlay');
+      const orbitSpeedSlider = document.getElementById('orbitSpeedSlider');
+      const orbitSpeedVal = document.getElementById('orbitSpeedVal');
+
+      const btnSwitchBlend = document.getElementById('btnSwitchBlend');
+      const blendSlider = document.getElementById('blendSlider');
+      const blendVal = document.getElementById('blendVal');
+      const btnShowAll = document.getElementById('btnShowAll');
+      const btnResetLayers = document.getElementById('btnResetLayers');
+
+      const btnSpinToggle = document.getElementById('btnSpinToggle');
+      const spinSpeedSlider = document.getElementById('spinSpeedSlider');
+      const spinSpeedVal = document.getElementById('spinSpeedVal');
+      const spinPresetBtns = document.querySelectorAll('.spin-preset');
+      const shellOpacitySlider = document.getElementById('shellOpacitySlider');
+      const shellOpacityVal = document.getElementById('shellOpacityVal');
+      const btnQuickOpacity = document.getElementById('btnQuickOpacity');
+
+      // 畫布尺寸與常數
+      let width = 900;
+      let height = 550;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const ZOOM_BASE_DIST = 620;
+      const DEFAULT_CAM = { yaw: -0.38, pitch: 0.24, cameraDist: 530 };
+      const MIN_DIST = ZOOM_BASE_DIST / 3; // 最高可放大至 3.00x（約 207）
+      const MAX_DIST = 1050;
+
+      const SKY_R = 220;
+      const ORBIT_R = 148;
+      const EARTH_R = 46;
+      const FLOOR_Y = -148;
+      const EPS_DEG = 23.5;
+      const EPS = EPS_DEG * Math.PI / 180;
+
+      // 攝影機狀態
+      const camera = {
+        yaw: DEFAULT_CAM.yaw,
+        pitch: DEFAULT_CAM.pitch,
+        dist: DEFAULT_CAM.cameraDist,
+        targetYaw: DEFAULT_CAM.yaw,
+        targetPitch: DEFAULT_CAM.pitch,
+        targetDist: DEFAULT_CAM.cameraDist,
+        focal: 560
+      };
+
+      // 四季節氣定義（lambda = 0 為春分在正前方 +Z，逆時針至夏至 PI/2 在右側偏上）
+      const SEASONS = {
+        vernal:   { id: 'vernal',   name: '春分點', short: '春分', date: '3/21', lambda: 0,               color: '#34d399', decText: '赤道 0°' },
+        summer:   { id: 'summer',   name: '夏至點', short: '夏至', date: '6/22', lambda: Math.PI * 0.5,   color: '#fb7185', decText: '北回歸線 23.5°N' },
+        autumnal: { id: 'autumnal', name: '秋分點', short: '秋分', date: '9/23', lambda: Math.PI,         color: '#f59e0b', decText: '赤道 0°' },
+        winter:   { id: 'winter',   name: '冬至點', short: '冬至', date: '12/22', lambda: Math.PI * 1.5,  color: '#38bdf8', decText: '南回歸線 23.5°S' }
+      };
+
+      // 將海岸線多邊形依球面角度細分，確保繞過地球邊緣時平滑貼合球面
+      function subdivideGeoPolygon(pts, maxStepDeg = 5.5) {
+        const out = [];
+        const n = pts.length;
+        for (let i = 0; i < n; i++) {
+          const [lat1, lon1] = pts[i];
+          const [lat2, lon2] = pts[(i + 1) % n];
+          let dLon = lon2 - lon1;
+          if (dLon > 180) dLon -= 360;
+          if (dLon < -180) dLon += 360;
+          const dLat = lat2 - lat1;
+          const steps = Math.max(1, Math.ceil(Math.hypot(dLat, dLon) / maxStepDeg));
+          for (let s = 0; s < steps; s++) {
+            const t = s / steps;
+            out.push([lat1 + dLat * t, lon1 + dLon * t]);
+          }
+        }
+        return out;
+      }
+
+      // 高細節世界地圖（依真實經緯度繪製，確保各洲與台灣相對位置準確）
+      const RAW_WORLD_CONTINENTS = [
+        // 亞洲大陸（含西伯利亞、堪察加、朝鮮半島、中國東南沿海、中南與馬來半島、印度、阿拉伯與土耳其）
+        {
+          color: '#22c55e',
+          stroke: 'rgba(187, 247, 208, 0.42)',
+          pts: [
+            [68, 60], [72, 72], [75, 88], [77, 104], [73, 124], [71, 142], [69, 162], [66, 174],
+            [61, 166], [56, 162], [51, 157], [58, 156], [60, 146], [54, 137], [46, 138], [42, 131],
+            [38, 129], [35, 129], [34.5, 126.5], [38, 125.5], [40, 124], [39, 121.5], [40.5, 121],
+            [39, 118], [37.5, 122.5], [35, 119.5], [31.5, 121.8], [28, 121.2], [25.5, 119.5],
+            [23.2, 116.8], [22.2, 114], [20.5, 110], [21.5, 108], [20, 106], [16, 108.5],
+            [11.5, 109], [8.8, 105], [13.5, 100.5], [8, 100], [1.4, 103.8], [6, 100], [12, 98.5],
+            [16.5, 96.5], [22, 91.5], [21.5, 87.5], [16, 81], [8.1, 77.5], [15, 74], [21, 72.5],
+            [23, 68.5], [25.2, 62], [26.8, 56.5], [30, 48.5], [26, 50.5], [24, 52], [25.5, 56.3],
+            [22.5, 59.8], [16, 52], [12.7, 45], [13, 43.3], [21, 39], [28, 34.8], [31.2, 32.5],
+            [33, 35], [36.8, 36], [36.5, 29], [39.5, 26.5], [41.2, 29], [41.5, 41.5], [47, 39],
+            [46, 48], [52, 55], [60, 60]
+          ]
+        },
+        // 歐洲大陸（含伊比利、法國、義大利、巴爾幹與斯堪地那維亞）
+        {
+          color: '#34d399',
+          stroke: 'rgba(187, 247, 208, 0.42)',
+          pts: [
+            [68, 60], [60, 60], [52, 55], [46, 48], [47, 39], [45, 34], [46.5, 30.5], [41.5, 28],
+            [40, 23.5], [37, 22.5], [40, 20], [45.5, 13.8], [41, 17], [38, 15.8], [40.5, 14.5],
+            [44.2, 9], [43, 3], [36.5, -2], [36, -5.8], [37, -9], [43, -9.2], [43.5, -2],
+            [48.2, -4.5], [51, 2], [54, 8.5], [57.5, 10.5], [55, 12.5], [54.5, 19], [59.5, 24.5],
+            [60, 29], [65.5, 25], [60.5, 18], [56, 13], [59, 10.5], [60.5, 5], [64, 10],
+            [69, 16], [71, 26], [69, 36], [66, 41], [68, 50]
+          ]
+        },
+        // 英國與愛爾蘭
+        {
+          color: '#4ade80',
+          stroke: 'rgba(220, 252, 231, 0.45)',
+          pts: [
+            [50.2, -5.5], [51.2, 1.4], [53.5, 0], [55.8, -2], [58.6, -3], [57.5, -6.2], [54.5, -5.5], [52, -5.2]
+          ]
+        },
+        // 非洲大陸（含非洲之角、幾內亞灣、好望角）
+        {
+          color: '#4ade80',
+          stroke: 'rgba(187, 247, 208, 0.42)',
+          pts: [
+            [35.8, -5.5], [37, 10], [33, 11.5], [31, 17], [32.5, 21], [31.2, 32.3], [27.5, 34],
+            [20, 37.5], [12.5, 43.3], [11.8, 51.3], [4, 47.5], [-2, 41], [-10.5, 40.5], [-16, 40.5],
+            [-25.5, 33], [-33.5, 27], [-34.8, 20], [-34, 18.4], [-26, 15], [-17, 11.8], [-6, 12],
+            [1, 9.5], [4.5, 9], [6.4, 3.5], [4.8, -2], [4.5, -7.5], [9, -13.5], [14.8, -17.5],
+            [21, -17], [28, -13], [33, -8.5]
+          ]
+        },
+        // 馬達加斯加
+        {
+          color: '#86efac',
+          stroke: 'rgba(220, 252, 231, 0.45)',
+          pts: [
+            [-12.2, 49.2], [-15.5, 50.2], [-25, 47], [-25.5, 44.5], [-19, 44.2], [-14.5, 47.5]
+          ]
+        },
+        // 北美洲（含阿拉斯加、下加利福尼亞、墨西哥、佛羅里達、哈德遜灣與中美洲）
+        {
+          color: '#22c55e',
+          stroke: 'rgba(187, 247, 208, 0.42)',
+          pts: [
+            [71, -156], [68, -166], [61, -165], [55, -161], [60, -148], [58, -136], [49, -125.5],
+            [40, -124.5], [34, -120.5], [32, -117], [23, -110], [27, -112], [31, -114.5],
+            [24, -107], [19, -104.5], [15.5, -93.5], [11, -85.5], [8, -78], [9.5, -79],
+            [10.5, -83.5], [15.5, -88.5], [21.3, -87], [21, -90.5], [18.5, -94.5], [22, -97.8],
+            [26, -97.2], [29.5, -94.5], [30, -88.5], [29.5, -83.5], [25.2, -80.5], [30.5, -81.5],
+            [35.2, -75.5], [40.5, -74], [42, -70], [45, -66.5], [46.5, -60], [52, -55.5],
+            [59, -63.5], [62.5, -75], [55, -79], [52, -81], [60, -94], [66, -86], [70, -95],
+            [70, -122], [70, -142]
+          ]
+        },
+        // 格陵蘭
+        {
+          color: '#e2e8f0',
+          stroke: 'rgba(248, 250, 252, 0.55)',
+          pts: [
+            [83, -34], [81, -16], [74, -20], [69, -24], [60, -44], [66, -53], [73, -56], [78, -70], [82, -52]
+          ]
+        },
+        // 古巴（加勒比海）
+        {
+          color: '#86efac',
+          stroke: 'rgba(220, 252, 231, 0.45)',
+          pts: [
+            [22, -84.8], [23.2, -81], [21.5, -77], [20, -74.2], [19.8, -77.5], [21.8, -82.5]
+          ]
+        },
+        // 南美洲
+        {
+          color: '#4ade80',
+          stroke: 'rgba(187, 247, 208, 0.42)',
+          pts: [
+            [11.5, -74.5], [11.5, -69], [10.5, -62], [6.5, -54], [1, -50], [-2.5, -44], [-5.5, -35.2],
+            [-13, -38.5], [-22.5, -42], [-28, -48.5], [-35, -53.5], [-38.5, -58], [-42.5, -64.5],
+            [-50, -68], [-55, -67.5], [-54, -72.5], [-46, -75], [-37, -73.5], [-24, -70.5],
+            [-18, -70.5], [-12, -77], [-4.8, -81.3], [1, -79.8], [8, -77.5]
+          ]
+        },
+        // 澳洲
+        {
+          color: '#86efac',
+          stroke: 'rgba(220, 252, 231, 0.48)',
+          pts: [
+            [-11, 142.5], [-19, 146.5], [-25, 153], [-32, 152.8], [-37.5, 150], [-38.5, 144],
+            [-35.5, 138], [-31.8, 131.5], [-34, 122], [-35, 115.2], [-26, 113.5], [-21.5, 114.2],
+            [-17, 122.2], [-12, 131], [-15.5, 136], [-16.5, 140.5]
+          ]
+        },
+        // 紐西蘭
+        {
+          color: '#86efac',
+          stroke: 'rgba(220, 252, 231, 0.48)',
+          pts: [
+            [-34.8, 173], [-37.5, 178], [-41.5, 175], [-46.5, 167.5], [-44, 168.5], [-39, 174]
+          ]
+        },
+        // 印尼：蘇門答臘
+        {
+          color: '#4ade80',
+          stroke: 'rgba(220, 252, 231, 0.42)',
+          pts: [
+            [5.5, 95.3], [3.5, 99.5], [-1, 104.2], [-5.8, 105.8], [-5.2, 103.5], [1, 98]
+          ]
+        },
+        // 印尼：爪哇島
+        {
+          color: '#4ade80',
+          stroke: 'rgba(220, 252, 231, 0.42)',
+          pts: [
+            [-6.1, 106], [-6.8, 111.5], [-7.8, 114.4], [-8.6, 114], [-7.8, 108.5], [-6.9, 105.5]
+          ]
+        },
+        // 婆羅洲
+        {
+          color: '#4ade80',
+          stroke: 'rgba(220, 252, 231, 0.45)',
+          pts: [
+            [6.8, 117], [4.5, 118.8], [1, 118.5], [-3.5, 116], [-3.2, 110.5], [1.8, 109.2], [4.5, 114]
+          ]
+        },
+        // 新幾內亞
+        {
+          color: '#4ade80',
+          stroke: 'rgba(220, 252, 231, 0.45)',
+          pts: [
+            [-0.8, 131], [-2.5, 139], [-5.5, 146], [-10.2, 150.5], [-9.2, 143], [-6, 138], [-3.5, 133]
+          ]
+        },
+        // 菲律賓群島（呂宋與民答那峨，位在台灣正南方）
+        {
+          color: '#4ade80',
+          stroke: 'rgba(220, 252, 231, 0.50)',
+          pts: [
+            [18.5, 121], [16, 122.3], [13.5, 124], [9.5, 126], [6, 125.5], [7, 122], [11, 122.5], [14.5, 120.2]
+          ]
+        },
+        // 日本：北海道
+        {
+          color: '#86efac',
+          stroke: 'rgba(220, 252, 231, 0.50)',
+          pts: [
+            [45.3, 141.8], [43.3, 145.6], [41.5, 140.8], [42.8, 139.8]
+          ]
+        },
+        // 日本：本州、四國與九州（位在台灣東北方）
+        {
+          color: '#86efac',
+          stroke: 'rgba(220, 252, 231, 0.50)',
+          pts: [
+            [41.2, 141.2], [38.2, 141.5], [35.5, 140.8], [34.2, 136.8], [33, 133], [31.2, 130.7],
+            [33.2, 129.5], [35.2, 132.5], [36.8, 136.8], [39.5, 140]
+          ]
+        },
+        // 南極洲（含南極半島）
+        {
+          color: '#e2e8f0',
+          stroke: 'rgba(248, 250, 252, 0.50)',
+          pts: [
+            [-63.5, -58], [-68, -62], [-73, -61], [-76, -40], [-71, -10], [-70, 20], [-68, 60],
+            [-67, 100], [-67, 140], [-72, 170], [-78, 165], [-74, -140], [-72, -100], [-68, -68]
+          ]
+        },
+        // 台灣本島（精準位於 21.9°N~25.3°N, 120°E~122°E，採微幅視覺強化蕃薯輪廓與金綠高亮）
+        {
+          isTaiwan: true,
+          color: '#fde047',
+          stroke: '#ffffff',
+          pts: [
+            [25.6, 121.7], [24.7, 122.1], [23.5, 121.8], [22.1, 121.2], [21.5, 120.7],
+            [22.4, 120.1], [23.7, 119.9], [24.9, 120.7]
+          ]
+        }
+      ];
+
+      // 預先細分所有大陸多邊形（效能最佳化，渲染時無需重複插值）
+      const WORLD_CONTINENTS = RAW_WORLD_CONTINENTS.map(c => ({
+        isTaiwan: Boolean(c.isTaiwan),
+        color: c.color,
+        stroke: c.stroke || 'rgba(255, 255, 255, 0.28)',
+        pts: subdivideGeoPolygon(c.pts, c.isTaiwan ? 1.5 : 5.5)
+      }));
+
+      // 背景閃爍星空
+      const bgStars = Array.from({ length: 145 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.35 + 0.35,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 1.4 + 0.5
+      }));
+
+      // 核心互動狀態
+      const state = {
+        elapsed: 0,
+
+        // 教學圖層開關與平滑漸顯進度 (0 ~ 1)
+        showEarthAxis: false,        animEarthAxis: 0,
+        showCelestialPoles: false,   animCelestialPoles: 0,
+        showEarthEquator: false,     animEarthEquator: 0,
+        showCelestialEquator: false, animCelestialEquator: 0,
+        showEcliptic: false,         animEcliptic: 0,
+        showSeasons: false,          animSeasons: 0,
+
+        // 地球自轉（初始相位讓 121°E 台灣朝向觀眾正面 +Z）
+        // 在經緯度公式中：lon=121° 在 spinAngle = -121° 時會位於 +Z 正面
+        spinAngle: -121 * Math.PI / 180,
+        spinPlaying: true,
+        spinSpeed: 1.0,              // 基準速度 0.81 rad/s（原 1.35 的 60%）
+        lastNonZeroSpin: 1.0,
+
+        // 太陽黃經 λ 與公轉運行
+        sunLambda: SEASONS.summer.lambda,
+        targetLambda: SEASONS.summer.lambda,
+        activeSeason: 'summer',
+        orbitPlaying: false,
+        orbitSpeed: 1.0,             // 預設 1.0x 約 63 秒一圈（約 8 圈自轉／年）
+
+        // 地心 (0) ⇄ 日心 (1) 無縫過渡
+        heliocentricBlend: 0,
+        blendAnim: {
+          active: false,
+          from: 0,
+          to: 0,
+          t: 0,
+          duration: 1.4
+        },
+
+        // 天球殼透明度
+        shellOpacity: 0.28,
+        lastNonZeroOpacity: 28,
+
+        // 視角與操作狀態
+        isTopView: false,
+        autoRotate: false,           // 預設暫停視角自動旋轉
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0,
+
+        // 右上角視角 HUD（3 秒自動隱藏 + 滑鼠停駐保留）
+        angleHudVisible: false,
+        angleHudHovered: false,
+        angleHudTimer: null,
+
+        // 畫布內教學面板收合狀態
+        guideCollapsed: false
+      };
+
+      // =========================================================================
+      // 數學與 3D 座標轉換核心
+      // =========================================================================
+      function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      function easeOutCubic(x) {
+        return 1 - Math.pow(1 - x, 3);
+      }
+
+      function normalizeAngle(a) {
+        let r = a % (Math.PI * 2);
+        if (r > Math.PI) r -= Math.PI * 2;
+        if (r < -Math.PI) r += Math.PI * 2;
+        return r;
+      }
+
+      function shortestAngleTarget(current, desired) {
+        const diff = normalizeAngle(desired - current);
+        return current + diff;
+      }
+
+      function rotZ(v, angle) {
+        const c = Math.cos(angle);
+        const s = Math.sin(angle);
+        return {
+          x: v.x * c - v.y * s,
+          y: v.x * s + v.y * c,
+          z: v.z
+        };
+      }
+
+      function vecAdd(a, b) {
+        return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z };
+      }
+
+      function vecScale(v, s) {
+        return { x: v.x * s, y: v.y * s, z: v.z * s };
+      }
+
+      function vecDot(a, b) {
+        return a.x * b.x + a.y * b.y + a.z * b.z;
+      }
+
+      function vecNormalize(v) {
+        const len = Math.hypot(v.x, v.y, v.z) || 1;
+        return { x: v.x / len, y: v.y / len, z: v.z / len };
+      }
+
+      // 地心坐標系下黃道單位向量（春分 0 在 +Z 正前、夏至 PI/2 在 +X 偏上）
+      function eclipticUnitGeo(lambda) {
+        const s = Math.sin(lambda);
+        const c = Math.cos(lambda);
+        return {
+          x: Math.cos(EPS) * s,
+          y: Math.sin(EPS) * s,
+          z: c
+        };
+      }
+
+      // 依當前 h ∈ [0, 1] 取得世界座標系中的方向（將整個地心系繞 Z 軸旋轉 -EPS * h）
+      function toWorldDir(geoDir, h) {
+        return rotZ(geoDir, -EPS * h);
+      }
+
+      // 經緯度轉地球局部座標（+Y 北極、+Z 為 lon=0° 本初子午線、逆時針由西向東自轉）
+      function latLonToEarthLocal(latDeg, lonDeg, spinRad, r) {
+        const lat = latDeg * Math.PI / 180;
+        const lon = lonDeg * Math.PI / 180 + spinRad;
+        const cl = Math.cos(lat);
+        return {
+          x: r * cl * Math.sin(lon),
+          y: r * Math.sin(lat),
+          z: r * cl * Math.cos(lon)
+        };
+      }
+
+      // 轉換至攝影機旋轉空間（用於球面可見半球裁切與透視投影）
+      function toCameraSpace(p) {
+        const cosY = Math.cos(camera.yaw);
+        const sinY = Math.sin(camera.yaw);
+        const cosP = Math.cos(camera.pitch);
+        const sinP = Math.sin(camera.pitch);
+
+        const x1 = p.x * cosY - p.z * sinY;
+        const z1 = p.x * sinY + p.z * cosY;
+
+        const y2 = p.y * cosP - z1 * sinP;
+        const z2 = p.y * sinP + z1 * cosP;
+        return { x: x1, y: y2, z: z2 };
+      }
+
+      function projectCameraSpace(c) {
+        const depth = camera.dist - c.z;
+        if (depth <= 25) return null;
+        const scale = camera.focal / depth;
+        return {
+          x: width * 0.5 + c.x * scale,
+          y: height * 0.50 - c.y * scale,
+          z: c.z,
+          depth: depth,
+          scale: scale
+        };
+      }
+
+      // 3D 透視投影（depth = camera.dist - z2，z2 越大離觀測者越近）
+      function transform3D(p) {
+        return projectCameraSpace(toCameraSpace(p));
+      }
+
+      // =========================================================================
+      // 畫布尺寸自適應
+      // =========================================================================
+      function resizeCanvas() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        width = Math.max(300, Math.floor(rect.width));
+        height = Math.max(260, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        camera.focal = Math.min(width, height) * 1.12;
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // =========================================================================
+      // 畫布內教學面板（展開 / 收合飛入右下「教學說明」按鈕）
+      // =========================================================================
+      function syncGuideMotionVector() {
+        if (!canvasGuideCard || !fabGuideToggle) return;
+        const cardRect = canvasGuideCard.getBoundingClientRect();
+        const btnRect = fabGuideToggle.getBoundingClientRect();
+        if (cardRect.width === 0 || btnRect.width === 0) return;
+        const dx = (btnRect.left + btnRect.width * 0.5) - (cardRect.left + cardRect.width * 0.5);
+        const dy = (btnRect.top + btnRect.height * 0.5) - (cardRect.top + cardRect.height * 0.5);
+        canvasGuideCard.style.setProperty('--fly-x', `${dx.toFixed(1)}px`);
+        canvasGuideCard.style.setProperty('--fly-y', `${dy.toFixed(1)}px`);
+      }
+
+      function closeGuideCard() {
+        if (!canvasGuideCard || state.guideCollapsed) return;
+        syncGuideMotionVector();
+        state.guideCollapsed = true;
+        canvasGuideCard.classList.add('is-collapsed');
+        if (fabGuideToggle) {
+          setTimeout(() => {
+            fabGuideToggle.classList.remove('pulse-catch');
+            void fabGuideToggle.offsetWidth;
+            fabGuideToggle.classList.add('pulse-catch');
+          }, 260);
+        }
+      }
+
+      function openGuideCard() {
+        if (!canvasGuideCard) return;
+        state.guideCollapsed = false;
+        canvasGuideCard.classList.remove('is-collapsed');
+      }
+
+      function showCanvasGuide(title, bodyHtml, tipHtml, autoOpen = true) {
+        if (guideTitle) guideTitle.textContent = title;
+        if (guideBody) guideBody.innerHTML = bodyHtml;
+        if (guideTip) guideTip.innerHTML = tipHtml;
+        if (autoOpen && canvasGuideCard) {
+          openGuideCard();
+          canvasGuideCard.classList.remove('is-flash');
+          void canvasGuideCard.offsetWidth;
+          canvasGuideCard.classList.add('is-flash');
+          setTimeout(() => {
+            if (canvasGuideCard) canvasGuideCard.classList.remove('is-flash');
+          }, 520);
+        }
+      }
+
+      // =========================================================================
+      // 右上角即時視角 HUD（3 秒自動隱藏、滑鼠停駐不隱藏、拖曳／縮放喚出）
+      // =========================================================================
+      function clearAngleHudTimer() {
+        if (state.angleHudTimer) {
+          clearTimeout(state.angleHudTimer);
+          state.angleHudTimer = null;
+        }
+      }
+
+      function scheduleAngleHudHide() {
+        clearAngleHudTimer();
+        if (state.isDragging || state.angleHudHovered) return;
+        state.angleHudTimer = setTimeout(() => {
+          if (!state.isDragging && !state.angleHudHovered) {
+            state.angleHudVisible = false;
+            if (angleHud) angleHud.classList.remove('visible', 'dragging');
+          }
+        }, 3000);
+      }
+
+      function showAngleHud(isDraggingNow) {
+        if (!angleHud) return;
+        state.angleHudVisible = true;
+        angleHud.classList.add('visible');
+        angleHud.classList.toggle('dragging', Boolean(isDraggingNow));
+        if (angleHudStatus) {
+          angleHudStatus.textContent = isDraggingNow ? '拖曳調整中…' : '目前視角數值';
+        }
+        updateAngleHudValues();
+        if (isDraggingNow) {
+          clearAngleHudTimer();
+        } else {
+          scheduleAngleHudHide();
+        }
+      }
+
+      function updateAngleHudValues() {
+        if (!state.angleHudVisible) return;
+        const yawDeg = (normalizeAngle(camera.yaw) * 180 / Math.PI).toFixed(1);
+        const pitchDeg = (camera.pitch * 180 / Math.PI).toFixed(1);
+        const zoomFactor = (ZOOM_BASE_DIST / camera.dist).toFixed(2);
+        const distInt = Math.round(camera.dist);
+
+        if (valYaw) valYaw.textContent = `${yawDeg}° (${normalizeAngle(camera.yaw).toFixed(2)})`;
+        if (valPitch) valPitch.textContent = `${pitchDeg}° (${camera.pitch.toFixed(2)})`;
+        if (valZoom) valZoom.textContent = `${zoomFactor}x (${distInt})`;
+      }
+
+      function copyAngleToClipboard() {
+        const yawNorm = normalizeAngle(camera.yaw);
+        const yawRad = yawNorm.toFixed(2);
+        const pitchRad = camera.pitch.toFixed(2);
+        const distInt = Math.round(camera.dist);
+        const yawDeg = (yawNorm * 180 / Math.PI).toFixed(1);
+        const pitchDeg = (camera.pitch * 180 / Math.PI).toFixed(1);
+        const zoomFactor = (ZOOM_BASE_DIST / camera.dist).toFixed(2);
+
+        const text = `{ yaw: ${yawRad}, pitch: ${pitchRad}, cameraDist: ${distInt} } // Yaw: ${yawDeg}°, Pitch: ${pitchDeg}°, Zoom: ${zoomFactor}x`;
+
+        function onCopied() {
+          if (!btnCopyAngle) return;
+          btnCopyAngle.classList.add('copied');
+          btnCopyAngle.textContent = '已複製 ✓';
+          setTimeout(() => {
+            btnCopyAngle.classList.remove('copied');
+            btnCopyAngle.textContent = '📋 一鍵複製角度';
+          }, 1600);
+        }
+
+        function fallbackCopy() {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            onCopied();
+          } catch (e) {
+            // 忽略受限環境剪貼簿錯誤
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(onCopied).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      if (angleHud) {
+        angleHud.addEventListener('mouseenter', () => {
+          state.angleHudHovered = true;
+          clearAngleHudTimer();
+        });
+        angleHud.addEventListener('mouseleave', () => {
+          state.angleHudHovered = false;
+          if (state.angleHudVisible && !state.isDragging) {
+            scheduleAngleHudHide();
+          }
+        });
+      }
+
+      // =========================================================================
+      // UI 狀態同步與視角控制
+      // =========================================================================
+      const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"></polygon></svg>';
+      const ICON_STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>';
+
+      function syncAutoRotateBtn() {
+        if (!fabAutoRotate) return;
+        const effectiveRunning = state.autoRotate && !state.isTopView;
+        fabAutoRotate.innerHTML = effectiveRunning ? ICON_STOP : ICON_PLAY;
+        fabAutoRotate.classList.toggle('is-playing', effectiveRunning);
+        fabAutoRotate.classList.toggle('is-locked', state.isTopView);
+        fabAutoRotate.title = state.isTopView
+          ? '北極俯視時暫停自動旋轉'
+          : (state.autoRotate ? '停止視角自動旋轉' : '開啟視角自動旋轉');
+      }
+
+      function syncUI() {
+        if (btnEarthAxis) btnEarthAxis.classList.toggle('active', state.showEarthAxis);
+        if (btnCelestialPoles) btnCelestialPoles.classList.toggle('active', state.showCelestialPoles);
+        if (btnEarthEquator) btnEarthEquator.classList.toggle('active', state.showEarthEquator);
+        if (btnCelestialEquator) btnCelestialEquator.classList.toggle('active', state.showCelestialEquator);
+        if (btnEcliptic) btnEcliptic.classList.toggle('active', state.showEcliptic);
+        if (btnSeasons) btnSeasons.classList.toggle('active', state.showSeasons);
+
+        seasonBtns.forEach(b => {
+          b.classList.toggle('active', state.showSeasons && !state.orbitPlaying && state.activeSeason === b.dataset.season);
+        });
+
+        if (btnOrbitPlay) {
+          btnOrbitPlay.classList.toggle('active', state.orbitPlaying);
+          btnOrbitPlay.textContent = state.orbitPlaying ? '⏸️ 暫停公轉運行' : '▶ 公轉連續運行';
+        }
+        if (orbitSpeedSlider) orbitSpeedSlider.value = String(Math.round(state.orbitSpeed * 10));
+        if (orbitSpeedVal) orbitSpeedVal.textContent = `${state.orbitSpeed.toFixed(1)}x`;
+
+        const pct = Math.round(state.heliocentricBlend * 100);
+        if (blendSlider) blendSlider.value = String(pct);
+        if (blendVal) blendVal.textContent = `${pct}%`;
+        if (btnSwitchBlend) {
+          btnSwitchBlend.classList.toggle('active', state.heliocentricBlend > 0.5);
+          btnSwitchBlend.textContent = state.heliocentricBlend > 0.5
+            ? '🌍 平滑切回：地心天球視角'
+            : '☀️ 平滑切換：日心繞日公轉';
+        }
+
+        const effectiveSpin = state.spinPlaying ? state.spinSpeed : 0;
+        if (btnSpinToggle) {
+          btnSpinToggle.classList.toggle('active', state.spinPlaying && state.spinSpeed > 0);
+          btnSpinToggle.textContent = (state.spinPlaying && state.spinSpeed > 0) ? '⏸️ 自轉暫停' : '▶ 自轉播放';
+        }
+        if (spinSpeedSlider) spinSpeedSlider.value = String(Math.round(effectiveSpin * 10));
+        if (spinSpeedVal) spinSpeedVal.textContent = `${effectiveSpin.toFixed(1)}x`;
+        spinPresetBtns.forEach(b => {
+          const v = Number(b.dataset.speed);
+          b.classList.toggle('active', Math.abs(effectiveSpin - v) < 0.05);
+        });
+
+        if (fabTopView) fabTopView.classList.toggle('active', state.isTopView);
+        syncAutoRotateBtn();
+      }
+
+      function adjustZoom(deltaDist) {
+        camera.targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, camera.targetDist + deltaDist));
+        showAngleHud(false);
+      }
+
+      function resetView3D() {
+        camera.targetYaw = shortestAngleTarget(camera.yaw, DEFAULT_CAM.yaw);
+        camera.targetPitch = DEFAULT_CAM.pitch;
+        camera.targetDist = DEFAULT_CAM.cameraDist;
+        state.isTopView = false;
+        syncUI();
+      }
+
+      function toggleTopView() {
+        if (!state.isTopView) {
+          camera.targetYaw = shortestAngleTarget(camera.yaw, 0);
+          camera.targetPitch = 1.55; // 約 +89° 由天球北極正上方往下俯視
+          state.isTopView = true;
+        } else {
+          resetView3D();
+        }
+        syncUI();
+      }
+
+      function updateBlendLiveGuide(pct) {
+        if (pct <= 5) {
+          showCanvasGuide(
+            '🌍 地心天球視角（地球在中心）',
+            '這就是課本的<strong>天球圖</strong>：地球在正中央、自轉軸垂直，太陽沿著傾斜 <strong>23.5° 的天球黃道</strong>逆時針移動。',
+            '🎯 <strong>如何觀察互動：</strong>慢慢向右拖拉「🌍 地心 ⇄ ☀️ 日心」滑桿，觀察黃道面如何平滑轉平！',
+            false
+          );
+        } else if (pct >= 95) {
+          showCanvasGuide(
+            '☀️ 日心繞日公轉視角（太陽在中心）',
+            '黃道面已轉為水平，地球維持 <strong>23.5° 地軸傾角</strong>繞著中央太陽<strong>逆時針</strong>公轉；紫紅虛線穿過太陽投射到天球殼上，證明太陽視位置同樣是<strong>逆時針</strong>移動！<br /><span style="font-size:0.86em;color:#fde68a;">※ 自轉與公轉為教學示意比例，真實宇宙為 1 年 ≈ 365.25 天。</span>',
+            '🎯 <strong>如何觀察互動：</strong>點擊右下「🗺️ 北極俯視」並開啟「▶ 公轉連續運行」，一眼破解學測逆時針陷阱！',
+            false
+          );
+        } else {
+          showCanvasGuide(
+            `🔄 雙視角無縫轉換中（${pct}%）`,
+            '注意看<strong>「地球 → 太陽 → 天球黃道投影」</strong>這條金色視線！無論你切換到地心還是日心，三者永遠保持共線，證明兩張圖只是不同參考座標系。',
+            '🎯 <strong>如何觀察互動：</strong>來回拖動滑桿，體會地軸 23.5° 傾斜與黃赤交角 23.5° 本質上是同一件事！',
+            false
+          );
+        }
+      }
+
+      // =========================================================================
+      // 一鍵全螢幕（原生 Fullscreen API + CSS 滿版降級）
+      // =========================================================================
+      const ICON_EXPAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+      const ICON_COMPRESS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+
+      function isFullscreenActive() {
+        return Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          labShell.classList.contains('is-fullscreen')
+        );
+      }
+
+      function scheduleResize() {
+        requestAnimationFrame(() => {
+          resizeCanvas();
+          setTimeout(resizeCanvas, 90);
+          setTimeout(resizeCanvas, 240);
+        });
+      }
+
+      function syncFullscreenUI() {
+        const active = isFullscreenActive();
+        if (fabFullscreen) {
+          fabFullscreen.classList.toggle('is-active', active);
+          fabFullscreen.title = active ? '退出全螢幕 (ESC)' : '一鍵全螢幕';
+          fabFullscreen.innerHTML = active
+            ? `${ICON_COMPRESS}<span>退出全螢幕</span>`
+            : `${ICON_EXPAND}<span>全螢幕</span>`;
+        }
+        scheduleResize();
+      }
+
+      function enterCssFullscreen() {
+        labShell.classList.add('is-fullscreen');
+        document.body.style.overflow = 'hidden';
+        syncFullscreenUI();
+      }
+
+      function exitCssFullscreen() {
+        labShell.classList.remove('is-fullscreen');
+        document.body.style.overflow = '';
+        syncFullscreenUI();
+      }
+
+      function toggleFullscreen() {
+        if (isFullscreenActive()) {
+          if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+            document.exitFullscreen().catch(() => exitCssFullscreen());
+          } else if (document.webkitFullscreenElement && typeof document.webkitExitFullscreen === 'function') {
+            document.webkitExitFullscreen();
+          }
+          exitCssFullscreen();
+        } else {
+          const req = labShell.requestFullscreen || labShell.webkitRequestFullscreen;
+          if (typeof req === 'function') {
+            try {
+              const res = req.call(labShell);
+              if (res && typeof res.then === 'function') {
+                res.then(() => syncFullscreenUI()).catch(() => enterCssFullscreen());
+              } else {
+                syncFullscreenUI();
+              }
+            } catch (e) {
+              enterCssFullscreen();
+            }
+          } else {
+            enterCssFullscreen();
+          }
+        }
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) {
+          labShell.classList.remove('is-fullscreen');
+          document.body.style.overflow = '';
+        }
+        syncFullscreenUI();
+      });
+      document.addEventListener('webkitfullscreenchange', () => {
+        if (!document.webkitFullscreenElement) {
+          labShell.classList.remove('is-fullscreen');
+          document.body.style.overflow = '';
+        }
+        syncFullscreenUI();
+      });
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && labShell.classList.contains('is-fullscreen')) {
+          exitCssFullscreen();
+        }
+      });
+
+      // =========================================================================
+      // 3D 繪圖元件庫
+      // =========================================================================
+      function drawBackgroundStars(t) {
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          const alpha = 0.22 + 0.52 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 繪製天球下方 3D 透視參考網格（依深度自動霧化淡出）
+      function drawFogLine(p1, p2) {
+        const a = transform3D(p1);
+        const b = transform3D(p2);
+        if (!a || !b) return;
+        const avgDepth = (a.depth + b.depth) * 0.5;
+        const fog = Math.max(0.05, Math.min(0.32, 1.18 - avgDepth / 1020));
+        ctx.strokeStyle = `rgba(56, 189, 248, ${fog.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+
+      function drawPerspectiveFloor() {
+        const gridSize = 260;
+        const step = 52;
+        ctx.save();
+        ctx.lineWidth = 1;
+        for (let i = -gridSize; i <= gridSize; i += step) {
+          drawFogLine({ x: i, y: FLOOR_Y, z: -gridSize }, { x: i, y: FLOOR_Y, z: gridSize });
+          drawFogLine({ x: -gridSize, y: FLOOR_Y, z: i }, { x: gridSize, y: FLOOR_Y, z: i });
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 3D 幾何與光影繪圖元件庫（依畫家演算法排入 queue）
+      // =========================================================================
+      function pushLine3D(queue, p1, p2, color, widthPx = 1.5, dashed = false, alpha = 1) {
+        const a = transform3D(p1);
+        const b = transform3D(p2);
+        if (!a || !b) return;
+        queue.push({
+          z: (a.z + b.z) * 0.5,
+          draw: () => {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = widthPx;
+            if (dashed) ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      }
+
+      function pushPillLabel3D(queue, pos, text, textColor = '#f8fafc', borderColor = 'rgba(56,189,248,0.45)', alpha = 1, offsetY = -12) {
+        if (alpha <= 0.02) return;
+        const p = transform3D(pos);
+        if (!p) return;
+        queue.push({
+          z: p.z + 6,
+          draw: () => {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.font = 'bold 12px -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif';
+            ctx.textAlign = 'center';
+            const tw = ctx.measureText(text).width + 14;
+            const bx = p.x - tw * 0.5;
+            const by = p.y + offsetY - 13;
+            ctx.fillStyle = 'rgba(5, 8, 22, 0.84)';
+            ctx.strokeStyle = borderColor;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, tw, 20, 7);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = textColor;
+            ctx.fillText(text, p.x, p.y + offsetY + 1);
+            ctx.restore();
+          }
+        });
+      }
+
+      function pushSphere3D(queue, pos, radius, opts) {
+        const p = transform3D(pos);
+        if (!p) return;
+        const r = Math.max(2, radius * p.scale);
+        const alpha = opts.alpha !== undefined ? opts.alpha : 1;
+
+        queue.push({
+          z: p.z,
+          draw: () => {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            if (opts.glow) {
+              const g = ctx.createRadialGradient(p.x, p.y, r * 0.2, p.x, p.y, r * 2.6);
+              g.addColorStop(0, opts.glow);
+              g.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, r * 2.6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            const grad = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.1, p.x, p.y, r);
+            grad.addColorStop(0, opts.light || '#ffffff');
+            grad.addColorStop(0.5, opts.color);
+            grad.addColorStop(1, opts.dark || '#0f172a');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+      }
+
+      // 依正交基底 (u, v) 繪製任意傾角 3D 圓環
+      function pushBasisCircle3D(queue, center, u, v, radius, color, lineWidth = 1.6, alpha = 0.8, dashed = false, segments = 64) {
+        if (alpha <= 0.01) return;
+        for (let i = 0; i < segments; i++) {
+          const a1 = (i / segments) * Math.PI * 2;
+          const a2 = ((i + 1) / segments) * Math.PI * 2;
+          const p1 = vecAdd(center, vecAdd(vecScale(u, Math.cos(a1) * radius), vecScale(v, Math.sin(a1) * radius)));
+          const p2 = vecAdd(center, vecAdd(vecScale(u, Math.cos(a2) * radius), vecScale(v, Math.sin(a2) * radius)));
+          pushLine3D(queue, p1, p2, color, lineWidth, dashed, alpha);
+        }
+      }
+
+      // 以 28 切片畫家演算法繪製半透明圓盤（精準呈現赤道面與黃道面立體交錯）
+      function pushTranslucentDisc(queue, center, u, v, radius, fillRgba, alpha = 1, slices = 28) {
+        if (alpha <= 0.01) return;
+        const pCenter = transform3D(center);
+        if (!pCenter) return;
+        for (let i = 0; i < slices; i++) {
+          const a1 = (i / slices) * Math.PI * 2;
+          const a2 = ((i + 1) / slices) * Math.PI * 2;
+          const w1 = vecAdd(center, vecAdd(vecScale(u, Math.cos(a1) * radius), vecScale(v, Math.sin(a1) * radius)));
+          const w2 = vecAdd(center, vecAdd(vecScale(u, Math.cos(a2) * radius), vecScale(v, Math.sin(a2) * radius)));
+          const p1 = transform3D(w1);
+          const p2 = transform3D(w2);
+          if (!p1 || !p2) continue;
+          queue.push({
+            z: (pCenter.z + p1.z + p2.z) / 3,
+            draw: () => {
+              ctx.save();
+              ctx.globalAlpha = alpha;
+              ctx.fillStyle = fillRgba;
+              ctx.beginPath();
+              ctx.moveTo(pCenter.x, pCenter.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.lineTo(p2.x, p2.y);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          });
+        }
+      }
+
+      // 繪製 3D 弧形逆時針箭頭（用於北極自轉環與黃道／公轉軌道方向）
+      function pushArcArrow3D(queue, center, u, v, radius, startA, endA, color, lineWidth = 2.2, alpha = 1, segments = 18) {
+        if (alpha <= 0.02) return;
+        for (let i = 0; i < segments; i++) {
+          const t1 = startA + (endA - startA) * (i / segments);
+          const t2 = startA + (endA - startA) * ((i + 1) / segments);
+          const p1 = vecAdd(center, vecAdd(vecScale(u, Math.cos(t1) * radius), vecScale(v, Math.sin(t1) * radius)));
+          const p2 = vecAdd(center, vecAdd(vecScale(u, Math.cos(t2) * radius), vecScale(v, Math.sin(t2) * radius)));
+          pushLine3D(queue, p1, p2, color, lineWidth, false, alpha);
+        }
+        // 末端箭頭
+        const pTip = vecAdd(center, vecAdd(vecScale(u, Math.cos(endA) * radius), vecScale(v, Math.sin(endA) * radius)));
+        const prevA = endA - (endA > startA ? 0.12 : -0.12);
+        const pPrev = vecAdd(center, vecAdd(vecScale(u, Math.cos(prevA) * radius), vecScale(v, Math.sin(prevA) * radius)));
+        const sTip = transform3D(pTip);
+        const sPrev = transform3D(pPrev);
+        if (!sTip || !sPrev) return;
+        queue.push({
+          z: sTip.z + 1,
+          draw: () => {
+            const ang = Math.atan2(sTip.y - sPrev.y, sTip.x - sPrev.x);
+            const sz = Math.max(6, 9 * sTip.scale);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(sTip.x, sTip.y);
+            ctx.lineTo(sTip.x - sz * Math.cos(ang - 0.45), sTip.y - sz * Math.sin(ang - 0.45));
+            ctx.lineTo(sTip.x - sz * Math.cos(ang + 0.45), sTip.y - sz * Math.sin(ang + 0.45));
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+      }
+
+      // 繪製可調透明度的立體玻璃感天球殼球面
+      function pushCelestialShellSurface(queue) {
+        const op = state.shellOpacity;
+        if (op <= 0.005) return;
+        const centerP = transform3D({ x: 0, y: 0, z: 0 });
+        if (!centerP) return;
+        const r = SKY_R * centerP.scale;
+
+        // 背面微弱球壁（較遠，先繪製）
+        queue.push({
+          z: centerP.z - SKY_R * 0.9,
+          draw: () => {
+            ctx.save();
+            const gBack = ctx.createRadialGradient(centerP.x, centerP.y, r * 0.15, centerP.x, centerP.y, r);
+            gBack.addColorStop(0, `rgba(14, 165, 233, ${(0.08 * op).toFixed(3)})`);
+            gBack.addColorStop(0.75, `rgba(56, 189, 248, ${(0.20 * op).toFixed(3)})`);
+            gBack.addColorStop(1, `rgba(125, 211, 252, ${(0.45 * op).toFixed(3)})`);
+            ctx.fillStyle = gBack;
+            ctx.beginPath();
+            ctx.arc(centerP.x, centerP.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+
+        // 前面玻璃高光與 Fresnel 邊緣微光（較近，疊加於前方）
+        queue.push({
+          z: centerP.z + SKY_R * 0.65,
+          draw: () => {
+            ctx.save();
+            const gRim = ctx.createRadialGradient(centerP.x, centerP.y, r * 0.68, centerP.x, centerP.y, r);
+            gRim.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            gRim.addColorStop(0.82, `rgba(56, 189, 248, ${(0.16 * op).toFixed(3)})`);
+            gRim.addColorStop(0.95, `rgba(125, 211, 252, ${(0.52 * op).toFixed(3)})`);
+            gRim.addColorStop(1, `rgba(186, 230, 253, ${(0.78 * op).toFixed(3)})`);
+            ctx.fillStyle = gRim;
+            ctx.beginPath();
+            ctx.arc(centerP.x, centerP.y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            const hx = centerP.x - r * 0.34;
+            const hy = centerP.y - r * 0.36;
+            const gSpec = ctx.createRadialGradient(hx, hy, r * 0.02, hx, hy, r * 0.44);
+            gSpec.addColorStop(0, `rgba(224, 242, 254, ${(0.46 * op).toFixed(3)})`);
+            gSpec.addColorStop(0.5, `rgba(56, 189, 248, ${(0.14 * op).toFixed(3)})`);
+            gSpec.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = gSpec;
+            ctx.beginPath();
+            ctx.arc(centerP.x, centerP.y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = `rgba(125, 211, 252, ${(0.62 * op).toFixed(3)})`;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.arc(centerP.x, centerP.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      }
+
+      // 繪製立體 3D 地球（含高細節世界地圖、球面邊緣裁切、經緯網、赤道回歸線、真實晝夜與台灣高亮標記）
+      function pushDetailedEarth(queue, earthCenter, rEarth, h, sunDirWorld, sunAlpha) {
+        const cCenter = toCameraSpace(earthCenter);
+        const pCenter = projectCameraSpace(cCenter);
+        if (!pCenter) return;
+        const rPx = Math.max(8, rEarth * pCenter.scale);
+
+        // 計算地球中心指向攝影機的單位視線向量與透視邊緣餘弦（精準隱藏背面大陸，不拉扯變形）
+        const vToCamX = -cCenter.x;
+        const vToCamY = -cCenter.y;
+        const vToCamZ = camera.dist - cCenter.z;
+        const vDist = Math.hypot(vToCamX, vToCamY, vToCamZ) || 1;
+        const vx = vToCamX / vDist;
+        const vy = vToCamY / vDist;
+        const vz = vToCamZ / vDist;
+        const limbCos = Math.min(0.32, rEarth / vDist);
+        const limbSin = Math.sqrt(Math.max(0.01, 1 - limbCos * limbCos));
+
+        // 1. 地球本體（海洋、經緯網、球面裁切大陸多邊形、赤道回歸線、晝夜陰影面）
+        queue.push({
+          z: pCenter.z,
+          draw: () => {
+            ctx.save();
+            // 外層大氣微光
+            const gAtm = ctx.createRadialGradient(pCenter.x, pCenter.y, rPx * 0.86, pCenter.x, pCenter.y, rPx * 1.26);
+            gAtm.addColorStop(0, 'rgba(56, 189, 248, 0.34)');
+            gAtm.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = gAtm;
+            ctx.beginPath();
+            ctx.arc(pCenter.x, pCenter.y, rPx * 1.26, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 裁切至地球圓形範圍
+            ctx.beginPath();
+            ctx.arc(pCenter.x, pCenter.y, rPx, 0, Math.PI * 2);
+            ctx.clip();
+
+            // 深邃立體海洋底色
+            const gOcean = ctx.createRadialGradient(
+              pCenter.x - rPx * 0.28, pCenter.y - rPx * 0.28, rPx * 0.08,
+              pCenter.x, pCenter.y, rPx
+            );
+            gOcean.addColorStop(0, '#0284c7');
+            gOcean.addColorStop(0.55, '#0369a1');
+            gOcean.addColorStop(1, '#082f49');
+            ctx.fillStyle = gOcean;
+            ctx.fillRect(pCenter.x - rPx, pCenter.y - rPx, rPx * 2, rPx * 2);
+
+            // 精細經緯網格（每 30° 經線與 30°/60° 緯線，幫助判斷各洲相對位置與自轉）
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.18)';
+            ctx.lineWidth = 0.85;
+            for (let m = 0; m < 12; m++) {
+              const lonDeg = m * 30;
+              ctx.beginPath();
+              let started = false;
+              for (let lat = -84; lat <= 84; lat += 6) {
+                const local = latLonToEarthLocal(lat, lonDeg, state.spinAngle, rEarth);
+                const cPt = toCameraSpace(vecAdd(earthCenter, toWorldDir(local, h)));
+                const frontDot = ((cPt.x - cCenter.x) * vx + (cPt.y - cCenter.y) * vy + (cPt.z - cCenter.z) * vz) / rEarth;
+                if (frontDot < limbCos - 0.02) {
+                  started = false;
+                  continue;
+                }
+                const proj = projectCameraSpace(cPt);
+                if (!proj) { started = false; continue; }
+                if (!started) { ctx.moveTo(proj.x, proj.y); started = true; }
+                else { ctx.lineTo(proj.x, proj.y); }
+              }
+              ctx.stroke();
+            }
+            [-60, -30, 30, 60].forEach(latDeg => {
+              ctx.beginPath();
+              let started = false;
+              for (let lon = 0; lon <= 360; lon += 6) {
+                const local = latLonToEarthLocal(latDeg, lon, state.spinAngle, rEarth);
+                const cPt = toCameraSpace(vecAdd(earthCenter, toWorldDir(local, h)));
+                const frontDot = ((cPt.x - cCenter.x) * vx + (cPt.y - cCenter.y) * vy + (cPt.z - cCenter.z) * vz) / rEarth;
+                if (frontDot < limbCos - 0.02) {
+                  started = false;
+                  continue;
+                }
+                const proj = projectCameraSpace(cPt);
+                if (!proj) { started = false; continue; }
+                if (!started) { ctx.moveTo(proj.x, proj.y); started = true; }
+                else { ctx.lineTo(proj.x, proj.y); }
+              }
+              ctx.stroke();
+            });
+
+            // 高細節世界地圖大陸（球面地平線貼合投影：背面頂點自動沿球體輪廓收束，絕不跨球亂拉）
+            for (let c = 0; c < WORLD_CONTINENTS.length; c++) {
+              const cont = WORLD_CONTINENTS[c];
+              const screenPts = [];
+              let frontCount = 0;
+              let sumSunDot = 0;
+
+              for (let i = 0; i < cont.pts.length; i++) {
+                const [latDeg, lonDeg] = cont.pts[i];
+                const local = latLonToEarthLocal(latDeg, lonDeg, state.spinAngle, rEarth);
+                const wDir = toWorldDir(local, h);
+                const cPt = toCameraSpace(vecAdd(earthCenter, wDir));
+
+                const dx = cPt.x - cCenter.x;
+                const dy = cPt.y - cCenter.y;
+                const dz = cPt.z - cCenter.z;
+                const frontDot = (dx * vx + dy * vy + dz * vz) / rEarth;
+
+                let proj;
+                if (frontDot >= limbCos) {
+                  frontCount++;
+                  sumSunDot += vecDot(vecNormalize(wDir), sunDirWorld);
+                  proj = projectCameraSpace(cPt);
+                } else {
+                  // 背面頂點投影至球體可見邊緣（Limb Circle），讓大陸自然繞過地球邊際
+                  const projV = frontDot * rEarth;
+                  const px = dx - vx * projV;
+                  const py = dy - vy * projV;
+                  const pz = dz - vz * projV;
+                  const pLen = Math.hypot(px, py, pz) || 1;
+                  const lx = (px / pLen) * rEarth * limbSin + vx * rEarth * limbCos;
+                  const ly = (py / pLen) * rEarth * limbSin + vy * rEarth * limbCos;
+                  const lz = (pz / pLen) * rEarth * limbSin + vz * rEarth * limbCos;
+                  proj = projectCameraSpace({ x: cCenter.x + lx, y: cCenter.y + ly, z: cCenter.z + lz });
+                }
+
+                if (proj) screenPts.push(proj);
+              }
+
+              if (frontCount === 0 || screenPts.length < 3) continue;
+
+              const avgSun = sumSunDot / frontCount;
+              let landAlpha = cont.isTaiwan ? 0.98 : 0.88;
+              if (sunAlpha > 0.05 && !cont.isTaiwan) {
+                const lit = Math.max(0.28, Math.min(1, 0.58 + avgSun * 0.80));
+                landAlpha = 0.90 * (1 - sunAlpha + sunAlpha * lit);
+              }
+
+              ctx.save();
+              ctx.globalAlpha = landAlpha;
+              ctx.fillStyle = cont.color;
+              ctx.strokeStyle = cont.stroke;
+              ctx.lineWidth = cont.isTaiwan ? 1.35 : 0.8;
+              if (cont.isTaiwan) {
+                ctx.shadowColor = 'rgba(253, 224, 71, 0.95)';
+                ctx.shadowBlur = 7;
+              }
+              ctx.beginPath();
+              ctx.moveTo(screenPts[0].x, screenPts[0].y);
+              for (let i = 1; i < screenPts.length; i++) {
+                ctx.lineTo(screenPts[i].x, screenPts[i].y);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            // 地球赤道與南北回歸線（表面繪製）
+            if (state.animEarthEquator > 0.02) {
+              const eqA = state.animEarthEquator;
+              const latLines = [
+                { lat: 0, color: `rgba(56, 189, 248, ${(0.95 * eqA).toFixed(2)})`, width: 2.2, dash: [] },
+                { lat: 23.5, color: `rgba(251, 113, 133, ${(0.92 * eqA).toFixed(2)})`, width: 1.6, dash: [4, 3] },
+                { lat: -23.5, color: `rgba(56, 189, 248, ${(0.76 * eqA).toFixed(2)})`, width: 1.4, dash: [4, 3] }
+              ];
+              latLines.forEach(line => {
+                ctx.save();
+                ctx.strokeStyle = line.color;
+                ctx.lineWidth = line.width;
+                ctx.setLineDash(line.dash);
+                ctx.beginPath();
+                let started = false;
+                for (let lon = 0; lon <= 360; lon += 5) {
+                  const local = latLonToEarthLocal(line.lat, lon, state.spinAngle, rEarth * 1.005);
+                  const cPt = toCameraSpace(vecAdd(earthCenter, toWorldDir(local, h)));
+                  const frontDot = ((cPt.x - cCenter.x) * vx + (cPt.y - cCenter.y) * vy + (cPt.z - cCenter.z) * vz) / (rEarth * 1.005);
+                  if (frontDot < limbCos - 0.02) {
+                    started = false;
+                    continue;
+                  }
+                  const proj = projectCameraSpace(cPt);
+                  if (!proj) { started = false; continue; }
+                  if (!started) { ctx.moveTo(proj.x, proj.y); started = true; }
+                  else { ctx.lineTo(proj.x, proj.y); }
+                }
+                ctx.stroke();
+                ctx.restore();
+              });
+            }
+
+            // 真實晝夜受光面／陰影面（當太陽出現時啟用）
+            // 晨昏線是球面大圓，投影到螢幕是半個橢圓：短軸 = |k|·半徑，k 為太陽方向朝向觀看者的分量。
+            // k = +1（太陽在觀看者這一側）整面受光；k = -1（太陽在地球背後）整面是夜。
+            if (sunAlpha > 0.02) {
+              const sCam = toCameraSpace(sunDirWorld);
+              const k = Math.max(-1, Math.min(1, sCam.x * vx + sCam.y * vy + sCam.z * vz));
+              const perpX = sCam.x - k * vx;
+              const perpY = sCam.y - k * vy;
+              const sunAng = Math.atan2(-perpY, perpX); // 螢幕座標 y 向下
+              const R = rPx + 1;
+              ctx.save();
+              ctx.translate(pCenter.x, pCenter.y);
+              ctx.rotate(sunAng); // 旋轉後 +X 指向太陽在螢幕上的方向
+              // 疊三層做出柔和的晨昏線
+              [-0.07, 0, 0.07].forEach(off => {
+                const kk = Math.max(-1, Math.min(1, k + off));
+                ctx.fillStyle = `rgba(2, 6, 23, ${(0.26 * sunAlpha).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(0, 0, R, -Math.PI / 2, Math.PI / 2, true); // 背陽側的半個圓周
+                ctx.ellipse(0, 0, Math.max(0.01, Math.abs(kk) * R), R, 0, Math.PI / 2, Math.PI * 1.5, kk < 0); // 晨昏線
+                ctx.closePath();
+                ctx.fill();
+              });
+              ctx.restore();
+            }
+
+            // 地球外輪廓高光邊
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.68)';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(pCenter.x, pCenter.y, rPx - 0.5, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        // 2. 台灣（23.5°N, 121°E）脈衝定位光環與發光觀測標記（僅在可見前半球顯示）
+        const twLocal = latLonToEarthLocal(23.5, 121, state.spinAngle, rEarth * 1.02);
+        const twWorldDir = toWorldDir(twLocal, h);
+        const twWorld = vecAdd(earthCenter, twWorldDir);
+        const twCam = toCameraSpace(twWorld);
+        const twFrontDot = ((twCam.x - cCenter.x) * vx + (twCam.y - cCenter.y) * vy + (twCam.z - cCenter.z) * vz) / (rEarth * 1.02);
+        if (twFrontDot >= limbCos - 0.02) {
+          const twProj = projectCameraSpace(twCam);
+          const isDay = vecDot(vecNormalize(twWorldDir), sunDirWorld) > 0;
+          const twColor = sunAlpha > 0.05 ? (isDay ? '#fde047' : '#38bdf8') : '#fde047';
+          const twText = sunAlpha > 0.05 ? (isDay ? '★ 台灣(晝)' : '★ 台灣(夜)') : '★ 台灣 23.5°N';
+
+          if (twProj) {
+            queue.push({
+              z: twProj.z + 1.5,
+              draw: () => {
+                const pulse = (state.elapsed * 1.35) % 1;
+                const ringR = Math.max(4, (4.5 + pulse * 10) * twProj.scale);
+                ctx.save();
+                ctx.strokeStyle = twColor;
+                ctx.globalAlpha = (1 - pulse) * 0.85;
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.arc(twProj.x, twProj.y, ringR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+              }
+            });
+          }
+
+          pushSphere3D(queue, twWorld, 4.1, {
+            color: twColor,
+            light: '#ffffff',
+            dark: '#b45309',
+            glow: isDay ? 'rgba(253, 224, 71, 0.95)' : 'rgba(56, 189, 248, 0.85)'
+          });
+          pushPillLabel3D(queue, twWorld, twText, twColor, twColor, 0.98, -12);
+        }
+      }
+
+      // =========================================================================
+      // 主場景建構函式（地心天球 ⇄ 日心公轉統一座標引擎）
+      // =========================================================================
+      function buildScene(queue) {
+        const origin = { x: 0, y: 0, z: 0 };
+        const h = state.heliocentricBlend;
+        const sunAlpha = Math.max(state.animEcliptic, state.animSeasons, h);
+
+        // 地球與太陽在世界座標系中的統一幾何位置
+        const sunDirGeo = eclipticUnitGeo(state.sunLambda);
+        const sunDirWorld = toWorldDir(sunDirGeo, h);
+
+        const earthPos = vecScale(sunDirWorld, -ORBIT_R * h);
+        const sunPos = vecScale(sunDirWorld, SKY_R * (1 - h));
+        const skySunPos = vecScale(sunDirWorld, SKY_R);
+        const rEarth = EARTH_R * (1 - 0.32 * h);
+
+        // 基礎正交向量：地球自轉軸與赤道面、黃道面
+        const earthAxisDir = toWorldDir({ x: 0, y: 1, z: 0 }, h);
+        const eqU = toWorldDir({ x: 1, y: 0, z: 0 }, h);
+        const eqV = toWorldDir({ x: 0, y: 0, z: 1 }, h);
+
+        const eclU = toWorldDir({ x: Math.cos(EPS), y: Math.sin(EPS), z: 0 }, h);
+        const eclV = toWorldDir({ x: 0, y: 0, z: 1 }, h);
+
+        // 1. 假想天球殼與淡藍空間參考線
+        pushCelestialShellSurface(queue);
+        pushBasisCircle3D(queue, origin, { x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, SKY_R, '#38bdf8', 0.9, 0.16);
+        pushBasisCircle3D(queue, origin, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }, SKY_R, '#38bdf8', 0.9, 0.16);
+
+        // 2. 天球赤道面與大圓（4. 延伸天球赤道）
+        if (state.animCelestialEquator > 0.01) {
+          const eqFade = state.animCelestialEquator * (1 - h * 0.65);
+          if (eqFade > 0.02) {
+            pushTranslucentDisc(queue, origin, eqU, eqV, SKY_R, 'rgba(56, 189, 248, 0.11)', eqFade, 28);
+            pushBasisCircle3D(queue, origin, eqU, eqV, SKY_R, '#38bdf8', 2.0, 0.85 * eqFade, false, 64);
+            const eqLabelPos = vecScale(eqV, SKY_R + 12);
+            pushPillLabel3D(queue, eqLabelPos, '天球赤道', '#7dd3fc', 'rgba(56,189,248,0.55)', eqFade, 16);
+          }
+        }
+
+        // 3. 天球黃道面、黃赤交角 23.5° 扇形與逆時針箭頭（5. 天球黃道）
+        if (state.animEcliptic > 0.01 || h > 0.02) {
+          const eclAlpha = Math.max(state.animEcliptic, h);
+          pushTranslucentDisc(queue, origin, eclU, eclV, SKY_R, 'rgba(255, 213, 79, 0.11)', eclAlpha * (1 - h * 0.35), 28);
+          pushBasisCircle3D(queue, origin, eclU, eclV, SKY_R, '#ffd54f', 2.2, 0.90 * eclAlpha, false, 64);
+
+          // 天球黃道逆時針方向箭頭（從 +Z 春分往 +X 夏至方向）
+          pushArcArrow3D(queue, origin, eclV, eclU, SKY_R + 10, 0.25, 0.72, '#ffd54f', 2.4, eclAlpha, 14);
+          const eclLabelPos = vecAdd(vecScale(eclU, SKY_R * 0.78), vecScale(eclV, -SKY_R * 0.68));
+          pushPillLabel3D(queue, eclLabelPos, '天球黃道 (逆時針)', '#fde047', 'rgba(255,213,79,0.55)', eclAlpha, -10);
+
+          // 23.5° 黃赤交角發光扇形（地心視角最明顯）
+          const wedgeAlpha = state.animEcliptic * (1 - h * 0.85);
+          if (wedgeAlpha > 0.02) {
+            const wedgeR = SKY_R * 0.62;
+            const p0 = transform3D(origin);
+            const steps = 10;
+            const pts = [];
+            for (let i = 0; i <= steps; i++) {
+              const a = (i / steps) * EPS;
+              const wp = toWorldDir({ x: Math.cos(a) * wedgeR, y: Math.sin(a) * wedgeR, z: 0 }, h);
+              const sp = transform3D(wp);
+              if (sp) pts.push(sp);
+            }
+            if (p0 && pts.length > 2) {
+              queue.push({
+                z: p0.z + 2,
+                draw: () => {
+                  ctx.save();
+                  ctx.globalAlpha = wedgeAlpha;
+                  ctx.fillStyle = 'rgba(251, 113, 133, 0.34)';
+                  ctx.strokeStyle = '#fb7185';
+                  ctx.lineWidth = 1.8;
+                  ctx.beginPath();
+                  ctx.moveTo(p0.x, p0.y);
+                  pts.forEach(pt => ctx.lineTo(pt.x, pt.y));
+                  ctx.closePath();
+                  ctx.fill();
+                  ctx.stroke();
+                  ctx.restore();
+                }
+              });
+              const midWedge = toWorldDir({
+                x: Math.cos(EPS * 0.5) * (wedgeR + 24),
+                y: Math.sin(EPS * 0.5) * (wedgeR + 24),
+                z: 0
+              }, h);
+              pushPillLabel3D(queue, midWedge, '23.5° 黃赤交角', '#fda4af', 'rgba(251,113,133,0.65)', wedgeAlpha, 0);
+            }
+          }
+        }
+
+        // 4. 日心公轉軌道環（當 h > 0.03 時漸顯）
+        if (h > 0.03) {
+          pushBasisCircle3D(queue, origin, eclU, eclV, ORBIT_R, '#34d399', 2.0, 0.88 * h, true, 64);
+          pushArcArrow3D(queue, origin, eclV, eclU, ORBIT_R, 1.85, 2.35, '#34d399', 2.4, h, 14);
+          const orbLabel = vecAdd(vecScale(eclU, -ORBIT_R * 0.72), vecScale(eclV, ORBIT_R * 0.78));
+          pushPillLabel3D(queue, orbLabel, '地球公轉軌道 (逆時針)', '#6ee7b7', 'rgba(52,211,153,0.55)', h, 14);
+        }
+
+        // 5. 地球本體（簡易世界地圖 + 晝夜 + 台灣標記）
+        pushDetailedEarth(queue, earthPos, rEarth, h, sunDirWorld, sunAlpha);
+
+        // 6. 地球自轉軸＆北極逆時針自轉環（1. 地球自轉軸）＆天球北／南極（2. 延伸極點）
+        if (state.animEarthAxis > 0.01 || state.animCelestialPoles > 0.01) {
+          const axisAlpha = Math.max(state.animEarthAxis, state.animCelestialPoles);
+          const poleExt = state.animCelestialPoles * (1 - h * 0.55);
+          const halfLen = rEarth * 1.68 + (SKY_R * 1.04 - rEarth * 1.68) * poleExt;
+
+          const pNorth = vecAdd(earthPos, vecScale(earthAxisDir, halfLen));
+          const pSouth = vecAdd(earthPos, vecScale(earthAxisDir, -halfLen));
+          // 分成南北兩段、各自從地表出發：背向觀看者的那一段才會被地球擋住
+          const surfNorth = vecAdd(earthPos, vecScale(earthAxisDir, rEarth * 0.98));
+          const surfSouth = vecAdd(earthPos, vecScale(earthAxisDir, -rEarth * 0.98));
+          pushLine3D(queue, surfNorth, pNorth, '#fb7185', 2.3, false, axisAlpha);
+          pushLine3D(queue, pSouth, surfSouth, '#fb7185', 2.3, false, axisAlpha);
+
+          // 北極逆時針自轉箭頭環（隨時跟著地球跑，讓自轉方向一目了然）
+          const spinRingCenter = vecAdd(earthPos, vecScale(earthAxisDir, rEarth * 1.24));
+          const spinRingR = rEarth * 0.44;
+          const spinArrowStart = state.spinAngle;
+          pushArcArrow3D(queue, spinRingCenter, eqV, eqU, spinRingR, spinArrowStart, spinArrowStart + 2.35, '#22d3ee', 2.3, axisAlpha, 16);
+
+          if (state.animCelestialPoles > 0.05) {
+            const cpAlpha = state.animCelestialPoles * (1 - h * 0.6);
+            if (cpAlpha > 0.04) {
+              const ncpPos = vecScale(earthAxisDir, SKY_R);
+              const scpPos = vecScale(earthAxisDir, -SKY_R);
+              pushSphere3D(queue, ncpPos, 5.2, { color: '#fb7185', light: '#ffe4e6', dark: '#9f1239', glow: 'rgba(251,113,133,0.75)', alpha: cpAlpha });
+              pushSphere3D(queue, scpPos, 5.2, { color: '#fb7185', light: '#ffe4e6', dark: '#9f1239', glow: 'rgba(251,113,133,0.65)', alpha: cpAlpha });
+              pushPillLabel3D(queue, ncpPos, '天球北極 (NCP)', '#fda4af', 'rgba(251,113,133,0.65)', cpAlpha, -14);
+              pushPillLabel3D(queue, scpPos, '天球南極 (SCP)', '#fda4af', 'rgba(251,113,133,0.65)', cpAlpha, 22);
+            }
+          }
+        }
+
+        // 7. 太陽本體、四季節氣點與太陽直射光束（5. 黃道即現太陽，6. 疊加四季與直射點）
+        if (sunAlpha > 0.01) {
+          const sunR = 14 + 4 * h;
+          pushSphere3D(queue, sunPos, sunR, {
+            color: '#ffd54f',
+            light: '#fffde7',
+            dark: '#ea580c',
+            glow: 'rgba(255, 213, 79, 0.85)',
+            alpha: sunAlpha
+          });
+          pushPillLabel3D(queue, sunPos, h > 0.5 ? '☀️ 太陽 (中心)' : '☀️ 太陽', '#fef08a', 'rgba(255,213,79,0.72)', sunAlpha, -18);
+
+          // 日心視角時，繪製「地球 → 太陽 → 天球黃道投影」共線紫紅視線與天球太陽投影點
+          if (h > 0.04) {
+            pushLine3D(queue, vecAdd(earthPos, vecScale(sunDirWorld, rEarth)), skySunPos, '#e879f9', 2.0, true, 0.86 * h);
+            pushSphere3D(queue, skySunPos, 8.5, {
+              color: '#e879f9',
+              light: '#fdf4ff',
+              dark: '#86198f',
+              glow: 'rgba(232, 121, 249, 0.78)',
+              alpha: h
+            });
+            pushPillLabel3D(queue, skySunPos, '太陽在天球視位置 (逆時針)', '#f5d0fe', 'rgba(232,121,249,0.65)', h, -14);
+          }
+
+          // 四季節氣標記點與太陽直射點（6. 四季節氣＆太陽直射）
+          if (state.animSeasons > 0.01) {
+            const sAlpha = state.animSeasons;
+            const subsolarPos = vecAdd(earthPos, vecScale(sunDirWorld, rEarth * 1.03));
+
+            // 金色太陽直射光束
+            pushLine3D(queue, sunPos, subsolarPos, '#ffd54f', 2.2, false, 0.82 * sAlpha);
+            pushSphere3D(queue, subsolarPos, 4.6, {
+              color: '#ef4444',
+              light: '#fecaca',
+              dark: '#991b1b',
+              glow: 'rgba(239, 68, 68, 0.90)',
+              alpha: sAlpha
+            });
+            pushPillLabel3D(queue, subsolarPos, '太陽直射點', '#fca5a5', 'rgba(239,68,68,0.75)', sAlpha, 18);
+
+            // 四季節氣點（春分、夏至、秋分、冬至）
+            Object.values(SEASONS).forEach(s => {
+              const sDir = toWorldDir(eclipticUnitGeo(s.lambda), h);
+              const sPos = vecScale(sDir, SKY_R);
+              pushSphere3D(queue, sPos, 5.2, {
+                color: s.color,
+                light: '#ffffff',
+                dark: '#0f172a',
+                glow: s.color,
+                alpha: sAlpha
+              });
+              pushPillLabel3D(queue, sPos, `${s.name} (${s.date})`, s.color, s.color, sAlpha, -13);
+            });
+          }
+        }
+      }
+
+      // =========================================================================
+      // 左上角畫布即時狀態 HUD
+      // =========================================================================
+      function drawLeftHUD() {
+        ctx.save();
+        const h = state.heliocentricBlend;
+        const pct = Math.round(h * 100);
+        const modeText =
+          pct <= 4 ? '地心天球視角（地球在中心）' :
+          pct >= 96 ? '日心公轉視角（太陽在中心）' : `地心 ⇄ 日心無縫轉換（${pct}%）`;
+        const viewText = state.isTopView ? (h > 0.5 ? '公轉軌道面北方正上方俯視 (2D)' : '天球北極正上方俯視 (2D)') : '立體 3D 透視';
+
+        const lines = [`模式：${modeText}`, `視角：${viewText}`];
+        const sunAlpha = Math.max(state.animEcliptic, state.animSeasons, h);
+        if (sunAlpha > 0.05) {
+          const decRad = Math.asin(Math.sin(EPS) * Math.sin(state.sunLambda));
+          const decDeg = decRad * 180 / Math.PI;
+          const hemi = Math.abs(decDeg) < 0.4 ? '赤道 0.0°' : (decDeg > 0 ? `北緯 ${decDeg.toFixed(1)}°N` : `南緯 ${Math.abs(decDeg).toFixed(1)}°S`);
+          lines.push(`太陽直射：${hemi}`);
+        }
+
+        const boxW = 248;
+        const boxH = lines.length * 20 + 14;
+        ctx.fillStyle = 'rgba(5, 8, 22, 0.80)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.32)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(12, 12, boxW, boxH, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = 'bold 12px -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif';
+        ctx.textAlign = 'left';
+        lines.forEach((line, idx) => {
+          ctx.fillStyle = idx === 0 ? '#38bdf8' : (idx === 2 ? '#ffd54f' : '#cbd5e1');
+          ctx.fillText(line, 23, 32 + idx * 20);
+        });
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 主動畫迴圈（單一 requestAnimationFrame + dt <= 0.05 防暴衝）
+      // =========================================================================
+      let lastTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+        lastTime = now;
+        state.elapsed += dt;
+
+        // 1. 視角自動緩慢旋轉（僅在非拖曳、非北極俯視且開啟時）
+        if (state.autoRotate && !state.isTopView && !state.isDragging) {
+          camera.targetYaw -= dt * 0.16; // 從北方看，整個場景逆時針緩轉
+        }
+
+        // 2. 攝影機平滑插值
+        const camLerp = Math.min(1, dt * 8.5);
+        camera.yaw += (camera.targetYaw - camera.yaw) * camLerp;
+        camera.pitch += (camera.targetPitch - camera.pitch) * camLerp;
+        camera.dist += (camera.targetDist - camera.dist) * camLerp;
+
+        // 3. 地球逆時針自轉（1.0x 基準角速度 0.81 rad/s ≈ 7.8 秒一圈）
+        if (state.spinPlaying && state.spinSpeed > 0) {
+          state.spinAngle = (state.spinAngle + dt * 0.81 * state.spinSpeed) % (Math.PI * 2);
+        }
+
+        // 4. 太陽／地球逆時針周年公轉推進（1.0x 約 63 秒一圈 ≈ 自轉 8 圈／年）
+        if (state.orbitPlaying) {
+          state.sunLambda = (state.sunLambda + dt * 0.10 * state.orbitSpeed) % (Math.PI * 2);
+          state.targetLambda = state.sunLambda;
+        } else {
+          const diff = normalizeAngle(state.targetLambda - state.sunLambda);
+          state.sunLambda += diff * Math.min(1, dt * 7);
+        }
+
+        // 5. 地心 ⇄ 日心 1.4 秒平滑過渡動畫
+        if (state.blendAnim.active) {
+          state.blendAnim.t += dt / state.blendAnim.duration;
+          if (state.blendAnim.t >= 1) {
+            state.blendAnim.t = 1;
+            state.blendAnim.active = false;
+          }
+          const e = easeInOutCubic(state.blendAnim.t);
+          state.heliocentricBlend = state.blendAnim.from + (state.blendAnim.to - state.blendAnim.from) * e;
+          const pct = Math.round(state.heliocentricBlend * 100);
+          if (blendSlider) blendSlider.value = String(pct);
+          if (blendVal) blendVal.textContent = `${pct}%`;
+          if (!state.blendAnim.active) syncUI();
+        }
+
+        // 6. 各教學圖層平滑漸顯／漸隱
+        const layerSpeed = dt * 3.8;
+        const stepAnim = (cur, flag) => flag ? Math.min(1, cur + layerSpeed) : Math.max(0, cur - layerSpeed);
+        state.animEarthAxis = stepAnim(state.animEarthAxis, state.showEarthAxis);
+        state.animCelestialPoles = stepAnim(state.animCelestialPoles, state.showCelestialPoles);
+        state.animEarthEquator = stepAnim(state.animEarthEquator, state.showEarthEquator);
+        state.animCelestialEquator = stepAnim(state.animCelestialEquator, state.showCelestialEquator);
+        state.animEcliptic = stepAnim(state.animEcliptic, state.showEcliptic);
+        state.animSeasons = stepAnim(state.animSeasons, state.showSeasons);
+
+        // 7. 清空畫布並依畫家演算法繪製
+        ctx.clearRect(0, 0, width, height);
+        drawBackgroundStars(state.elapsed);
+        drawPerspectiveFloor();
+
+        const queue = [];
+        buildScene(queue);
+
+        // z2 越小離觀測者越遠，故由小到大繪製
+        queue.sort((a, b) => a.z - b.z);
+        for (let i = 0; i < queue.length; i++) {
+          queue[i].draw();
+        }
+
+        drawLeftHUD();
+        updateAngleHudValues();
+        requestAnimationFrame(animate);
+      }
+
+      // =========================================================================
+      // 滑鼠左鍵拖曳、滾輪縮放、手機單指旋轉與雙指縮放
+      // =========================================================================
+      function startDrag(x, y) {
+        state.isDragging = true;
+        state.lastX = x;
+        state.lastY = y;
+        showAngleHud(true);
+      }
+
+      function moveDrag(x, y) {
+        if (!state.isDragging) return;
+        const dx = x - state.lastX;
+        const dy = y - state.lastY;
+        state.lastX = x;
+        state.lastY = y;
+
+        camera.targetYaw -= dx * 0.008; // 往右拖，正面跟著往右（與上下拖曳一致）
+        camera.targetPitch = Math.max(-1.45, Math.min(1.55, camera.targetPitch + dy * 0.008));
+
+        if (state.isTopView && camera.targetPitch < 1.38) {
+          state.isTopView = false;
+          syncUI();
+        }
+      }
+
+      function endDrag() {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        showAngleHud(false);
+      }
+
+      canvas.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        startDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        adjustZoom(e.deltaY * 0.45);
+      }, { passive: false });
+
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          e.preventDefault();
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          state.isDragging = false;
+          state.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          showAngleHud(true);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && state.isDragging) {
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          const curDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          if (state.pinchDist > 0) {
+            adjustZoom((state.pinchDist - curDist) * 2.2);
+          }
+          state.pinchDist = curDist;
+        }
+      }, { passive: false });
+
+      function endTouch() {
+        const wasDragging = state.isDragging;
+        endDrag();
+        state.pinchDist = 0;
+        // 雙指縮放沒有經過 endDrag，要另外把 HUD 從「拖曳調整中」放回 3 秒自動隱藏
+        if (!wasDragging && state.angleHudVisible) showAngleHud(false);
+      }
+      canvas.addEventListener('touchend', endTouch);
+      canvas.addEventListener('touchcancel', endTouch);
+
+      // =========================================================================
+      // 按鈕與滑桿互動事件綁定
+      // =========================================================================
+      if (btnCloseGuide) btnCloseGuide.addEventListener('click', closeGuideCard);
+      if (fabGuideToggle) {
+        fabGuideToggle.addEventListener('click', () => {
+          if (state.guideCollapsed) openGuideCard();
+          else closeGuideCard();
+        });
+      }
+
+      if (btnCloseAngleHud) {
+        btnCloseAngleHud.addEventListener('click', () => {
+          clearAngleHudTimer();
+          state.angleHudVisible = false;
+          if (angleHud) angleHud.classList.remove('visible', 'dragging');
+        });
+      }
+      if (btnCopyAngle) btnCopyAngle.addEventListener('click', copyAngleToClipboard);
+
+      if (fabZoomIn) fabZoomIn.addEventListener('click', () => adjustZoom(-85));
+      if (fabZoomOut) fabZoomOut.addEventListener('click', () => adjustZoom(85));
+      if (fabTopView) fabTopView.addEventListener('click', toggleTopView);
+      if (fabReset) fabReset.addEventListener('click', resetView3D);
+      if (fabFullscreen) fabFullscreen.addEventListener('click', toggleFullscreen);
+      if (fabAutoRotate) {
+        fabAutoRotate.addEventListener('click', () => {
+          if (state.isTopView) return;
+          state.autoRotate = !state.autoRotate;
+          syncAutoRotateBtn();
+        });
+      }
+
+      // A. 天球座標按鈕
+      if (btnEarthAxis) {
+        btnEarthAxis.addEventListener('click', () => {
+          state.showEarthAxis = !state.showEarthAxis;
+          syncUI();
+          if (state.showEarthAxis) {
+            showCanvasGuide(
+              '1. 地球自轉軸與逆時針自轉',
+              '這條穿過地球南北極的紅線就是<strong>地球自轉軸</strong>。看著地球上的歐亞大陸與「台灣 23.5°N」，地球正<strong>由西向東</strong>旋轉！',
+              '🎯 <strong>如何觀察互動：</strong>點右下「🗺️ 北極俯視」，確認北極上方的青色箭頭是標準的<strong>逆時針</strong>自轉；也可在 D 區調整自轉轉速。',
+              true
+            );
+          }
+        });
+      }
+
+      if (btnCelestialPoles) {
+        btnCelestialPoles.addEventListener('click', () => {
+          state.showCelestialPoles = !state.showCelestialPoles;
+          if (state.showCelestialPoles) state.showEarthAxis = true;
+          syncUI();
+          if (state.showCelestialPoles) {
+            showCanvasGuide(
+              '2. 延伸出天球北極與天球南極',
+              '把地球自轉軸向外無限延伸，與天球殼相交的兩個點就是<strong>天球北極（NCP）</strong>與<strong>天球南極（SCP）</strong>；北極星就位在天球北極附近！',
+              '🎯 <strong>如何觀察互動：</strong>上下拖曳畫面，分別從上方觀察天球北極、從下方觀察天球南極。',
+              true
+            );
+          }
+        });
+      }
+
+      if (btnEarthEquator) {
+        btnEarthEquator.addEventListener('click', () => {
+          state.showEarthEquator = !state.showEarthEquator;
+          syncUI();
+          if (state.showEarthEquator) {
+            showCanvasGuide(
+              '3. 地球赤道與南北回歸線',
+              '地球表面出現了藍色的<strong>赤道（0°）</strong>，以及南北兩條虛線——<strong>北回歸線（23.5°N，穿過台灣）</strong>與南回歸線（23.5°S）。',
+              '🎯 <strong>如何觀察互動：</strong>放大畫面，看發光的「台灣」標記就正好壓在紅色北回歸線上！',
+              true
+            );
+          }
+        });
+      }
+
+      if (btnCelestialEquator) {
+        btnCelestialEquator.addEventListener('click', () => {
+          state.showCelestialEquator = !state.showCelestialEquator;
+          if (state.showCelestialEquator) state.showEarthEquator = true;
+          syncUI();
+          if (state.showCelestialEquator) {
+            showCanvasGuide(
+              '4. 延伸出天球赤道',
+              '將地球赤道面向外無限擴張，投影在假想天球上的大圓就是<strong>天球赤道</strong>，它把整個天球平分成北天球與南天球。',
+              '🎯 <strong>如何觀察互動：</strong>左右旋轉 3D 空間，確認天球赤道永遠與地球自轉軸保持<strong>垂直 90°</strong>！',
+              true
+            );
+          }
+        });
+      }
+
+      // B. 黃道四季按鈕
+      if (btnEcliptic) {
+        btnEcliptic.addEventListener('click', () => {
+          state.showEcliptic = !state.showEcliptic;
+          if (state.showEcliptic) {
+            state.showCelestialEquator = true;
+            state.showEarthEquator = true;
+          }
+          syncUI();
+          if (state.showEcliptic) {
+            showCanvasGuide(
+              '5. 天球黃道與黃赤交角 23.5°',
+              '立體太陽現身了！太陽在天球上一年移動的軌跡稱為<strong>天球黃道</strong>（金色大圓），它與天球赤道斜交 <strong>23.5°</strong>（紅色扇形即為黃赤交角）。',
+              '🎯 <strong>如何觀察互動：</strong>左右微調視角看金色黃道面與藍色赤道面的立體交錯，並觀察地球的晝夜明暗面與「台灣(晝)／(夜)」變化！',
+              true
+            );
+          }
+        });
+      }
+
+      if (btnSeasons) {
+        btnSeasons.addEventListener('click', () => {
+          state.showSeasons = !state.showSeasons;
+          if (state.showSeasons) {
+            state.showEcliptic = true;
+            state.showCelestialEquator = true;
+            state.showEarthEquator = true;
+          }
+          syncUI();
+          if (state.showSeasons) {
+            showCanvasGuide(
+              '6. 四季節氣與太陽直射點',
+              '黃道上標出了<strong>春分、夏至、秋分、冬至</strong>四個節氣點！金色光束直指地球表面的<strong>紅色太陽直射點</strong>。',
+              '🎯 <strong>如何觀察互動：</strong>依序點擊「🌸 春分 → ☀️ 夏至 → 🍁 秋分 → ❄️ 冬至」，看紅色直射點如何在北回歸線（台灣）與南回歸線間移動！',
+              true
+            );
+          }
+        });
+      }
+
+      seasonBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = SEASONS[btn.dataset.season];
+          if (!s) return;
+          state.showEcliptic = true;
+          state.showSeasons = true;
+          state.showEarthEquator = true;
+          state.showCelestialEquator = true;
+          state.orbitPlaying = false;
+          state.activeSeason = s.id;
+          state.targetLambda = s.lambda;
+          syncUI();
+          showCanvasGuide(
+            `${s.name}（${s.date}）｜直射${s.decText}`,
+            `太陽正位於黃道上的<strong>${s.name}</strong>，太陽光線垂直照射地球的<strong>${s.decText}</strong>。`,
+            '🎯 <strong>如何觀察互動：</strong>看地球表面的紅色直射點與左上角緯度數值，也可按「☀️ 平滑切換：日心繞日公轉」看此時的公轉位置！',
+            true
+          );
+        });
+      });
+
+      if (btnOrbitPlay) {
+        btnOrbitPlay.addEventListener('click', () => {
+          state.orbitPlaying = !state.orbitPlaying;
+          if (state.orbitPlaying) {
+            state.showEcliptic = true;
+            state.showSeasons = true;
+            state.activeSeason = null; // 太陽開始移動，就不再停在某個節氣上
+          }
+          syncUI();
+          if (state.orbitPlaying) {
+            showCanvasGuide(
+              '🔄 太陽周年逆時針連續運行中',
+              '太陽正沿著天球黃道依「春分 → 夏至 → 秋分 → 冬至」<strong>逆時針</strong>移動，地球表面的紅色直射點也在南北回歸線 (23.5°N ⇄ 23.5°S) 間來回移動！<br /><span style="font-size:0.86em;color:#fde68a;">※ 此為教學示意比例（預設公轉 1 圈約自轉 8 圈），真實宇宙為 1 年 ≈ 365.25 天。</span>',
+              '🎯 <strong>如何觀察互動：</strong>可調整 B 區「🪐 公轉轉速」快轉看四季，或按右下「🗺️ 北極俯視」與 C 區「日心公轉」驗證逆時針方向！',
+              true
+            );
+          }
+        });
+      }
+
+      if (orbitSpeedSlider) {
+        orbitSpeedSlider.addEventListener('input', e => {
+          state.orbitSpeed = Math.max(0.2, Math.min(5.0, Number(e.target.value) / 10));
+          syncUI();
+        });
+      }
+
+      // C. 地心 ⇄ 日心平滑切換與滑桿
+      if (btnSwitchBlend) {
+        btnSwitchBlend.addEventListener('click', () => {
+          const target = state.heliocentricBlend > 0.5 ? 0 : 1;
+          state.showEarthAxis = true;
+          state.showEcliptic = true;
+          state.showSeasons = true;
+          state.blendAnim.active = true;
+          state.blendAnim.from = state.heliocentricBlend;
+          state.blendAnim.to = target;
+          state.blendAnim.t = 0;
+
+          if (target === 1) {
+            state.orbitPlaying = true;
+            state.activeSeason = null;
+            showCanvasGuide(
+              '☀️ 無縫切換至「日心繞日公轉視角」',
+              '黃道面轉為水平、地軸維持 <strong>23.5° 傾斜</strong>繞太陽<strong>逆時針</strong>公轉；看紫紅虛線穿過太陽投射到外圍天球殼，太陽視位置也跟著<strong>逆時針</strong>轉！<br /><span style="font-size:0.86em;color:#fde68a;">※ 自轉與公轉為教學示意比例，真實宇宙為 1 年 ≈ 365.25 天。</span>',
+              '🎯 <strong>如何觀察互動：</strong>點擊右下「🗺️ 北極俯視」驗證地球公轉與天球太陽投影同步逆時針，並可調整 B 區「🪐 公轉轉速」控制演示節奏！',
+              true
+            );
+          } else {
+            showCanvasGuide(
+              '🌍 無縫切回「地心天球視角」',
+              '地球平滑回到中央、自轉軸轉回垂直，太陽沿著傾斜 <strong>23.5° 的天球黃道</strong>逆時針運行，回到課本經典天球圖！',
+              '🎯 <strong>如何觀察互動：</strong>隨時可拖拉 C 區滑桿停在 50% 中間態，觀察兩個參考座標系的幾何對應。',
+              true
+            );
+          }
+          syncUI();
+        });
+      }
+
+      if (blendSlider) {
+        blendSlider.addEventListener('input', e => {
+          state.blendAnim.active = false;
+          const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+          state.heliocentricBlend = pct / 100;
+          if (pct > 0) {
+            state.showEarthAxis = true;
+            state.showEcliptic = true;
+          }
+          syncUI();
+          updateBlendLiveGuide(pct);
+        });
+      }
+
+      if (btnShowAll) {
+        btnShowAll.addEventListener('click', () => {
+          state.showEarthAxis = true;
+          state.showCelestialPoles = true;
+          state.showEarthEquator = true;
+          state.showCelestialEquator = true;
+          state.showEcliptic = true;
+          state.showSeasons = true;
+          syncUI();
+          showCanvasGuide(
+            '✨ 完整天球座標與黃道四季',
+            '已一次展開所有構造：天球北／南極、天球赤道、傾斜 <strong>23.5°</strong> 的天球黃道、四季節氣與太陽直射光束。',
+            '🎯 <strong>如何觀察互動：</strong>試著按下 C 區「☀️ 平滑切換：日心繞日公轉」，體驗最震撼的雙視角無縫轉換！',
+            true
+          );
+        });
+      }
+
+      if (btnResetLayers) {
+        btnResetLayers.addEventListener('click', () => {
+          state.showEarthAxis = false;
+          state.showCelestialPoles = false;
+          state.showEarthEquator = false;
+          state.showCelestialEquator = false;
+          state.showEcliptic = false;
+          state.showSeasons = false;
+          state.orbitPlaying = false;
+          state.activeSeason = 'summer';
+          state.targetLambda = SEASONS.summer.lambda; // 太陽回到初始的夏至點
+          state.blendAnim.active = false;
+          state.heliocentricBlend = 0;
+          resetView3D();
+          syncUI();
+          showCanvasGuide(
+            '🧭 初始天球空間',
+            '請依序點擊下方 <strong>1 → 6 號按鈕</strong>，親眼看著地球自轉軸延伸出「天球北／南極」、赤道延伸出「天球赤道」，再加入傾斜 23.5° 的「黃道」與「地心⇄日心無縫轉換」！',
+            '🎯 <strong>如何觀察互動：</strong>拖曳畫面旋轉 3D 空間、滾輪或雙指縮放，也可點右下「🗺️ 北極俯視」對照考卷 2D 視角！',
+            true
+          );
+        });
+      }
+
+      // D. 地球自轉速度與天球透明度
+      function setSpinSpeed(val) {
+        const clamped = Math.max(0, Math.min(4.0, Number(val) || 0));
+        state.spinSpeed = clamped;
+        if (clamped > 0) {
+          state.lastNonZeroSpin = clamped;
+          state.spinPlaying = true;
+        } else {
+          state.spinPlaying = false;
+        }
+        syncUI();
+      }
+
+      if (btnSpinToggle) {
+        btnSpinToggle.addEventListener('click', () => {
+          if (state.spinPlaying && state.spinSpeed > 0) {
+            state.spinPlaying = false;
+          } else {
+            state.spinPlaying = true;
+            if (state.spinSpeed <= 0) state.spinSpeed = state.lastNonZeroSpin || 1.0;
+          }
+          syncUI();
+        });
+      }
+
+      if (spinSpeedSlider) {
+        spinSpeedSlider.addEventListener('input', e => setSpinSpeed(Number(e.target.value) / 10));
+      }
+
+      spinPresetBtns.forEach(btn => {
+        btn.addEventListener('click', () => setSpinSpeed(Number(btn.dataset.speed)));
+      });
+
+      function applyShellOpacity(pct) {
+        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+        state.shellOpacity = clamped / 100;
+        if (clamped > 0) state.lastNonZeroOpacity = clamped;
+        if (shellOpacitySlider) shellOpacitySlider.value = String(clamped);
+        if (shellOpacityVal) shellOpacityVal.textContent = `${clamped}%`;
+      }
+
+      if (shellOpacitySlider) {
+        shellOpacitySlider.addEventListener('input', e => applyShellOpacity(e.target.value));
+      }
+
+      if (btnQuickOpacity) {
+        btnQuickOpacity.addEventListener('click', () => {
+          if (state.shellOpacity > 0.01) applyShellOpacity(0);
+          else applyShellOpacity(state.lastNonZeroOpacity || 28);
+        });
+      }
+
+      // =========================================================================
+      // 安全啟動初始化（相容立即載入與 window.onload）
+      // =========================================================================
+      let started = false;
+      function initApp() {
+        if (started) return;
+        started = true;
+        resizeCanvas();
+        applyShellOpacity(28);
+        syncUI();
+        // 載入時先露出右上角視角面板 3 秒，再自動淡出
+        showAngleHud(false);
+        requestAnimationFrame(animate);
+      }
+
+      if (document.readyState === 'complete') {
+        initApp();
+      } else {
+        window.addEventListener('load', initApp);
+        document.addEventListener('DOMContentLoaded', initApp);
+      }
+    })();
+  </script>
+</body>
+</html>
