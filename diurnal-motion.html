@@ -1101,6 +1101,7 @@
       const LAT = 23.5;            // 觀測者緯度（台灣）
       const R = 200;               // 天球半徑
       const RE = 24;               // 中央小地球半徑
+      const OBS_H = 8.5;           // 觀測者身高（示意）
       const LST0 = 8.4;            // 初始恆星時（讓北斗七星在東北方升起）
       const sL = Math.sin(LAT * DEG), cL = Math.cos(LAT * DEG);
       const P = [0, cL, sL];       // 天球北極方向（朝北、仰角 = 緯度）
@@ -1519,7 +1520,7 @@
         }
         // 觀測者視線：從眼睛朝北、仰角 23.5° 看向天球北極（天外視角才畫）
         if (outA > 0.02) {
-          const eye = mul(UP, RE + 17), tip = mul(P, R * 0.965);
+          const eye = mul(UP, RE + OBS_H * 0.87), tip = mul(P, R * 0.965);
           const sl = [];
           for (let i = 0; i <= 20; i++) sl.push(add(eye, mul(add(tip, mul(eye, -1)), i / 20)));
           addLine(sl, { c: '#fdba74', w: 1.2, aN: 0.95 * outA, aF: 0.8 * outA, dash: [5, 5] });
@@ -1654,14 +1655,26 @@
         }
         drawGrid(circlePts(0, 10, RE), 'rgba(125,211,252,0.9)', 1.3);
         [-45, 45].forEach((d) => drawGrid(circlePts(d, 10, RE), 'rgba(255,255,255,0.28)', 0.8));
-        // 觀測者（站在北緯 23.5° 的地面上，頭頂朝天頂）
+        // 觀測者（站在北緯 23.5° 的地面上，頭頂朝天頂）：依螢幕上的「腳→頭」方向畫人形
         if (dot(UP, camH) > -RE * 2) {
-          const f0 = proj(mul(UP, RE)), f1 = proj(mul(UP, RE + 13)), hd = proj(mul(UP, RE + 17));
-          if (f0 && f1 && hd) {
-            ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(f0.x, f0.y); ctx.lineTo(f1.x, f1.y); ctx.stroke();
-            ctx.fillStyle = '#fdba74'; ctx.beginPath(); ctx.arc(hd.x, hd.y, Math.max(2.5, rr * 0.2), 0, Math.PI * 2); ctx.fill();
-            txt(hd.x + 10, hd.y + 3, '觀測者', { size: 11.5, c: '#fed7aa', bold: false });
+          const f0 = proj(mul(UP, RE)), f1 = proj(mul(UP, RE + OBS_H));
+          if (f0 && f1) {
+            const vx = f1.x - f0.x, vy = f1.y - f0.y, h = Math.max(4, Math.hypot(vx, vy));
+            const ux = vx / h, uy = vy / h, nx = -uy, ny = ux;
+            const P2 = (a, b) => [f0.x + ux * h * a + nx * h * b, f0.y + uy * h * a + ny * h * b];
+            const seg = (pts, col, w) => {
+              ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+              ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke();
+            };
+            const lw = Math.max(1.3, h * 0.13);
+            seg([P2(0, -0.16), P2(0.44, -0.04)], '#60a5fa', lw);           // 左腿
+            seg([P2(0, 0.16), P2(0.44, 0.04)], '#60a5fa', lw);             // 右腿
+            seg([P2(0.42, 0), P2(0.74, 0)], '#fb923c', lw * 1.9);          // 身體
+            seg([P2(0.72, -0.07), P2(0.46, -0.27)], '#fb923c', lw * 0.85);  // 左手
+            seg([P2(0.72, 0.07), P2(0.46, 0.27)], '#fb923c', lw * 0.85);    // 右手
+            const hc = P2(0.87, 0);
+            ctx.fillStyle = '#fde2c4'; ctx.beginPath(); ctx.arc(hc[0], hc[1], Math.max(2, h * 0.15), 0, Math.PI * 2); ctx.fill();
+            txt(hc[0] + 9, hc[1] + 2, '觀測者', { size: 11.5, c: '#fed7aa', bold: false });
           }
         }
         ctx.globalAlpha = 1;
