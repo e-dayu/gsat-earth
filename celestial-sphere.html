@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <script src="assets/line.js"></script>
+  <title>建立空間：認識天球與投影｜高中地科 3D 視覺教室</title>
+  <style>
+    /* =========================================================
+       全域變數與深邃星空主題（純原生 CSS3，零外部依賴）
+       ========================================================= */
+    :root {
+      --bg-deep: #050816;
+      --bg-panel: rgba(13, 20, 46, 0.92);
+      --bg-card: rgba(18, 27, 60, 0.86);
+      --border-glow: rgba(56, 189, 248, 0.32);
+      --border-soft: rgba(148, 163, 184, 0.20);
+      --text-main: #f1f5f9;
+      --text-sub: #cbd5e1;
+      --text-muted: #94a3b8;
+      --sky: #38bdf8;
+      --gold: #ffd54f;
+      --magenta: #e879f9;
+      --emerald: #34d399;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.50);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at 25% 10%, #101b42 0%, #060918 55%, #03050d 100%);
+      color: var(--text-main);
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    /* =========================================================
+       1. 頂部標題列
+       ========================================================= */
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      padding: 16px 22px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, rgba(18, 27, 60, 0.92), rgba(9, 14, 34, 0.96));
+      border: 1px solid var(--border-glow);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 18px;
+    }
+
+    .top-header h1 {
+      font-size: clamp(1.3rem, 3.2vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #38bdf8 55%, #ffd54f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .top-header p {
+      color: var(--text-sub);
+      font-size: 0.92rem;
+      margin-top: 2px;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       2. 核心 3D 互動展示區與全螢幕雙重相容樣式
+       ========================================================= */
+    .lab-shell {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* CSS 滿版模式與原生 Fullscreen API 統一樣式 */
+    .lab-shell.is-fullscreen,
+    .lab-shell:fullscreen,
+    .lab-shell:-webkit-full-screen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 12px 14px !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background: #050816 !important;
+      z-index: 9999 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow-y: auto !important;
+    }
+
+    .lab-shell.is-fullscreen .canvas-wrapper,
+    .lab-shell:fullscreen .canvas-wrapper,
+    .lab-shell:-webkit-full-screen .canvas-wrapper {
+      flex: 1 1 auto;
+      height: auto;
+      min-height: 260px;
+      margin-bottom: 10px;
+    }
+
+    .lab-shell.is-fullscreen .controls-grid,
+    .lab-shell:fullscreen .controls-grid,
+    .lab-shell:-webkit-full-screen .controls-grid {
+      background: rgba(13, 20, 46, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 10px 14px;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    .lab-shell.is-fullscreen .live-bar,
+    .lab-shell:fullscreen .live-bar,
+    .lab-shell:-webkit-full-screen .live-bar {
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      flex-shrink: 0;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #0e173a 0%, #050816 82%);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      margin-bottom: 14px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (max-width: 680px) {
+      .canvas-wrapper {
+        height: 410px;
+      }
+    }
+
+    #sceneCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #sceneCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* 畫布左下操作提示 */
+    .canvas-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      background: rgba(5, 8, 22, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text-sub);
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      pointer-events: none;
+      backdrop-filter: blur(4px);
+    }
+
+    /* 畫布右下懸浮縮放、重置與全螢幕鈕 */
+    .canvas-fab {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 6px;
+      z-index: 6;
+    }
+
+    .fab-btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      background: rgba(10, 16, 40, 0.86);
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      backdrop-filter: blur(4px);
+      transition: all 0.16s ease;
+    }
+
+    .fab-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--sky);
+    }
+
+    .fab-btn-fs {
+      background: rgba(56, 189, 248, 0.20);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+
+    .fab-btn-fs.is-active {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: rgba(248, 113, 113, 0.75);
+      color: #fee2e2;
+    }
+
+    .fab-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       右上角：即時視角數值與一鍵複製面板
+       ========================================================= */
+    .angle-hud {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 248px;
+      background: rgba(6, 11, 28, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text-main);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      z-index: 8;
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .angle-hud.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .angle-hud.dragging {
+      border-color: rgba(255, 213, 79, 0.85);
+      box-shadow: 0 0 0 2px rgba(255, 213, 79, 0.22), 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .angle-hud-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+
+    .angle-hud-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--sky);
+    }
+
+    .angle-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .angle-hud.dragging .angle-status-dot {
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      animation: pulseDot 0.9s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .angle-close-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .angle-close-btn:hover {
+      color: #ffffff;
+      background: rgba(148, 163, 184, 0.2);
+    }
+
+    .angle-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      margin-bottom: 9px;
+    }
+
+    .angle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-sub);
+    }
+
+    .angle-row strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .angle-copy-btn {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(56, 189, 248, 0.50);
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .angle-copy-btn:hover {
+      background: rgba(56, 189, 248, 0.34);
+      border-color: var(--sky);
+    }
+
+    .angle-copy-btn.copied {
+      background: rgba(52, 211, 153, 0.28);
+      border-color: var(--emerald);
+      color: #d1fae5;
+    }
+
+    /* =========================================================
+       控制面板與按鈕樣式
+       ========================================================= */
+    .controls-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(9, 14, 34, 0.72);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+
+    .row-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      min-width: 72px;
+      letter-spacing: 0.03em;
+    }
+
+    .btn-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(22, 33, 72, 0.82);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--sky);
+      background: rgba(34, 52, 108, 0.92);
+      transform: translateY(-1px);
+    }
+
+    .btn .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
+      flex-shrink: 0;
+    }
+
+    .body-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--sky);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.24);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-style: dashed;
+      color: var(--text-sub);
+    }
+
+    .btn-sky-proj.active {
+      background: rgba(232, 121, 249, 0.24);
+      border-color: var(--magenta);
+      color: #fdf4ff;
+      box-shadow: 0 0 14px rgba(232, 121, 249, 0.28);
+    }
+
+    .btn-floor-proj.active {
+      background: rgba(52, 211, 153, 0.24);
+      border-color: var(--emerald);
+      color: #ecfdf5;
+      box-shadow: 0 0 14px rgba(52, 211, 153, 0.28);
+    }
+
+    .btn-gold.active {
+      background: rgba(255, 213, 79, 0.24);
+      border-color: var(--gold);
+      color: #fefce8;
+      box-shadow: 0 0 14px rgba(255, 213, 79, 0.28);
+    }
+
+    /* 天球透明度滑桿群組 */
+    .slider-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 52, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      padding: 5px 12px;
+      border-radius: 9px;
+    }
+
+    .slider-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .slider-group input[type="range"] {
+      width: 118px;
+      accent-color: var(--sky);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--sky);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    /* 即時動態白話解說條 */
+    .live-bar {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.14), rgba(18, 27, 60, 0.72));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .live-bar strong {
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       3. 下方：高中地科知識點補充區
+       ========================================================= */
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.18rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: #ffffff;
+    }
+
+    .icon-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 1rem;
+    }
+
+    .knowledge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .k-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .k-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-glow);
+    }
+
+    .k-num {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--sky);
+      background: rgba(56, 189, 248, 0.14);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .k-card h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .k-card p {
+      font-size: 0.9rem;
+      color: var(--text-sub);
+    }
+
+    .hl-sky { color: var(--sky); font-weight: 700; }
+    .hl-gold { color: var(--gold); font-weight: 700; }
+    .hl-mag { color: var(--magenta); font-weight: 700; }
+    .hl-eme { color: var(--emerald); font-weight: 700; }
+
+    footer {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. 頂部精簡標題 -->
+    <header class="top-header">
+      <div>
+        <a href="index.html?openExternalBrowser=1" style="color:#7dd3fc;font-size:.85rem;text-decoration:none">← 地科錯題本</a>
+        <h1>建立空間：認識天球與投影</h1>
+        <p>高中地球科學 3D 互動視覺教室｜從立體宇宙一步步看懂「天球模型」與「考卷 2D 俯視圖」</p>
+      </div>
+      <span class="badge-pill">🌌 純原生 Canvas 3D 引擎</span>
+    </header>
+
+    <!-- 2. 核心 3D 互動展示區 -->
+    <section class="lab-shell" id="labShell">
+      <div class="canvas-wrapper">
+        <canvas id="sceneCanvas"></canvas>
+
+        <!-- 右上角：即時視角數值與一鍵複製面板 -->
+        <div class="angle-hud" id="angleHud">
+          <div class="angle-hud-header">
+            <span class="angle-hud-title">
+              <span class="angle-status-dot"></span>
+              <span id="angleHudStatus">目前視角數值</span>
+            </span>
+            <button type="button" class="angle-close-btn" id="btnCloseAngleHud" title="收合面板">×</button>
+          </div>
+          <div class="angle-rows">
+            <div class="angle-row"><span>Yaw (水平角)</span><strong id="valYaw">-8.0° (-0.14)</strong></div>
+            <div class="angle-row"><span>Pitch (俯仰角)</span><strong id="valPitch">-2.3° (-0.04)</strong></div>
+            <div class="angle-row"><span>Zoom / 距離</span><strong id="valZoom">1.17x (530)</strong></div>
+          </div>
+          <button type="button" class="angle-copy-btn" id="btnCopyAngle">📋 一鍵複製角度</button>
+        </div>
+
+        <div class="canvas-hint">🖱️ 左鍵拖曳旋轉 · 滾輪／雙指縮放</div>
+
+        <!-- 右下角懸浮操作鈕 -->
+        <div class="canvas-fab">
+          <button type="button" id="fabZoomIn" class="fab-btn" title="放大">＋</button>
+          <button type="button" id="fabZoomOut" class="fab-btn" title="縮小">－</button>
+          <button type="button" id="fabReset" class="fab-btn" title="重置立體 3D 視角">🔄 重置 3D</button>
+          <button type="button" id="fabFullscreen" class="fab-btn fab-btn-fs" title="一鍵全螢幕">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span>全螢幕</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 精簡直覺控制列 -->
+      <div class="controls-grid">
+        <!-- 第一列：獨立加入／移除天體 -->
+        <div class="control-row">
+          <span class="row-label">加入天體</span>
+          <div class="btn-wrap">
+            <button type="button" class="btn body-btn" data-id="moon"><span class="dot" style="color:#e2e8f0;background:#e2e8f0"></span>🌕 月亮（最近）</button>
+            <button type="button" class="btn body-btn" data-id="sun"><span class="dot" style="color:#ffd54f;background:#ffd54f"></span>☀️ 太陽（中遠）</button>
+            <button type="button" class="btn body-btn" data-id="starA"><span class="dot" style="color:#22d3ee;background:#22d3ee"></span>✦ 近處恆星 A</button>
+            <button type="button" class="btn body-btn" data-id="starB"><span class="dot" style="color:#e879f9;background:#e879f9"></span>✦ 遠處恆星 B</button>
+            <button type="button" class="btn body-btn" data-id="starC"><span class="dot" style="color:#34d399;background:#34d399"></span>✦ 極遠恆星 C</button>
+            <button type="button" id="btnAddAll" class="btn btn-ghost">＋ 全部加入</button>
+            <button type="button" id="btnClearAll" class="btn btn-ghost">✕ 全部清空</button>
+          </div>
+        </div>
+
+        <!-- 第二列：Motion 投影動畫與視角切換 -->
+        <div class="control-row">
+          <span class="row-label">空間投影</span>
+          <div class="btn-wrap">
+            <button type="button" id="btnSkyProj" class="btn btn-sky-proj">🌌 投影至天球殼</button>
+            <button type="button" id="btnFloorProj" class="btn btn-floor-proj">🗺️ 投影至平面網格（2D 北極俯視）</button>
+            <button type="button" id="btnTopView" class="btn btn-gold">⬆️ 僅切換正上方俯視</button>
+          </div>
+        </div>
+
+        <!-- 第三列：天球半透明度調整 -->
+        <div class="control-row">
+          <span class="row-label">天球外觀</span>
+          <div class="btn-wrap">
+            <div class="slider-group">
+              <label for="shellOpacitySlider">🔮 天球透明度</label>
+              <input type="range" id="shellOpacitySlider" min="0" max="100" value="28" />
+              <span class="slider-val" id="shellOpacityVal">28%</span>
+            </div>
+            <button type="button" id="btnQuickOpacity" class="btn">✨ 一鍵開關球面</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 即時動態白話解說條 -->
+      <div class="live-bar">
+        <span>💡</span>
+        <div id="liveText">
+          <strong>初始立體空間</strong>：目前畫面上只有「地球（觀測中心）」、「半透明假想天球殼」與「透視參考網格」。請點擊上方按鈕逐一加入月亮、太陽與恆星！
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 下方：高中地科知識點補充 -->
+    <h2 class="section-heading">
+      <span class="icon-box">📖</span>
+      高中地科核心觀念（看懂這張 3D 圖就學會了）
+    </h2>
+    <section class="knowledge-grid">
+      <article class="k-card">
+        <span class="k-num">觀念 01</span>
+        <h3>認識天體與真實距離</h3>
+        <p>
+          地球之外自然存在於宇宙中的物體，都稱為<strong>天體</strong>。圖中的<span class="hl-sky">月亮</span>（最近，約 38 萬公里）、<span class="hl-gold">太陽</span>（中遠，約 1.5 億公里）與<span class="hl-mag">恆星 A / B / C</span>（極遠，數光年至數千光年），在真實 3D 空間中的距離其實天差地遠。
+        </p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">觀念 02</span>
+        <h3>什麼是「天球」？</h3>
+        <p>
+          天球是一個<strong>以地球（觀測者）為球心、半徑無窮大</strong>的假想透明球面。在高中地科的天球模型裡，我們用來記錄各天體的<strong>「方向」</strong>，而不必考慮它們真實的遠近距離。
+        </p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">觀念 03</span>
+        <h3>為什麼要「投影到天球殼」？</h3>
+        <p>
+          因為天體實在太遙遠，人眼無法分辨它們的立體深度，看起來全都像貼在同一個巨大球面上。按下「<span class="hl-mag">投影至天球殼</span>」，就能看見不同距離的天體如何沿著視線貼上球面！
+        </p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">觀念 04</span>
+        <h3>如何看懂考卷的「2D 俯視圖」？</h3>
+        <p>
+          試著按下「<span class="hl-eme">投影至平面網格</span>」，再切換「<span class="hl-gold">正上方俯視</span>」：把立體天球壓平到平面網格上，並從北極正上方往下看，就能瞬間對應到學測考卷最常見的 2D 平面圖！
+        </p>
+      </article>
+    </section>
+
+    <footer>
+      純原生 HTML5 + Canvas 2D 手寫 3D 透視引擎｜零外部套件、手機與桌機皆可流暢互動
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       「建立空間：認識天球與投影」純原生 Canvas 2D 3D 透視教學引擎
+       - 右手座標系：X 向右、Y 向上（北極方向）、Z 朝向觀測者
+       - 攝影機旋轉：先繞 Y 軸旋轉 yaw，再繞 X 軸旋轉 pitch
+       - 畫家演算法：所有 3D 元素依旋轉後深度 z 由遠到近排序後繪製
+       ========================================================================= */
+    (function () {
+      'use strict';
+
+      // 防呆 DOM 查詢
+      const labShell = document.getElementById('labShell');
+      const canvas = document.getElementById('sceneCanvas');
+      if (!labShell || !canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const liveText = document.getElementById('liveText');
+      const bodyBtns = document.querySelectorAll('.body-btn');
+      const btnAddAll = document.getElementById('btnAddAll');
+      const btnClearAll = document.getElementById('btnClearAll');
+      const btnSkyProj = document.getElementById('btnSkyProj');
+      const btnFloorProj = document.getElementById('btnFloorProj');
+      const btnTopView = document.getElementById('btnTopView');
+      const shellOpacitySlider = document.getElementById('shellOpacitySlider');
+      const shellOpacityVal = document.getElementById('shellOpacityVal');
+      const btnQuickOpacity = document.getElementById('btnQuickOpacity');
+
+      const fabZoomIn = document.getElementById('fabZoomIn');
+      const fabZoomOut = document.getElementById('fabZoomOut');
+      const fabReset = document.getElementById('fabReset');
+      const fabFullscreen = document.getElementById('fabFullscreen');
+
+      const angleHud = document.getElementById('angleHud');
+      const angleHudStatus = document.getElementById('angleHudStatus');
+      const btnCloseAngleHud = document.getElementById('btnCloseAngleHud');
+      const btnCopyAngle = document.getElementById('btnCopyAngle');
+      const valYaw = document.getElementById('valYaw');
+      const valPitch = document.getElementById('valPitch');
+      const valZoom = document.getElementById('valZoom');
+
+      let width = 800;
+      let height = 520;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // 初始立體 3D 視角（基準距離 620 用於計算 Zoom = 620 / cameraDist）
+      const ZOOM_BASE_DIST = 620;
+      const DEFAULT_CAM = { yaw: -0.14, pitch: -0.04, cameraDist: 530 };
+      const INIT_YAW = DEFAULT_CAM.yaw;
+      const INIT_PITCH = DEFAULT_CAM.pitch;
+      const INIT_DIST = DEFAULT_CAM.cameraDist;
+      const MIN_DIST = 340;
+      const MAX_DIST = 1050;
+
+      const camera = {
+        yaw: INIT_YAW,
+        pitch: INIT_PITCH,
+        dist: INIT_DIST,
+        targetYaw: INIT_YAW,
+        targetPitch: INIT_PITCH,
+        targetDist: INIT_DIST,
+        focal: 560
+      };
+
+      const SKY_R = 225;
+      const FLOOR_Y = -148;
+
+      const state = {
+        skyProjected: false,
+        floorProjected: false,
+        isTopView: false,
+        shellOpacity: 0.28, // 0 ~ 1（預設 28%）
+        lastNonZeroOpacity: 28,
+        elapsed: 0,
+        skyAnim: 0,
+        floorAnim: 0,
+        anim: {
+          active: false,
+          fromSky: 0,
+          toSky: 0,
+          fromFloor: 0,
+          toFloor: 0,
+          t: 0,
+          duration: 0.65
+        },
+        rippleTime: -10,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        pinchDist: 0,
+        angleHudVisible: false
+      };
+
+      function normalize3(x, y, z) {
+        const len = Math.hypot(x, y, z) || 1;
+        return { x: x / len, y: y / len, z: z / len };
+      }
+
+      // 5 個天體定義
+      const celestialBodies = [
+        {
+          id: 'moon',
+          name: '月亮（最近）',
+          shortName: '月亮',
+          dir: normalize3(-0.62, 0.24, 0.75),
+          dist: 78,
+          r: 9,
+          color: '#e2e8f0',
+          light: '#ffffff',
+          dark: '#64748b',
+          glow: 'rgba(226, 232, 240, 0.55)',
+          active: false,
+          pop: 0
+        },
+        {
+          id: 'sun',
+          name: '太陽（中遠）',
+          shortName: '太陽',
+          dir: normalize3(0.84, 0.20, 0.50),
+          dist: 132,
+          r: 15,
+          color: '#ffd54f',
+          light: '#fffde7',
+          dark: '#d97706',
+          glow: 'rgba(255, 213, 79, 0.68)',
+          active: false,
+          pop: 0
+        },
+        {
+          id: 'starA',
+          name: '近處恆星 A',
+          shortName: '恆星 A',
+          dir: normalize3(-0.36, 0.74, -0.57),
+          dist: 154,
+          r: 6.5,
+          color: '#22d3ee',
+          light: '#ecfeff',
+          dark: '#0e7490',
+          glow: 'rgba(34, 211, 238, 0.60)',
+          active: false,
+          pop: 0
+        },
+        {
+          id: 'starB',
+          name: '遠處恆星 B',
+          shortName: '恆星 B',
+          dir: normalize3(0.28, 0.66, -0.69),
+          dist: 194,
+          r: 6.2,
+          color: '#e879f9',
+          light: '#fdf4ff',
+          dark: '#86198f',
+          glow: 'rgba(232, 121, 249, 0.60)',
+          active: false,
+          pop: 0
+        },
+        {
+          id: 'starC',
+          name: '極遠恆星 C',
+          shortName: '恆星 C',
+          dir: normalize3(-0.90, -0.06, -0.43),
+          dist: 212,
+          r: 5.8,
+          color: '#34d399',
+          light: '#ecfdf5',
+          dark: '#047857',
+          glow: 'rgba(52, 211, 153, 0.55)',
+          active: false,
+          pop: 0
+        }
+      ];
+
+      // 背景微弱閃爍星空
+      const bgStars = Array.from({ length: 130 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: Math.random() * 1.35 + 0.35,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 1.4 + 0.5
+      }));
+
+      // =========================================================================
+      // 3D 座標轉換與透視投影核心
+      // =========================================================================
+      function transform3D(p) {
+        const cosY = Math.cos(camera.yaw);
+        const sinY = Math.sin(camera.yaw);
+        const cosP = Math.cos(camera.pitch);
+        const sinP = Math.sin(camera.pitch);
+
+        const x1 = p.x * cosY - p.z * sinY;
+        const z1 = p.x * sinY + p.z * cosY;
+
+        const y2 = p.y * cosP - z1 * sinP;
+        const z2 = p.y * sinP + z1 * cosP;
+
+        const depth = camera.dist + z2;
+        if (depth <= 25) return null;
+
+        const scale = camera.focal / depth;
+        return {
+          x: width * 0.5 + x1 * scale,
+          y: height * 0.50 - y2 * scale,
+          z: z2,
+          depth: depth,
+          scale: scale
+        };
+      }
+
+      function easeOutCubic(x) {
+        return 1 - Math.pow(1 - x, 3);
+      }
+
+      // =========================================================================
+      // 畫布響應式與 DPR 初始化
+      // =========================================================================
+      function resizeCanvas() {
+        const parent = canvas.parentElement;
+        if (!parent) return;
+        const rect = parent.getBoundingClientRect();
+        width = Math.max(300, Math.floor(rect.width));
+        height = Math.max(240, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const baseMin = Math.min(width, height);
+        camera.focal = baseMin * 1.12;
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // =========================================================================
+      // 即時視角數值 HUD 更新與一鍵複製
+      // =========================================================================
+      function showAngleHud(isDraggingNow) {
+        if (!angleHud) return;
+        state.angleHudVisible = true;
+        angleHud.classList.add('visible');
+        angleHud.classList.toggle('dragging', Boolean(isDraggingNow));
+        if (angleHudStatus) {
+          angleHudStatus.textContent = isDraggingNow ? '拖曳調整中…' : '目前視角數值';
+        }
+      }
+
+      function updateAngleHudValues() {
+        if (!state.angleHudVisible) return;
+        const yawDeg = (camera.yaw * 180 / Math.PI).toFixed(1);
+        const pitchDeg = (camera.pitch * 180 / Math.PI).toFixed(1);
+        const zoomFactor = (ZOOM_BASE_DIST / camera.dist).toFixed(2);
+        const distInt = Math.round(camera.dist);
+
+        if (valYaw) valYaw.textContent = `${yawDeg}° (${camera.yaw.toFixed(2)})`;
+        if (valPitch) valPitch.textContent = `${pitchDeg}° (${camera.pitch.toFixed(2)})`;
+        if (valZoom) valZoom.textContent = `${zoomFactor}x (${distInt})`;
+      }
+
+      function copyAngleToClipboard() {
+        const yawRad = camera.yaw.toFixed(2);
+        const pitchRad = camera.pitch.toFixed(2);
+        const distInt = Math.round(camera.dist);
+        const yawDeg = (camera.yaw * 180 / Math.PI).toFixed(1);
+        const pitchDeg = (camera.pitch * 180 / Math.PI).toFixed(1);
+        const zoomFactor = (ZOOM_BASE_DIST / camera.dist).toFixed(2);
+
+        const text = `{ yaw: ${yawRad}, pitch: ${pitchRad}, cameraDist: ${distInt} } // Yaw: ${yawDeg}°, Pitch: ${pitchDeg}°, Zoom: ${zoomFactor}x`;
+
+        function onCopySuccess() {
+          if (!btnCopyAngle) return;
+          btnCopyAngle.classList.add('copied');
+          btnCopyAngle.textContent = '已複製 ✓';
+          setTimeout(() => {
+            btnCopyAngle.classList.remove('copied');
+            btnCopyAngle.textContent = '📋 一鍵複製角度';
+          }, 1600);
+        }
+
+        function fallbackCopy() {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            onCopySuccess();
+          } catch (e) {
+            // 忽略受限環境錯誤
+          }
+          document.body.removeChild(ta);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(onCopySuccess).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      // =========================================================================
+      // 狀態控制與 UI 同步
+      // =========================================================================
+      function getActiveCount() {
+        let c = 0;
+        for (let i = 0; i < celestialBodies.length; i++) {
+          if (celestialBodies[i].active) c++;
+        }
+        return c;
+      }
+
+      function syncBodyButtons() {
+        bodyBtns.forEach(btn => {
+          const id = btn.dataset.id;
+          const b = celestialBodies.find(item => item.id === id);
+          if (b) btn.classList.toggle('active', b.active);
+        });
+      }
+
+      function triggerProjectionAnim() {
+        state.anim.active = true;
+        state.anim.t = 0;
+        state.anim.fromSky = state.skyAnim;
+        state.anim.fromFloor = state.floorAnim;
+        state.anim.toSky = state.skyProjected ? 1 : 0;
+        state.anim.toFloor = state.floorProjected ? 1 : 0;
+
+        if (state.skyProjected || state.floorProjected) {
+          state.rippleTime = state.elapsed + 0.48;
+        }
+        if (btnSkyProj) btnSkyProj.classList.toggle('active', state.skyProjected);
+        if (btnFloorProj) btnFloorProj.classList.toggle('active', state.floorProjected);
+        updateLiveExplanation();
+      }
+
+      function ensureBodiesExist() {
+        if (getActiveCount() === 0) {
+          celestialBodies.forEach(b => {
+            b.active = true;
+            b.pop = 0.01;
+          });
+          syncBodyButtons();
+        }
+      }
+
+      function updateLiveExplanation() {
+        if (!liveText) return;
+        const count = getActiveCount();
+        if (state.isTopView) {
+          liveText.innerHTML = '<strong>正上方俯視（2D 考卷北極圖）</strong>：這就是高中地科考卷最常見的平面俯視角度！你能清楚看到各天體相對於地球的平面方位。';
+          return;
+        }
+        if (count === 0) {
+          liveText.innerHTML = '<strong>初始立體空間</strong>：目前畫面上只有「地球（觀測中心）」、「半透明假想天球殼」與「透視參考網格」。請點擊上方按鈕逐一加入月亮、太陽與恆星！';
+          return;
+        }
+        if (state.skyProjected && state.floorProjected) {
+          liveText.innerHTML = '<strong>天球＋平面雙重投影</strong>：天體先被投影到天球表面，再垂直壓平到下方參考網格，搭配「正上方俯視」即可直接對照考卷 2D 圖！';
+        } else if (state.skyProjected) {
+          liveText.innerHTML = '<strong>投影至天球殼</strong>：所有天體沿著從地球射出的視線被推到天球表面！在天球模型裡，不論原本遠近，全都貼在同一個無窮遠球面上（只看方向、不看距離）。';
+        } else if (state.floorProjected) {
+          liveText.innerHTML = '<strong>投影至平面網格（壓平 2D）</strong>：所有天體已垂直下降貼合到參考平面！試著點擊上方「⬆️ 正上方俯視」，立刻對照考卷上的 2D 平面圖。';
+        } else {
+          liveText.innerHTML = `<strong>真實 3D 空間（已加入 ${count} 個天體）</strong>：觀察每個天體下方的垂直虛線與地板光圈，可以明顯看出「近月 → 中日 → 遠星」的真實遠近差異！`;
+        }
+      }
+
+      function adjustZoom(deltaDist) {
+        camera.targetDist = Math.max(MIN_DIST, Math.min(MAX_DIST, camera.targetDist + deltaDist));
+        showAngleHud(false);
+      }
+
+      function resetView3D() {
+        camera.targetYaw = INIT_YAW;
+        camera.targetPitch = INIT_PITCH;
+        camera.targetDist = INIT_DIST;
+        state.isTopView = false;
+        if (btnTopView) btnTopView.classList.remove('active');
+        updateLiveExplanation();
+      }
+
+      function toggleTopView() {
+        if (!state.isTopView) {
+          camera.targetYaw = 0;
+          camera.targetPitch = 1.55; // 約 89° 正上方北極俯視
+          state.isTopView = true;
+          if (btnTopView) btnTopView.classList.add('active');
+        } else {
+          resetView3D();
+        }
+        updateLiveExplanation();
+      }
+
+      // =========================================================================
+      // 一鍵全螢幕（原生 Fullscreen API 優先 + CSS 滿版無縫降級）
+      // =========================================================================
+      const ICON_EXPAND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+      const ICON_COMPRESS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>';
+
+      function isFullscreenActive() {
+        return Boolean(
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          labShell.classList.contains('is-fullscreen')
+        );
+      }
+
+      function scheduleResize() {
+        requestAnimationFrame(() => {
+          resizeCanvas();
+          setTimeout(resizeCanvas, 90);
+          setTimeout(resizeCanvas, 240);
+        });
+      }
+
+      function syncFullscreenUI() {
+        const active = isFullscreenActive();
+        if (fabFullscreen) {
+          fabFullscreen.classList.toggle('is-active', active);
+          fabFullscreen.title = active ? '退出全螢幕 (ESC)' : '一鍵全螢幕';
+          fabFullscreen.innerHTML = active
+            ? `${ICON_COMPRESS}<span>退出全螢幕</span>`
+            : `${ICON_EXPAND}<span>全螢幕</span>`;
+        }
+        scheduleResize();
+      }
+
+      function enterCssFullscreen() {
+        labShell.classList.add('is-fullscreen');
+        document.body.style.overflow = 'hidden';
+        syncFullscreenUI();
+      }
+
+      function exitCssFullscreen() {
+        labShell.classList.remove('is-fullscreen');
+        document.body.style.overflow = '';
+        syncFullscreenUI();
+      }
+
+      function toggleFullscreen() {
+        if (isFullscreenActive()) {
+          if (document.fullscreenElement && typeof document.exitFullscreen === 'function') {
+            document.exitFullscreen().catch(() => exitCssFullscreen());
+          } else if (document.webkitFullscreenElement && typeof document.webkitExitFullscreen === 'function') {
+            document.webkitExitFullscreen();
+          }
+          exitCssFullscreen();
+        } else {
+          const req = labShell.requestFullscreen || labShell.webkitRequestFullscreen;
+          if (typeof req === 'function') {
+            try {
+              const res = req.call(labShell);
+              if (res && typeof res.then === 'function') {
+                res.then(() => syncFullscreenUI()).catch(() => enterCssFullscreen());
+              } else {
+                syncFullscreenUI();
+              }
+            } catch (err) {
+              enterCssFullscreen();
+            }
+          } else {
+            enterCssFullscreen();
+          }
+        }
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) {
+          labShell.classList.remove('is-fullscreen');
+          document.body.style.overflow = '';
+        }
+        syncFullscreenUI();
+      });
+
+      document.addEventListener('webkitfullscreenchange', () => {
+        if (!document.webkitFullscreenElement) {
+          labShell.classList.remove('is-fullscreen');
+          document.body.style.overflow = '';
+        }
+        syncFullscreenUI();
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && labShell.classList.contains('is-fullscreen')) {
+          exitCssFullscreen();
+        }
+      });
+
+      // =========================================================================
+      // 3D 繪圖輔助元件
+      // =========================================================================
+      function drawBackgroundStars(t) {
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          const alpha = 0.22 + 0.52 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawPerspectiveFloor() {
+        const gridSize = 260;
+        const step = 52;
+        ctx.lineWidth = 1;
+
+        for (let i = -gridSize; i <= gridSize; i += step) {
+          drawFogLine({ x: i, y: FLOOR_Y, z: -gridSize }, { x: i, y: FLOOR_Y, z: gridSize });
+          drawFogLine({ x: -gridSize, y: FLOOR_Y, z: i }, { x: gridSize, y: FLOOR_Y, z: i });
+        }
+
+        if (state.floorAnim > 0.02) {
+          const alpha = state.floorAnim * 0.48;
+          const segs = 56;
+          ctx.save();
+          ctx.strokeStyle = `rgba(52, 211, 153, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          let started = false;
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            const p = transform3D({ x: Math.cos(a) * SKY_R, y: FLOOR_Y, z: Math.sin(a) * SKY_R });
+            if (!p) continue;
+            if (!started) {
+              ctx.moveTo(p.x, p.y);
+              started = true;
+            } else {
+              ctx.lineTo(p.x, p.y);
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawFogLine(p1, p2) {
+        const a = transform3D(p1);
+        const b = transform3D(p2);
+        if (!a || !b) return;
+        const avgDepth = (a.depth + b.depth) * 0.5;
+        const baseAlpha = state.floorAnim > 0.2 ? 0.42 : 0.30;
+        const fog = Math.max(0.04, Math.min(baseAlpha, 1.18 - avgDepth / 1020));
+        ctx.strokeStyle = `rgba(56, 189, 248, ${fog.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+
+      // 繪製可調透明度的立體玻璃感天球殼球面
+      function pushCelestialShellSurface(queue, shellVisibilityFactor) {
+        const op = state.shellOpacity * shellVisibilityFactor;
+        if (op <= 0.005) return;
+        const centerP = transform3D({ x: 0, y: 0, z: 0 });
+        if (!centerP) return;
+        const r = SKY_R * centerP.scale;
+
+        // 背面微弱球壁
+        queue.push({
+          z: centerP.z + SKY_R * 0.9,
+          draw: () => {
+            ctx.save();
+            const gBack = ctx.createRadialGradient(centerP.x, centerP.y, r * 0.15, centerP.x, centerP.y, r);
+            gBack.addColorStop(0, `rgba(14, 165, 233, ${(0.08 * op).toFixed(3)})`);
+            gBack.addColorStop(0.75, `rgba(56, 189, 248, ${(0.20 * op).toFixed(3)})`);
+            gBack.addColorStop(1, `rgba(125, 211, 252, ${(0.45 * op).toFixed(3)})`);
+            ctx.fillStyle = gBack;
+            ctx.beginPath();
+            ctx.arc(centerP.x, centerP.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+
+        // 前面玻璃高光與 Fresnel 邊緣微光
+        queue.push({
+          z: centerP.z - SKY_R * 0.65,
+          draw: () => {
+            ctx.save();
+            const gRim = ctx.createRadialGradient(centerP.x, centerP.y, r * 0.68, centerP.x, centerP.y, r);
+            gRim.addColorStop(0, 'rgba(56, 189, 248, 0)');
+            gRim.addColorStop(0.82, `rgba(56, 189, 248, ${(0.16 * op).toFixed(3)})`);
+            gRim.addColorStop(0.95, `rgba(125, 211, 252, ${(0.52 * op).toFixed(3)})`);
+            gRim.addColorStop(1, `rgba(186, 230, 253, ${(0.78 * op).toFixed(3)})`);
+            ctx.fillStyle = gRim;
+            ctx.beginPath();
+            ctx.arc(centerP.x, centerP.y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            const hx = centerP.x - r * 0.34;
+            const hy = centerP.y - r * 0.36;
+            const gSpec = ctx.createRadialGradient(hx, hy, r * 0.02, hx, hy, r * 0.44);
+            gSpec.addColorStop(0, `rgba(224, 242, 254, ${(0.46 * op).toFixed(3)})`);
+            gSpec.addColorStop(0.5, `rgba(56, 189, 248, ${(0.14 * op).toFixed(3)})`);
+            gSpec.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = gSpec;
+            ctx.beginPath();
+            ctx.arc(centerP.x, centerP.y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = `rgba(125, 211, 252, ${(0.62 * op).toFixed(3)})`;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.arc(centerP.x, centerP.y, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      }
+
+      function pushLine3D(queue, p1, p2, color, widthPx = 1.4, dashed = false, alpha = 1) {
+        const a = transform3D(p1);
+        const b = transform3D(p2);
+        if (!a || !b) return;
+        queue.push({
+          z: (a.z + b.z) * 0.5,
+          draw: () => {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = widthPx;
+            if (dashed) ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      }
+
+      function pushCircle3D(queue, center, radius, plane, color, lineWidth = 1.15, alpha = 0.30, segments = 56) {
+        for (let i = 0; i < segments; i++) {
+          const a1 = (i / segments) * Math.PI * 2;
+          const a2 = ((i + 1) / segments) * Math.PI * 2;
+          let p1, p2;
+          if (plane === 'xz') {
+            p1 = { x: center.x + Math.cos(a1) * radius, y: center.y, z: center.z + Math.sin(a1) * radius };
+            p2 = { x: center.x + Math.cos(a2) * radius, y: center.y, z: center.z + Math.sin(a2) * radius };
+          } else if (plane === 'xy') {
+            p1 = { x: center.x + Math.cos(a1) * radius, y: center.y + Math.sin(a1) * radius, z: center.z };
+            p2 = { x: center.x + Math.cos(a2) * radius, y: center.y + Math.sin(a2) * radius, z: center.z };
+          } else {
+            p1 = { x: center.x, y: center.y + Math.sin(a1) * radius, z: center.z + Math.cos(a1) * radius };
+            p2 = { x: center.x, y: center.y + Math.sin(a2) * radius, z: center.z + Math.cos(a2) * radius };
+          }
+          pushLine3D(queue, p1, p2, color, lineWidth, false, alpha);
+        }
+      }
+
+      function pushDropLineAndRing(queue, pos, colorHex, ringRadius = 12, alphaScale = 1) {
+        const floorPos = { x: pos.x, y: FLOOR_Y, z: pos.z };
+        const pTop = transform3D(pos);
+        const pBot = transform3D(floorPos);
+        if (!pTop || !pBot) return;
+
+        queue.push({
+          z: pBot.z + 2,
+          draw: () => {
+            const rx = Math.max(2, ringRadius * pBot.scale);
+            const ry = Math.max(2, rx * Math.abs(Math.sin(camera.pitch)) * 0.88 + rx * 0.12);
+            ctx.save();
+            ctx.strokeStyle = colorHex;
+            ctx.globalAlpha = 0.62 * alphaScale;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.ellipse(pBot.x, pBot.y, rx, ry, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.globalAlpha = 0.28 * alphaScale;
+            ctx.beginPath();
+            ctx.ellipse(pBot.x, pBot.y, rx * 1.65, ry * 1.65, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+
+        if (Math.abs(pos.y - FLOOR_Y) > 4) {
+          queue.push({
+            z: (pTop.z + pBot.z) * 0.5 + 1,
+            draw: () => {
+              ctx.save();
+              ctx.strokeStyle = colorHex;
+              ctx.globalAlpha = 0.45 * alphaScale;
+              ctx.lineWidth = 1.25;
+              ctx.setLineDash([4, 5]);
+              ctx.beginPath();
+              ctx.moveTo(pTop.x, pTop.y);
+              ctx.lineTo(pBot.x, pBot.y);
+              ctx.stroke();
+              ctx.restore();
+            }
+          });
+        }
+      }
+
+      function pushSphere3D(queue, pos, radius, opts) {
+        const p = transform3D(pos);
+        if (!p) return;
+        const r = Math.max(2, radius * p.scale);
+        const alpha = opts.alpha !== undefined ? opts.alpha : 1;
+
+        queue.push({
+          z: p.z,
+          draw: () => {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+
+            if (opts.glow) {
+              const g = ctx.createRadialGradient(p.x, p.y, r * 0.25, p.x, p.y, r * 2.5);
+              g.addColorStop(0, opts.glow);
+              g.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, r * 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            const grad = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.1, p.x, p.y, r);
+            grad.addColorStop(0, opts.light || '#ffffff');
+            grad.addColorStop(0.45, opts.color);
+            grad.addColorStop(1, opts.dark || '#0f172a');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (opts.rippleProgress > 0 && opts.rippleProgress < 1) {
+              const rr = r * (1.2 + opts.rippleProgress * 2.4);
+              ctx.strokeStyle = opts.color;
+              ctx.globalAlpha = (1 - opts.rippleProgress) * 0.85;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, rr, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+
+            if (opts.label) {
+              ctx.globalAlpha = alpha;
+              ctx.font = 'bold 12px -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif';
+              ctx.textAlign = 'center';
+              const tw = ctx.measureText(opts.label).width + 12;
+              const ly = opts.labelBelow ? p.y + r + 18 : p.y - r - 10;
+              ctx.fillStyle = 'rgba(5, 8, 22, 0.78)';
+              ctx.beginPath();
+              ctx.roundRect(p.x - tw * 0.5, ly - 13, tw, 18, 6);
+              ctx.fill();
+              ctx.fillStyle = opts.labelColor || '#f8fafc';
+              ctx.fillText(opts.label, p.x, ly);
+            }
+            ctx.restore();
+          }
+        });
+      }
+
+      function pushLabel3D(queue, pos, text, color = '#38bdf8', fontSize = 13, alpha = 1) {
+        const p = transform3D(pos);
+        if (!p) return;
+        queue.push({
+          z: p.z - 2,
+          draw: () => {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.font = `bold ${fontSize}px -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = color;
+            ctx.fillText(text, p.x, p.y);
+            ctx.restore();
+          }
+        });
+      }
+
+      // =========================================================================
+      // 主場景建構
+      // =========================================================================
+      function buildScene(queue) {
+        const origin = { x: 0, y: 0, z: 0 };
+        const floorOrigin = { x: 0, y: FLOOR_Y, z: 0 };
+        const shellVis = 1 - state.floorAnim * 0.65;
+
+        // 1. 假想天球殼（半透明球面 + 3 條正交大圓線）
+        pushCelestialShellSurface(queue, shellVis);
+        pushCircle3D(queue, origin, SKY_R, 'xz', '#38bdf8', 1.25, 0.36 * shellVis);
+        pushCircle3D(queue, origin, SKY_R, 'xy', '#38bdf8', 1.05, 0.24 * shellVis);
+        pushCircle3D(queue, origin, SKY_R, 'yz', '#38bdf8', 1.05, 0.24 * shellVis);
+        pushLabel3D(queue, { x: 0, y: SKY_R + 18, z: 0 }, '假想天球殼（無窮遠）', '#38bdf8', 13, shellVis);
+
+        // 2. 中心地球
+        const earthPos = { x: 0, y: origin.y * (1 - state.floorAnim) + FLOOR_Y * state.floorAnim, z: 0 };
+        pushDropLineAndRing(queue, earthPos, '#38bdf8', 18, 1);
+        pushSphere3D(queue, earthPos, 23, {
+          color: '#38bdf8',
+          light: '#bae6fd',
+          dark: '#0c4a6e',
+          glow: 'rgba(56, 189, 248, 0.44)',
+          label: '地球（觀測中心）',
+          labelColor: '#7dd3fc',
+          labelBelow: true
+        });
+
+        const rippleAge = state.elapsed - state.rippleTime;
+        const rippleProgress = rippleAge >= 0 && rippleAge <= 0.72 ? rippleAge / 0.72 : -1;
+
+        // 3. 已加入的天體
+        celestialBodies.forEach(b => {
+          if (!b.active && b.pop <= 0.01) return;
+          const popScale = easeOutCubic(Math.max(0, Math.min(1, b.pop)));
+
+          const realPos = {
+            x: b.dir.x * b.dist,
+            y: b.dir.y * b.dist,
+            z: b.dir.z * b.dist
+          };
+
+          const skyDist = b.dist + (SKY_R - b.dist) * state.skyAnim;
+          const afterSkyPos = {
+            x: b.dir.x * skyDist,
+            y: b.dir.y * skyDist,
+            z: b.dir.z * skyDist
+          };
+
+          const curPos = {
+            x: afterSkyPos.x,
+            y: afterSkyPos.y * (1 - state.floorAnim) + FLOOR_Y * state.floorAnim,
+            z: afterSkyPos.z
+          };
+
+          if (state.skyAnim > 0.02) {
+            pushSphere3D(queue, realPos, b.r * 0.72 * popScale, {
+              color: b.color,
+              light: b.light,
+              dark: b.dark,
+              alpha: 0.28 * state.skyAnim
+            });
+            pushLine3D(queue, origin, curPos, '#e879f9', 1.8, true, 0.78 * state.skyAnim * popScale);
+          }
+
+          if (state.floorAnim > 0.02) {
+            const floorTarget = { x: curPos.x, y: FLOOR_Y, z: curPos.z };
+            pushLine3D(queue, floorOrigin, floorTarget, b.color, 1.8, false, 0.65 * state.floorAnim * popScale);
+          }
+
+          pushDropLineAndRing(queue, curPos, b.color, 11 * popScale, popScale);
+
+          const displayLabel = state.skyAnim > 0.65 ? `${b.shortName}（天球投影）` : b.name;
+          pushSphere3D(queue, curPos, b.r * popScale, {
+            color: b.color,
+            light: b.light,
+            dark: b.dark,
+            glow: b.glow,
+            label: popScale > 0.5 ? displayLabel : '',
+            labelColor: '#f8fafc',
+            alpha: popScale,
+            rippleProgress: rippleProgress
+          });
+        });
+      }
+
+      // =========================================================================
+      // 左上角畫布狀態 HUD
+      // =========================================================================
+      function drawLeftHUD() {
+        ctx.save();
+        const modeText =
+          state.skyProjected && state.floorProjected ? '天球＋平面雙重投影' :
+          state.skyProjected ? '投影至天球殼' :
+          state.floorProjected ? '投影至平面網格 (2D)' : '真實 3D 距離';
+        const viewText = state.isTopView ? '正上方北極俯視 (2D)' : '立體 3D 透視';
+
+        const lines = [`模式：${modeText}`, `視角：${viewText}`];
+        const w = 220;
+        const h = lines.length * 19 + 14;
+
+        ctx.fillStyle = 'rgba(5, 8, 22, 0.76)';
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(12, 12, w, h, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = 'bold 12px -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif';
+        ctx.textAlign = 'left';
+        lines.forEach((line, idx) => {
+          ctx.fillStyle = idx === 0 ? '#38bdf8' : '#cbd5e1';
+          ctx.fillText(line, 24, 32 + idx * 19);
+        });
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 單一主迴圈（performance.now + dt <= 0.05 防暴衝）
+      // =========================================================================
+      let lastTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        state.elapsed += dt;
+
+        const camLerp = Math.min(1, dt * 9);
+        camera.yaw += (camera.targetYaw - camera.yaw) * camLerp;
+        camera.pitch += (camera.targetPitch - camera.pitch) * camLerp;
+        camera.dist += (camera.targetDist - camera.dist) * camLerp;
+
+        for (let i = 0; i < celestialBodies.length; i++) {
+          const b = celestialBodies[i];
+          if (b.active && b.pop < 1) {
+            b.pop = Math.min(1, b.pop + dt * 4.4);
+          } else if (!b.active && b.pop > 0) {
+            b.pop = Math.max(0, b.pop - dt * 5.0);
+          }
+        }
+
+        if (state.anim.active) {
+          state.anim.t += dt / state.anim.duration;
+          if (state.anim.t >= 1) {
+            state.anim.t = 1;
+            state.anim.active = false;
+          }
+          const e = easeOutCubic(state.anim.t);
+          state.skyAnim = state.anim.fromSky + (state.anim.toSky - state.anim.fromSky) * e;
+          state.floorAnim = state.anim.fromFloor + (state.anim.toFloor - state.anim.fromFloor) * e;
+        }
+
+        ctx.clearRect(0, 0, width, height);
+        drawBackgroundStars(state.elapsed);
+        drawPerspectiveFloor();
+
+        const queue = [];
+        buildScene(queue);
+
+        // 畫家演算法：依 z 由遠到近排序
+        queue.sort((a, b) => b.z - a.z);
+        for (let i = 0; i < queue.length; i++) {
+          queue[i].draw();
+        }
+
+        drawLeftHUD();
+        updateAngleHudValues();
+        requestAnimationFrame(animate);
+      }
+
+      // =========================================================================
+      // 滑鼠左鍵拖曳、滾輪縮放、手機單指旋轉與雙指縮放
+      // =========================================================================
+      function startDrag(x, y) {
+        state.isDragging = true;
+        state.lastX = x;
+        state.lastY = y;
+        showAngleHud(true);
+      }
+
+      function moveDrag(x, y) {
+        if (!state.isDragging) return;
+        const dx = x - state.lastX;
+        const dy = y - state.lastY;
+        state.lastX = x;
+        state.lastY = y;
+
+        camera.targetYaw += dx * 0.008;
+        camera.targetPitch = Math.max(-1.2, Math.min(1.55, camera.targetPitch + dy * 0.008));
+
+        if (state.isTopView && camera.targetPitch < 1.38) {
+          state.isTopView = false;
+          if (btnTopView) btnTopView.classList.remove('active');
+          updateLiveExplanation();
+        }
+      }
+
+      function endDrag() {
+        if (!state.isDragging) return;
+        state.isDragging = false;
+        showAngleHud(false); // 放開後保留面板，方便點擊一鍵複製
+      }
+
+      canvas.addEventListener('mousedown', e => {
+        if (e.button !== 0) return; // 僅滑鼠左鍵
+        startDrag(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        adjustZoom(e.deltaY * 0.45);
+      }, { passive: false });
+
+      canvas.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          e.preventDefault();
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          state.isDragging = false;
+          state.pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          showAngleHud(true);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && state.isDragging) {
+          e.preventDefault();
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          const curDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          if (state.pinchDist > 0) {
+            adjustZoom((state.pinchDist - curDist) * 2.2);
+          }
+          state.pinchDist = curDist;
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', () => {
+        endDrag();
+        state.pinchDist = 0;
+      });
+
+      // =========================================================================
+      // 控制按鈕與滑桿事件綁定
+      // =========================================================================
+      bodyBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const b = celestialBodies.find(item => item.id === btn.dataset.id);
+          if (!b) return;
+          b.active = !b.active;
+          if (b.active && b.pop <= 0.01) b.pop = 0.01;
+          syncBodyButtons();
+          updateLiveExplanation();
+        });
+      });
+
+      if (btnAddAll) {
+        btnAddAll.addEventListener('click', () => {
+          celestialBodies.forEach(b => {
+            b.active = true;
+            if (b.pop <= 0.01) b.pop = 0.01;
+          });
+          syncBodyButtons();
+          updateLiveExplanation();
+        });
+      }
+
+      if (btnClearAll) {
+        btnClearAll.addEventListener('click', () => {
+          celestialBodies.forEach(b => { b.active = false; });
+          state.skyProjected = false;
+          state.floorProjected = false;
+          syncBodyButtons();
+          triggerProjectionAnim();
+        });
+      }
+
+      if (btnSkyProj) {
+        btnSkyProj.addEventListener('click', () => {
+          ensureBodiesExist();
+          state.skyProjected = !state.skyProjected;
+          triggerProjectionAnim();
+        });
+      }
+
+      if (btnFloorProj) {
+        btnFloorProj.addEventListener('click', () => {
+          ensureBodiesExist();
+          state.floorProjected = !state.floorProjected;
+          if (state.floorProjected) {
+            camera.targetYaw = 0;
+            camera.targetPitch = 1.55; // 平滑切換至正上方北極俯視
+            state.isTopView = true;
+            if (btnTopView) btnTopView.classList.add('active');
+          } else {
+            resetView3D(); // 平滑復原至預設 3D 立體視角
+          }
+          triggerProjectionAnim();
+        });
+      }
+
+      if (btnTopView) btnTopView.addEventListener('click', toggleTopView);
+      if (fabReset) fabReset.addEventListener('click', resetView3D);
+      if (fabZoomIn) fabZoomIn.addEventListener('click', () => adjustZoom(-85));
+      if (fabZoomOut) fabZoomOut.addEventListener('click', () => adjustZoom(85));
+      if (fabFullscreen) fabFullscreen.addEventListener('click', toggleFullscreen);
+
+      function applyShellOpacity(pct) {
+        const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+        state.shellOpacity = clamped / 100;
+        if (clamped > 0) state.lastNonZeroOpacity = clamped;
+        if (shellOpacitySlider) shellOpacitySlider.value = String(clamped);
+        if (shellOpacityVal) shellOpacityVal.textContent = `${clamped}%`;
+      }
+
+      if (shellOpacitySlider) {
+        shellOpacitySlider.addEventListener('input', e => applyShellOpacity(e.target.value));
+      }
+
+      if (btnQuickOpacity) {
+        btnQuickOpacity.addEventListener('click', () => {
+          if (state.shellOpacity > 0.01) {
+            applyShellOpacity(0);
+          } else {
+            applyShellOpacity(state.lastNonZeroOpacity || 28);
+          }
+        });
+      }
+
+      if (btnCloseAngleHud) {
+        btnCloseAngleHud.addEventListener('click', () => {
+          state.angleHudVisible = false;
+          if (angleHud) angleHud.classList.remove('visible', 'dragging');
+        });
+      }
+
+      if (btnCopyAngle) {
+        btnCopyAngle.addEventListener('click', copyAngleToClipboard);
+      }
+
+      // =========================================================================
+      // 啟動初始化
+      // =========================================================================
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        syncBodyButtons();
+        applyShellOpacity(28);
+        updateLiveExplanation();
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
