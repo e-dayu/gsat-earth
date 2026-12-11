@@ -806,6 +806,59 @@
       color: var(--text-sub);
     }
 
+    .stop-btn.active,
+    .obs-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--sky);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.24);
+    }
+
+    .slider-wide input[type="range"] { width: min(240px, 46vw); }
+    .slider-wide .slider-val { min-width: 74px; }
+
+    .k-card .mini {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+
+    .k-card .mini th,
+    .k-card .mini td {
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+      text-align: left;
+      color: var(--text-sub);
+    }
+
+    .k-card .mini th { color: #ffffff; font-weight: 800; }
+
+    .k-card .formula {
+      margin: 8px 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .k-card svg.fig {
+      display: block;
+      width: 100%;
+      max-width: 360px;
+      margin: 10px auto 4px;
+    }
+
+    a.goto,
+    .k-card a,
+    .check-list a,
+    #liveText a {
+      color: #7dd3fc;
+      font-weight: 700;
+    }
+
     .scale-note {
       font-size: 0.8rem;
       color: var(--text-muted);
@@ -871,6 +924,8 @@
             <button type="button" class="btn scene-btn" data-scene="orion">① 星座是投影（獵戶座）</button>
             <button type="button" class="btn scene-btn" data-scene="planet">② 恆星固定・行星遊走</button>
             <button type="button" class="btn scene-btn" data-scene="far">③ 判斷遠近</button>
+            <button type="button" class="btn scene-btn" data-scene="move">④ 恆星也在動，只是太遠</button>
+            <button type="button" class="btn scene-btn" data-scene="dipper">⑤ 北斗七星：換地方看、等十萬年</button>
           </div>
         </div>
 
@@ -911,6 +966,44 @@
           </div>
         </div>
 
+        <div class="control-row" data-row="move" hidden>
+          <span class="row-label">距離</span>
+          <div class="btn-wrap">
+            <div class="slider-group slider-wide">
+              <label for="slideDist">↔ 把恆星推遠</label>
+              <input type="range" id="slideDist" min="0" max="1000" value="0" />
+              <span class="slider-val" id="slideDistVal">10 AU</span>
+            </div>
+            <button type="button" class="btn stop-btn" data-au="10">土星（10 AU）</button>
+            <button type="button" class="btn stop-btn" data-au="40">冥王星（40 AU）</button>
+            <button type="button" class="btn stop-btn" data-au="63241">1 光年</button>
+            <button type="button" class="btn stop-btn" data-au="6324100">北斗（約 100 光年）</button>
+          </div>
+        </div>
+
+        <div class="control-row" data-row="dipper" hidden>
+          <span class="row-label">觀測地點</span>
+          <div class="btn-wrap">
+            <button type="button" class="btn obs-btn" data-obs="earth">🌍 地球</button>
+            <button type="button" class="btn obs-btn" data-obs="mars">🔴 火星</button>
+            <button type="button" class="btn obs-btn" data-obs="kepler">🪐 克卜勒 452b（1400 光年）</button>
+          </div>
+        </div>
+
+        <div class="control-row" data-row="dipper" hidden>
+          <span class="row-label">時間</span>
+          <div class="btn-wrap">
+            <div class="slider-group slider-wide">
+              <label for="slideYear">⏳</label>
+              <input type="range" id="slideYear" min="-100000" max="100000" step="500" value="0" />
+              <span class="slider-val" id="slideYearVal">現在</span>
+            </div>
+            <button type="button" class="btn" id="btnYearPlay">▶ 播放 20 萬年</button>
+            <button type="button" class="btn" id="btnYearNow">⏮ 回到現在</button>
+            <button type="button" class="btn tog-btn" id="btnVel">➜ 移動方向</button>
+          </div>
+        </div>
+
         <div class="control-row">
           <span class="row-label">天球外觀</span>
           <div class="btn-wrap">
@@ -930,7 +1023,7 @@
       </div>
     </section>
 
-    <p class="scale-note">※ 圖為示意：主題 ① 把獵戶座的張角放大約 2.4 倍以便觀看，距離取約略值（不同資料略有出入）；主題 ② 把火星軌道傾角放大；主題 ③ 的距離尺是對數刻度，真實差距遠比圖上懸殊。</p>
+    <p class="scale-note">※ 圖為示意：主題 ① 把獵戶座的張角放大約 2.4 倍以便觀看，距離取約略值（不同資料略有出入）；主題 ② 把火星軌道傾角放大；主題 ③ 的距離尺是對數刻度，真實差距遠比圖上懸殊；主題 ④ 推遠時比例尺跟著縮小（恆星永遠畫在同一個位置），移動箭頭的長度則照真實比例。主題 ⑤ 北斗七星的位置與移動速度依依巴谷衛星的觀測資料計算；克卜勒 452b 用題目給的 1400 光年（較新的測量約 1800 光年，不影響結論）。</p>
 
     <h2 class="section-heading">
       <span class="icon-box">⚖️</span>
@@ -944,7 +1037,7 @@
         <tbody>
           <tr>
             <th>從地球觀測眾星彼此間的關係</th>
-            <td>太陽以外的恆星離地球很遠，要<strong>非常長的時間</strong>才看得出彼此相對位置略有不同。短時間觀測，<span class="hl-sky">相對位置固定不動</span>，例如北斗七星一整年都是同樣的排列。</td>
+            <td>太陽以外的恆星離地球很遠，要<strong>非常長的時間</strong>才看得出彼此相對位置略有不同。短時間觀測，<span class="hl-sky">相對位置固定不動</span>，例如北斗七星一整年都是同樣的排列。<br><a href="#labShell" class="goto" data-goto="move">「非常長」是多長？看主題 ④ →</a></td>
             <td>太陽系內的行星比恆星<strong>近得多</strong>，又繞著太陽公轉，在地球上<strong>短時間</strong>就能看出它像是在眾星間遊走：<span class="hl-gold">相對於背景恆星，位置會改變</span>，所以叫「行」星。</td>
           </tr>
           <tr>
@@ -1021,6 +1114,78 @@
         <h3>光年是距離，也順便告訴你時間</h3>
         <p>星光要花時間才到得了地球：距離 3 萬光年的天體，我們看到的是它 <strong>3 萬年前</strong>的樣子；距離 250 萬光年的仙女座星系，看到的是 <strong>250 萬年前</strong>的樣子。看得愈遠，看到的愈是過去。</p>
       </article>
+
+      <article class="k-card">
+        <span class="k-num">觀念 07｜主題 ④</span>
+        <h3>恆星也在動，只是離得太遠</h3>
+        <p>恆星在太空中其實跑得很快，每秒十幾到幾十公里，和行星公轉（地球每秒約 30 公里）差不多。看不出來，是因為<strong>太遠</strong>：</p>
+        <div class="formula">看到移動的角度 ≈ 移動的距離 ÷ 它離我們的距離</div>
+        <p>同一顆星、每秒 20 公里、走 1 年（約 4.2 AU，6 億公里），只改距離：</p>
+        <table class="mini">
+          <tr><th>距離</th><th>一年看到移動</th></tr>
+          <tr><td>10 AU（約土星）</td><td>約 23°，一眼就看出來</td></tr>
+          <tr><td>1 光年</td><td>約 14″</td></tr>
+          <tr><td>100 光年（北斗）</td><td>約 0.14″，像從 100 公尺外看一根頭髮的粗細</td></tr>
+        </table>
+        <p style="margin-top:6px">距離大幾倍，角度就小幾倍。</p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">生活比喻｜主題 ④</span>
+        <h3>同一班高鐵，近看一閃而過，遠看慢慢爬</h3>
+        <svg class="fig" viewBox="0 0 320 200" role="img" aria-label="近處與遠處的高鐵移動同樣距離，近處張開的角度大、遠處的角度小">
+          <defs>
+            <marker id="arrTrain" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fb923c"/></marker>
+          </defs>
+          <polygon points="160,186 128,130 192,130" fill="rgba(232,121,249,0.22)" stroke="#e879f9" stroke-width="1.2"/>
+          <polygon points="160,186 128,26 192,26" fill="rgba(232,121,249,0.14)" stroke="#e879f9" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <line x1="20" y1="130" x2="300" y2="130" stroke="#475569" stroke-width="1"/>
+          <line x1="20" y1="26" x2="300" y2="26" stroke="#475569" stroke-width="1"/>
+          <line x1="128" y1="130" x2="190" y2="130" stroke="#fb923c" stroke-width="3" marker-end="url(#arrTrain)"/>
+          <line x1="128" y1="26" x2="190" y2="26" stroke="#fb923c" stroke-width="3" marker-end="url(#arrTrain)"/>
+          <circle cx="160" cy="186" r="6" fill="#38bdf8"/>
+          <text x="174" y="190" fill="#7dd3fc" font-size="12" font-weight="700">你</text>
+          <text x="22" y="122" fill="#e2e8f0" font-size="11.5" font-weight="700">月台旁的高鐵</text>
+          <text x="22" y="18" fill="#e2e8f0" font-size="11.5" font-weight="700">遠方山腳下的高鐵</text>
+          <text x="200" y="152" fill="#f0abfc" font-size="11" font-weight="700">角度大：一閃而過</text>
+          <text x="200" y="48" fill="#f0abfc" font-size="11" font-weight="700">角度小：慢慢爬</text>
+          <text x="22" y="176" fill="#94a3b8" font-size="10.5">兩列車：同樣時速 300 公里、同樣 1 秒</text>
+        </svg>
+        <p>速度沒變，是距離讓看到的角度變小。恆星就是放大幾百萬倍的「遠方高鐵」。</p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">觀念 08｜主題 ⑤</span>
+        <h3>「非常長的時間」是多長？</h3>
+        <p>北斗七星的每顆星，一年只在天上移動約 <strong>0.1″</strong>（角秒，1° 的 3 萬 6 千分之一）：</p>
+        <table class="mini">
+          <tr><th>經過</th><th>累積移動</th><th>看得出來嗎</th></tr>
+          <tr><td>1 年</td><td>約 0.1″</td><td>要精密儀器</td></tr>
+          <tr><td>一輩子（80 年）</td><td>約 8″</td><td>看不出來</td></tr>
+          <tr><td>約 500 年</td><td>約 1′</td><td>肉眼的極限</td></tr>
+          <tr><td>約 1.5 萬年</td><td>約 0.5°（一個月亮寬）</td><td>看得出來</td></tr>
+          <tr><td>10 萬年</td><td>3～4°</td><td>勺子明顯變形</td></tr>
+        </table>
+        <p style="margin-top:6px">一句話記：<span class="hl-gold">火星一天在星空中走的角度，北斗的星要走一萬多年。</span></p>
+        <p style="margin-top:6px">歷史：1718 年哈雷拿自己的觀測和將近兩千年前的古希臘星表比對，發現天狼星、大角星等幾顆亮星偏了約半度，人類才確定恆星會動。</p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">觀念 09｜主題 ⑤</span>
+        <h3>換個地方看，星座形狀會變嗎？</h3>
+        <p>同一個公式，這次是<strong>觀測者</strong>在動：角度 ≈ 觀測者搬了多遠 ÷ 星的距離。</p>
+        <ul>
+          <li><strong>到火星：</strong>最多搬 2.5 AU；北斗在 500 萬 AU 以外，方向只差 0.1″，形狀<span class="hl-sky">相同</span>。整個太陽系對恆星來說都可以看成同一點。</li>
+          <li><strong>到克卜勒 452b：</strong>搬了 1400 光年，比北斗離我們（80～120 光年）還遠十幾倍，每顆星的方向都變了，形狀<span class="hl-red">不同</span>。</li>
+        </ul>
+        <p style="margin-top:6px">這就是 <a href="q002.html?openExternalBrowser=1">Q002</a> 的答案。「系外行星」是太陽系外的行星，仍在銀河系內，不是銀河系外。</p>
+      </article>
+
+      <article class="k-card">
+        <span class="k-num">小提醒</span>
+        <h3>別和「視差」搞混</h3>
+        <p>地球繞太陽，我們自己一年內也會搬動約 2 AU，近的恆星因此會來回晃一點點（視差，都不到 1″）。那是<strong>我們在動</strong>造成的；課本這句說的是<strong>恆星自己在動</strong>。兩者道理相同：角度 ≈ 位移 ÷ 距離，而且都小到肉眼看不出來。</p>
+      </article>
     </section>
 
     <h2 class="section-heading">
@@ -1047,6 +1212,18 @@
       <details>
         <summary>5. 獵戶座大星雲不在獵戶座的連線上，它算獵戶座的天體嗎？</summary>
         <p>算。星座是天球上的一塊<strong>區域</strong>，落在這塊區域方向上的天體，不論遠近都屬於這個星座。</p>
+      </details>
+      <details>
+        <summary>6.「恆星短時間看起來不動，是因為恆星本身是靜止的。」對嗎？</summary>
+        <p>不對。恆星每秒移動十幾到幾十公里，和行星一樣快；看起來不動是因為太遠，看到的角度 ≈ 移動距離 ÷ 距離，小到一年只有約 0.1″。到主題 ④ 把恆星推遠看看。</p>
+      </details>
+      <details>
+        <summary>7. 1000 年後，肉眼看北斗七星的形狀會變嗎？10 萬年後呢？</summary>
+        <p>1000 年後每顆星只移動約 2′，肉眼看起來還是一樣；10 萬年後移動 3～4°，而且頭尾兩顆和中間五顆走的方向不同，勺子會明顯變形。到主題 ⑤ 拖時間滑桿看看。</p>
+      </details>
+      <details>
+        <summary>8. 從火星和 1400 光年外的克卜勒 452b 看北斗七星，形狀和地球上看到的相同嗎？</summary>
+        <p>火星上相同、克卜勒 452b 上不同。火星和地球相隔最多 2.5 AU，對 80～120 光年外的北斗來說是同一點；1400 光年則比北斗還遠十幾倍。詳解見 <a href="q002.html?openExternalBrowser=1">Q002</a>。</p>
       </details>
     </section>
 
@@ -1087,6 +1264,15 @@
       }
 
       const liveText = $('liveText');
+      const slideDist = $('slideDist');
+      const slideDistVal = $('slideDistVal');
+      const stopBtns = document.querySelectorAll('.stop-btn');
+      const obsBtns = document.querySelectorAll('.obs-btn');
+      const slideYear = $('slideYear');
+      const slideYearVal = $('slideYearVal');
+      const btnYearPlay = $('btnYearPlay');
+      const btnYearNow = $('btnYearNow');
+      const btnVel = $('btnVel');
       const sceneBtns = document.querySelectorAll('.scene-btn');
       const viewBtns = document.querySelectorAll('.view-btn');
       const sceneRows = document.querySelectorAll('[data-row]');
@@ -1135,12 +1321,16 @@
       const SCENE_CAM = {
         orion: { yaw: -1.08, pitch: 0.22, dist: 520 },
         planet: { yaw: 0.40, pitch: 0.52, dist: 560 },
-        far: { yaw: -0.35, pitch: 0.36, dist: 560 }
+        far: { yaw: -0.35, pitch: 0.36, dist: 560 },
+        move: { yaw: 0, pitch: 0.16, dist: 560 },
+        dipper: { yaw: 1.25, pitch: 0.14, dist: 440 }
       };
       const SCENE_NAME = {
         orion: '星座是投影（獵戶座）',
         planet: '恆星固定・行星遊走',
-        far: '判斷遠近'
+        far: '判斷遠近',
+        move: '恆星也在動，只是太遠',
+        dipper: '北斗七星：換地方看、等十萬年'
       };
 
       // 軌道視角（繞原點）
@@ -1180,6 +1370,9 @@
         holdT: 0,
         retro: false,
         lookback: false,
+        obs: 'earth',
+        showVel: true,
+        yearPlaying: false,
         shellOpacity: 0.28,
         lastNonZeroOpacity: 28,
         elapsed: 0,
@@ -1388,6 +1581,126 @@
         { ly: 1e6, text: '100萬' }
       ];
 
+
+      // =========================================================================
+      // 主題 ④：同一顆星推遠（距離以 AU 計，畫面上恆星永遠畫在 MV.R 的位置）
+      // =========================================================================
+      const AU_PER_LY = 63241;
+      const MV = {
+        s: 4.22,                         // 每秒 20 公里走 1 年 ≈ 4.22 AU
+        R: 170,
+        logMin: 1,                       // 10 AU
+        logMax: Math.log10(100 * AU_PER_LY)
+      };
+      const mv = { logD: 1, target: 1 };
+
+      function fmtDist(au) {
+        if (au < 20000) return (au < 100 ? au.toFixed(0) : Math.round(au).toLocaleString()) + ' AU';
+        const ly = au / AU_PER_LY;
+        return (ly < 10 ? ly.toFixed(1) : ly.toFixed(0)) + ' 光年';
+      }
+
+      function fmtAng(rad) {
+        const deg = rad * 180 / Math.PI;
+        if (deg >= 1) return deg.toFixed(deg < 10 ? 1 : 0) + '°';
+        const am = deg * 60;
+        if (am >= 1) return am.toFixed(1) + '′';
+        const as = am * 60;
+        return (as < 1 ? as.toFixed(2) : as.toFixed(1)) + '″';
+      }
+
+      function fmtYears(y) {
+        if (y < 1) return '不到 1 年';
+        if (y < 10000) {
+          const p = Math.pow(10, Math.floor(Math.log10(y)) - 1);
+          return (Math.round(y / p) * p).toLocaleString() + ' 年';
+        }
+        if (y < 1e8) return (y / 1e4).toFixed(y < 1e5 ? 1 : 0) + ' 萬年';
+        return (y / 1e8).toFixed(1) + ' 億年';
+      }
+
+      function distLandmark(au) {
+        const near = (a, b) => Math.abs(Math.log10(a / b)) < 0.06;
+        if (near(au, 10)) return '約土星的距離';
+        if (near(au, 40)) return '約冥王星的距離';
+        if (near(au, AU_PER_LY)) return '1 光年';
+        if (near(au, 100 * AU_PER_LY)) return '約北斗七星的距離';
+        return '';
+      }
+
+      function mvInfo(au) {
+        const th = Math.atan(MV.s / au);           // 一年看到移動的角度（弧度）
+        const moon = (0.5 * DEG) / th;             // 移動一個月亮寬（0.5°）要幾年
+        let feel;
+        if (th >= 1 / 60 * DEG) {
+          feel = '超過肉眼極限（約 1′），一年內就看得出位置變了';
+        } else {
+          const m = 0.07e-3 / th;                  // 頭髮粗 0.07 毫米
+          feel = '像從 ' + (m < 10 ? m.toFixed(1) : Math.round(m).toLocaleString()) + ' 公尺外看一根頭髮的粗細';
+        }
+        return { th: th, moon: moon, feel: feel };
+      }
+
+      // =========================================================================
+      // 主題 ⑤：北斗七星（依巴谷衛星資料：赤經、赤緯、自行 mas/yr、視差 mas、視線速度 km/s、視星等）
+      // 座標換算：赤道座標 (X, Y, Z) → 畫面 (x, z, y)，與 dirOf(赤經, 赤緯) 一致
+      // =========================================================================
+      const DIPPER_RAW = [
+        ['天樞', 'α', [11, 3, 43.67], [61, 45, 3.7], -134.11, -34.70, 26.54, -9.4, 1.79, 'r'],
+        ['天璇', 'β', [11, 1, 50.48], [56, 22, 56.7], 81.43, 33.49, 40.90, -12.0, 2.37, 'r'],
+        ['天璣', 'γ', [11, 53, 49.85], [53, 41, 41.1], 107.68, 11.01, 39.21, -12.6, 2.44, 'b'],
+        ['天權', 'δ', [12, 15, 25.56], [57, 1, 57.4], 104.11, 7.30, 40.51, -20.2, 3.31, 't'],
+        ['玉衡', 'ε', [12, 54, 1.75], [55, 57, 35.4], 111.91, -8.24, 39.51, -9.3, 1.77, 't'],
+        ['開陽', 'ζ', [13, 23, 55.54], [54, 55, 31.3], 119.01, -25.97, 39.36, -6.31, 2.04, 't'],
+        ['搖光', 'η', [13, 47, 32.44], [49, 18, 47.8], -121.17, -14.91, 31.38, -10.9, 1.86, 'l']
+      ];
+      const C_KMS = 299792.458;
+      const DIPPER = DIPPER_RAW.map(r => {
+        const a = (r[2][0] + r[2][1] / 60 + r[2][2] / 3600) * 15 * DEG;
+        const d = (r[3][0] + r[3][1] / 60 + r[3][2] / 3600) * DEG;
+        const pc = 1000 / r[6];
+        const ly = pc * 3.26156;
+        const rh = V(Math.cos(d) * Math.cos(a), Math.sin(d), Math.cos(d) * Math.sin(a));
+        const ea = V(-Math.sin(a), 0, Math.cos(a));
+        const ed = V(-Math.sin(d) * Math.cos(a), Math.cos(d), -Math.sin(d) * Math.sin(a));
+        const va = 4.74047 * r[4] / 1000 * pc;
+        const vd = 4.74047 * r[5] / 1000 * pc;
+        const vel = vAdd(vAdd(vMul(rh, r[7]), vMul(ea, va)), vMul(ed, vd));
+        return { name: r[0], greek: r[1], P: vMul(rh, ly), Vy: vMul(vel, 1 / C_KMS), ly: ly, mag: r[8], anchor: r[9] };
+      });
+      // 中間五顆是「大熊座移動星群」，一起往同一方向走；天樞、搖光不屬於這群
+      DIPPER.forEach((s, i) => { s.group = i >= 1 && i <= 5; });
+      const DIPPER_LINES = [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]];
+      const KEPLER_LY = vMul(dirOf((19 + 44 / 60 + 0.89 / 3600) * 15, 44 + 16 / 60 + 39.2 / 3600), 1400);
+      const OBS_NAME = { earth: '地球', mars: '火星', kepler: '克卜勒 452b' };
+      const DIP_K_NEAR = 1.55;   // 1 光年 = 1.55 單位
+      const DIP_K_FAR = 0.14;
+      const dip = { year: 0, obsT: 0, k: DIP_K_NEAR };
+
+      function dipStarLy(i, t) {
+        return vAdd(DIPPER[i].P, vMul(DIPPER[i].Vy, t));
+      }
+
+      function dipCentroidLy(t) {
+        let c = V(0, 0, 0);
+        for (let i = 0; i < DIPPER.length; i++) c = vAdd(c, dipStarLy(i, t));
+        return vMul(c, 1 / DIPPER.length);
+      }
+
+      function dipObsLy() {
+        return vMul(KEPLER_LY, smooth(dip.obsT));
+      }
+
+      function fmtYear(t) {
+        if (Math.abs(t) < 250) return '現在';
+        const w = Math.abs(t) / 1e4;
+        return (w < 1 ? Math.round(Math.abs(t)).toLocaleString() + ' 年' : (Number.isInteger(w) ? w : w.toFixed(1)) + ' 萬年') + (t > 0 ? '後' : '前');
+      }
+
+      function pxOfMag(m) {
+        return clamp(6.2 - 1.2 * m, 1.5, 6);
+      }
+
       // 背景微弱閃爍星空（僅裝飾）
       const bgStars = Array.from({ length: 130 }, () => ({
         x: Math.random(),
@@ -1461,6 +1774,20 @@
           cam.cy = 0;
           cam.cz = E.z * e;
           shellCenter = V(cam.cx, 0, cam.cz);
+        } else if (state.scene === 'dipper') {
+          // 立體視角看「觀測地點 ↔ 北斗」的中點；從觀測地點看時，攝影機與天球球心都搬到觀測地點
+          const O = vMul(dipObsLy(), dip.k);
+          const mid = vLerp(O, vMul(dipCentroidLy(0), dip.k), 0.5);
+          const c = vLerp(mid, O, e);
+          cam.cx = c.x;
+          cam.cy = c.y;
+          cam.cz = c.z;
+          shellCenter = vMul(O, e);
+        } else if (state.scene === 'move') {
+          cam.cx = MV.R * 0.45;
+          cam.cy = 20;
+          cam.cz = 0;
+          shellCenter = ORIGIN;
         } else {
           cam.cx = 0;
           cam.cy = 0;
@@ -1591,6 +1918,10 @@
           const o = orionLook();
           dir = o.dir;
           zoom = o.zoom;
+        } else if (state.scene === 'dipper') {
+          const target = state.obs === 'kepler' ? KEPLER_LY : V(0, 0, 0);
+          dir = vNorm(vSub(dipCentroidLy(0), target));
+          zoom = fitZoom(21, 19);
         } else {
           dir = dirOf(90, 4);
           zoom = fitZoom(33, 24);
@@ -1607,8 +1938,8 @@
       }
 
       function setView(v) {
-        if (v === 'earth' && state.scene === 'far') v = '3d';
-        if (v === 'top' && state.scene === 'orion') v = '3d';
+        if (v === 'earth' && (state.scene === 'far' || state.scene === 'move')) v = '3d';
+        if (v === 'top' && (state.scene === 'orion' || state.scene === 'move' || state.scene === 'dipper')) v = '3d';
         const prev = state.view;
         state.view = v;
         const def = SCENE_CAM[state.scene];
@@ -1669,7 +2000,7 @@
 
       function adjustZoom(deltaDist) {
         if (state.view === 'earth') {
-          look.targetZoom = clamp(look.targetZoom * Math.exp(-deltaDist * 0.0022), 0.45, 3.2);
+          look.targetZoom = clamp(look.targetZoom * Math.exp(-deltaDist * 0.0022), 0.45, state.scene === 'dipper' ? 14 : 3.2);
         } else {
           camera.targetDist = clamp(camera.targetDist + deltaDist, MIN_DIST, MAX_DIST);
         }
@@ -1680,8 +2011,10 @@
         sceneBtns.forEach(b => b.classList.toggle('active', b.dataset.scene === state.scene));
         viewBtns.forEach(b => {
           const v = b.dataset.view;
-          b.hidden = (v === 'earth' && state.scene === 'far') || (v === 'top' && state.scene === 'orion');
+          b.hidden = (v === 'earth' && (state.scene === 'far' || state.scene === 'move')) ||
+            (v === 'top' && (state.scene === 'orion' || state.scene === 'move' || state.scene === 'dipper'));
           b.classList.toggle('active', v === state.view);
+          if (v === 'earth') b.textContent = state.scene === 'dipper' ? '👁 從' + OBS_NAME[state.obs] + '看' : '👁 從地球看';
         });
         sceneRows.forEach(r => { r.hidden = r.dataset.row !== state.scene; });
         skyBtns.forEach(b => b.classList.toggle('active', state.skyProjected));
@@ -1692,6 +2025,13 @@
         if (btnTrail) btnTrail.classList.toggle('active', state.showTrail);
         if (btnLookback) btnLookback.classList.toggle('active', state.lookback);
         if (btnPlay) btnPlay.textContent = state.playing ? '⏸ 暫停' : '▶ 播放';
+        obsBtns.forEach(b => b.classList.toggle('active', b.dataset.obs === state.obs));
+        stopBtns.forEach(b => b.classList.toggle('active', Math.abs(Math.log10(Number(b.dataset.au)) - mv.target) < 0.02));
+        if (slideDist) slideDist.value = String(Math.round((mv.target - MV.logMin) / (MV.logMax - MV.logMin) * 1000));
+        if (slideDistVal) slideDistVal.textContent = fmtDist(Math.pow(10, mv.target));
+        if (btnVel) btnVel.classList.toggle('active', state.showVel);
+        if (btnYearPlay) btnYearPlay.textContent = state.yearPlaying ? '⏸ 暫停' : '▶ 播放 20 萬年';
+        syncYearUI();
         if (canvasHint) {
           canvasHint.textContent = state.view === 'earth'
             ? '🖱️ 拖曳＝轉頭看四周 · 滾輪／雙指＝望遠'
@@ -1720,6 +2060,33 @@
             html = '<strong>從地球看</strong>：背景恆星完全不動，火星卻一天天換位置，所以叫「行」星。<span class="hl-gold">黃線</span>是由西向東的順行；<span class="hl-red">紅線</span>是地球從內側超車時，火星看起來倒退的逆行（補充，了解即可）。';
           } else {
             html = '<strong>恆星固定、行星遊走</strong>：恆星太遠，像釘在天球上，有固定的天球座標。火星在太陽系內、又繞太陽公轉，所以「地球 → 火星」的視線打在天球上的位置一直變。按「👁 從地球看」體驗夜空中的樣子。';
+          }
+        } else if (state.scene === 'move') {
+          const au = Math.pow(10, mv.target);
+          const info = mvInfo(au);
+          const lm = distLandmark(au);
+          html = '<strong>同一顆恆星、同樣每秒 20 公里、同樣走 1 年（約 4.2 AU）</strong>，只改距離：' +
+            '<br>距離 <strong>' + fmtDist(au) + '</strong>' + (lm && lm !== '1 光年' ? '（' + lm + '）' : '') +
+            '｜一年看到移動 <strong>' + fmtAng(info.th) + '</strong>' +
+            '｜移動一個月亮寬（0.5°）要 <strong>' + fmtYears(info.moon) + '</strong>' +
+            '<br>' + info.feel + '。看到的角度 ≈ 移動距離 ÷ 距離 = 4.2 AU ÷ ' + fmtDist(au) + '：距離大幾倍，角度就小幾倍。';
+          if (mv.target > 6.5) {
+            html += '<br>北斗七星就在這個距離：短時間看，恆星像釘在天上；要上萬年才看得出變化（主題 ⑤）。';
+          } else if (mv.target < 1.3) {
+            html += '<br>右上角的放大鏡是天球上的那一小塊。拖動「把恆星推遠」，看扇形怎麼收成一條線。';
+          }
+        } else if (state.scene === 'dipper') {
+          const q2 = ' <a href="q002.html?openExternalBrowser=1">Q002 詳解 →</a>';
+          if (state.obs === 'mars') {
+            html = '<strong>從火星看</strong>：火星和地球最多相隔約 2.5 AU，北斗七星卻在 500 萬 AU 以外。方向只差 2.5 ÷ 500 萬 ≈ 0.1″，比一年的移動還小，看到的形狀<strong>和地球完全相同</strong>。對遙遠的恆星來說，整個太陽系都是同一點。' + q2;
+          } else if (state.obs === 'kepler') {
+            html = state.view === 'earth'
+              ? '<strong>從克卜勒 452b 看</strong>：七顆星都在約 1350～1380 光年外，擠在約 3° 的一小團裡，排列也不再是勺子；亮度只剩 7～9 等，<strong>肉眼根本看不到</strong>。旁邊那顆藍點就是太陽（地球）。滾輪可以放大看看。' + q2
+              : '<strong>到 1400 光年外的克卜勒 452b</strong>：這段距離比北斗離我們（80～123 光年）還遠十幾倍，從那裡到每顆星的視線方向全部改變。按「👁 從克卜勒 452b 看」飛過去。「系外行星」是太陽系外的行星，仍在銀河系內。' + q2;
+          } else if (state.view === 'earth') {
+            html = '<strong>從地球看北斗</strong>：拖動時間滑桿。1 萬年內幾乎看不出變化；拉到 ±10 萬年，勺子明顯變形（淡色是現在的樣子）。這就是課本說的「要非常長的時間」：每顆星一年只移動約 0.1″。';
+          } else {
+            html = '<strong>北斗七星的真實位置</strong>：七顆星離地球 80～123 光年，前後並不在同一個平面上。箭頭是接下來 10 萬年要走的路：中間五顆（<span style="color:#5eead4">青色</span>）一起往同一個方向，頭尾的天樞、搖光（<span style="color:#fdba74">橘色</span>）往另一個方向。按「👁 從地球看」，再拖時間滑桿。';
           }
         } else {
           if (state.skyProjected) {
@@ -2211,6 +2578,10 @@
 
         // 障礙物：左上角狀態框、底部按鈕列、不搬動的純文字標籤、每個標籤所指的星點
         const placed = [{ x: 8, y: 8, w: 262, h: 80 }, { x: 0, y: height - 54, w: width, h: 54 }];
+        if (state.scene === 'move') {
+          const mg = magGeom();
+          placed.push({ x: mg.cx - mg.r - 4, y: mg.cy - mg.r - 4, w: mg.r * 2 + 8, h: mg.r * 2 + 8 });
+        }
         const points = [];
         for (let i = 0; i < list.length; i++) {
           const t = list[i];
@@ -2513,6 +2884,298 @@
         });
       }
 
+
+      // 直線箭頭：箭身用 3D 線段，箭頭在螢幕上沿投影方向畫
+      function pushArrow(queue, a, b, color, alpha, widthPx) {
+        const pa = transform3D(a);
+        const pb = transform3D(b);
+        if (!pa || !pb) return;
+        const len = Math.hypot(pb.x - pa.x, pb.y - pa.y);
+        if (len < 2) return;
+        queue.push({
+          z: (pa.z + pb.z) * 0.5 - 1,
+          draw: () => {
+            const ux = (pb.x - pa.x) / len;
+            const uy = (pb.y - pa.y) / len;
+            const hl = Math.min(11, len * 0.45);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = color;
+            ctx.fillStyle = color;
+            ctx.lineWidth = widthPx || 2;
+            ctx.beginPath();
+            ctx.moveTo(pa.x, pa.y);
+            ctx.lineTo(pb.x - ux * hl * 0.8, pb.y - uy * hl * 0.8);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(pb.x, pb.y);
+            ctx.lineTo(pb.x - ux * hl - uy * hl * 0.45, pb.y - uy * hl + ux * hl * 0.45);
+            ctx.lineTo(pb.x - ux * hl + uy * hl * 0.45, pb.y - uy * hl - ux * hl * 0.45);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          }
+        });
+      }
+
+      // =========================================================================
+      // 主題 ④：恆星也在動，只是太遠
+      // =========================================================================
+      function mvGeom() {
+        const au = Math.pow(10, mv.logD);
+        const L = MV.R * MV.s / au;
+        return { au: au, L: L, S0: V(MV.R, 0, 0), S1: V(MV.R, L, 0) };
+      }
+
+      function mvPhase() {
+        return smooth(clamp01(((state.elapsed % 4.2) - 0.5) / 2.8));
+      }
+
+      function buildMove(queue, tags) {
+        const g = mvGeom();
+        const u = mvPhase();
+        const S = vLerp(g.S0, g.S1, u);
+        const P0 = vMul(vNorm(g.S0), SKY_R);
+        const P1 = vMul(vNorm(g.S1), SKY_R);
+        const Pu = vMul(vNorm(S), SKY_R);
+
+        pushShell(queue, tags);
+        for (let i = 0; i < FIXED_STARS.length; i += 3) {
+          const st = FIXED_STARS[i];
+          pushStar(queue, vMul(st.dir, SKY_R), st.px * 0.8, st.color, 0.45);
+        }
+
+        pushBody(queue, tags, ORIGIN, 11, 11, {
+          color: '#38bdf8', light: '#bae6fd', dark: '#0c4a6e', glow: 'rgba(56, 189, 248, 0.44)',
+          label: '地球', labelColor: '#7dd3fc', labelBelow: true
+        });
+
+        // 距離標示
+        const y0 = -26;
+        pushLine3D(queue, V(0, y0, 0), V(MV.R, y0, 0), '#94a3b8', 1.2, false, 0.8);
+        pushLine3D(queue, V(0, y0 - 5, 0), V(0, y0 + 5, 0), '#94a3b8', 1.2, false, 0.8);
+        pushLine3D(queue, V(MV.R, y0 - 5, 0), V(MV.R, y0 + 5, 0), '#94a3b8', 1.2, false, 0.8);
+        const lm = distLandmark(g.au);
+        pushTag(tags, V(MV.R * 0.5, y0, 0), ['距離 ' + fmtDist(g.au)].concat(lm && lm !== '1 光年' ? [lm] : []), { color: '#e2e8f0', anchor: 'b', gap: 6 });
+
+        // 扇形：地球看「年初」與「一年後」兩個位置張開的角度
+        const pe = transform3D(ORIGIN);
+        const p0 = transform3D(g.S0);
+        const p1 = transform3D(g.S1);
+        if (pe && p0 && p1) {
+          queue.push({
+            z: (pe.z + p0.z + p1.z) / 3 + 2,
+            draw: () => {
+              ctx.save();
+              ctx.fillStyle = 'rgba(232, 121, 249, 0.20)';
+              ctx.strokeStyle = 'rgba(232, 121, 249, 0.85)';
+              ctx.lineWidth = 1.3;
+              ctx.beginPath();
+              ctx.moveTo(pe.x, pe.y);
+              ctx.lineTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.closePath();
+              ctx.fill();
+              ctx.beginPath();
+              ctx.moveTo(pe.x, pe.y);
+              ctx.lineTo(p0.x, p0.y);
+              ctx.moveTo(pe.x, pe.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.stroke();
+              ctx.restore();
+            }
+          });
+        }
+        // 視線延伸到天球殼，以及天球上走過的弧
+        pushLine3D(queue, g.S0, P0, '#e879f9', 1, true, 0.35);
+        pushLine3D(queue, g.S1, P1, '#e879f9', 1, true, 0.35);
+        let prev = P0;
+        for (let i = 1; i <= 24; i++) {
+          const Q = vMul(vNorm(vLerp(g.S0, g.S1, i / 24)), SKY_R);
+          pushLine3D(queue, prev, Q, '#f0abfc', 2.6, false, 0.95);
+          prev = Q;
+        }
+        pushGlyph(queue, Pu, 'ring', 5, '#f0abfc', 1);
+
+        // 年初、一年後的位置與移動箭頭
+        pushStar(queue, g.S0, 3.4, '#fde68a', 0.35);
+        pushStar(queue, g.S1, 3.4, '#fde68a', 0.35);
+        pushArrow(queue, g.S0, g.S1, '#fb923c', 0.95, 2.4);
+        pushStar(queue, S, 5.2, '#fde68a', 1);
+
+        const ps0 = transform3D(g.S0);
+        const ps1 = transform3D(g.S1);
+        const arrowPx = ps0 && ps1 ? Math.hypot(ps1.x - ps0.x, ps1.y - ps0.y) : 0;
+        pushTag(tags, g.S0, ['恆星', '每秒 20 公里'], { anchor: 'r', color: '#fde68a', gap: 12 });
+        pushTag(tags, vLerp(g.S0, g.S1, 0.55), arrowPx >= 3 ? ['一年走 4.2 AU'] : ['一年走 4.2 AU', '（短到畫不出來）'], { anchor: 'r', color: '#fdba74', gap: 30 });
+        pushTag(tags, vLerp(P0, P1, 0.5), ['天球上移動 ' + fmtAng(Math.atan(MV.s / g.au))], { anchor: 'r', color: '#f0abfc', gap: 10 });
+      }
+
+      function magGeom() {
+        const r = width < 620 ? 54 : 70;
+        return { r: r, cx: width - r - 16, cy: r + 18 };
+      }
+
+      // 右上角放大鏡：天球上那一小塊放大後，看得到兩個位置其實是分開的
+      function drawMagnifier() {
+        const g = mvGeom();
+        const th = Math.atan(MV.s / g.au);
+        const mg = magGeom();
+        const r = mg.r;
+        const cx = mg.cx;
+        const cy = mg.cy;
+        const sep = r * 0.62;
+        const mag = sep / Math.max(1e-12, th * camera.focal);
+        const u = mvPhase();
+
+        ctx.save();
+        const P0 = transform3D(vMul(vNorm(g.S0), SKY_R));
+        if (P0) {
+          ctx.strokeStyle = 'rgba(240, 171, 252, 0.45)';
+          ctx.setLineDash([3, 4]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(P0.x, P0.y);
+          const ang = Math.atan2(P0.y - cy, P0.x - cx);
+          ctx.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.fillStyle = 'rgba(5, 8, 22, 0.92)';
+        ctx.strokeStyle = 'rgba(240, 171, 252, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = 'bold 10.5px ' + FONT;
+        ctx.fillStyle = '#f0abfc';
+        ctx.fillText('天球上的放大鏡', cx, cy - r + 13);
+        const ya = cy + sep * 0.5;
+        const yb = cy - sep * 0.5;
+        ctx.strokeStyle = 'rgba(240, 171, 252, 0.5)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx, ya);
+        ctx.lineTo(cx, yb);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(cx, ya, 4, 0, TWO_PI);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, yb, 4, 0, TWO_PI);
+        ctx.stroke();
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(cx, ya + (yb - ya) * u, 4.2, 0, TWO_PI);
+        ctx.fill();
+        ctx.font = 'bold 9.5px ' + FONT;
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textAlign = 'left';
+        ctx.fillText('一年後', cx + 9, yb);
+        ctx.fillText('年初', cx + 9, ya);
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 11px ' + FONT;
+        ctx.fillStyle = '#ffffff';
+        let magText;
+        if (mag < 1.5) magText = '不用放大就看得到';
+        else if (mag < 1e4) magText = '放大 ' + Math.round(mag).toLocaleString() + ' 倍';
+        else magText = '放大 ' + (mag / 1e4 >= 100 ? Math.round(mag / 1e4) : (mag / 1e4).toFixed(1)) + ' 萬倍';
+        ctx.fillText(magText, cx, cy + r - 14);
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 主題 ⑤：北斗七星：換地方看、等十萬年
+      // =========================================================================
+      function buildDipper(queue, tags) {
+        const e = state.e;
+        const k = dip.k;
+        const t = dip.year;
+        const Oly = dipObsLy();
+        const O = vMul(Oly, k);
+        const atKepler = state.obs === 'kepler' && dip.obsT > 0.98;
+
+        pushShell(queue, tags);
+
+        pushBody(queue, tags, ORIGIN, 6, 5, {
+          color: '#38bdf8', light: '#bae6fd', dark: '#0c4a6e', glow: 'rgba(56, 189, 248, 0.44)',
+          label: state.obs === 'mars' && e < 0.5 ? '地球、火星（相隔最多 2.5 AU，在圖上重疊）' : (dip.obsT > 0.5 ? '太陽系（地球）' : '地球'),
+          labelColor: '#7dd3fc', labelBelow: true, fadeNear: true
+        });
+
+        // 克卜勒 452b：在畫面範圍內就畫出來，否則畫一條指向它的虛線
+        const KP = vMul(KEPLER_LY, k);
+        if (Math.hypot(KP.x, KP.y, KP.z) < SKY_R * 1.05) {
+          pushBody(queue, tags, KP, 5, 5, {
+            color: '#fb923c', light: '#ffedd5', dark: '#9a3412', glow: 'rgba(251, 146, 60, 0.55)',
+            label: '克卜勒 452b（約 1400 光年）', labelColor: '#fdba74', fadeNear: true
+          });
+        } else if (e < 0.5) {
+          const kd = vNorm(KEPLER_LY);
+          pushLine3D(queue, vMul(kd, 14), vMul(kd, SKY_R * 0.92), '#fb923c', 1.3, true, 0.6);
+          pushTag(tags, vMul(kd, SKY_R * 0.92), ['往克卜勒 452b →', '天鵝座方向，1400 光年'], { color: '#fdba74', alpha: 0.95, gap: 6 });
+        }
+
+        const cur = [];
+        const now = [];
+        for (let i = 0; i < DIPPER.length; i++) {
+          cur.push(vMul(dipStarLy(i, t), k));
+          now.push(vMul(DIPPER[i].P, k));
+        }
+
+        // 星座連線（現在的樣子留淡影）
+        const moved = Math.abs(t) > 400;
+        DIPPER_LINES.forEach(pr => {
+          pushLine3D(queue, cur[pr[0]], cur[pr[1]], '#fde68a', 1.5, false, 0.8);
+          if (moved) pushLine3D(queue, now[pr[0]], now[pr[1]], '#94a3b8', 1, true, 0.45);
+        });
+
+        const clump = state.obs === 'kepler' && e > 0.5 && look.zoom < 5;
+        const tiny = dip.k < 0.6 && e < 0.5;   // 比例尺縮小時北斗只剩一小團，個別名字不標
+        for (let i = 0; i < DIPPER.length; i++) {
+          const s = DIPPER[i];
+          const pos = cur[i];
+          const dObs = Math.hypot(...['x', 'y', 'z'].map(a => dipStarLy(i, t)[a] - Oly[a]));
+          const mObs = s.mag + 5 * Math.log10(dObs / s.ly);
+          const px = pxOfMag(s.mag) + (pxOfMag(mObs) - pxOfMag(s.mag)) * e;
+          const faint = mObs > 6;
+
+          // 觀測地點到每顆星的視線
+          if (e < 0.6) pushLine3D(queue, O, pos, '#e879f9', 1, true, (dip.obsT > 0.5 ? 0.5 : 0.3) * (1 - e));
+          if (state.showVel && e < 0.95) {
+            pushArrow(queue, pos, vAdd(pos, vMul(s.Vy, 1e5 * k)), s.group ? '#2dd4bf' : '#fb923c', 0.9 * (1 - e * 0.6), 2);
+          }
+          if (moved) pushStar(queue, now[i], 2.2, '#94a3b8', 0.5);
+          pushStar(queue, pos, px, '#eef4ff', faint && e > 0.5 ? 0.6 : 1);
+
+          if (!clump && !tiny) {
+            const lines = [s.name + ' ' + s.greek];
+            if (e > 0.5) lines.push('約 ' + Math.round(dObs) + ' 光年' + (faint ? '｜' + mObs.toFixed(0) + ' 等，肉眼看不到' : ''));
+            else if (state.obs !== 'kepler') lines.push('約 ' + Math.round(s.ly) + ' 光年');
+            pushTag(tags, pos, lines, { anchor: s.anchor, color: s.group ? '#99f6e4' : '#fed7aa', gap: 9, size: 11.5 });
+          }
+        }
+        if (clump) {
+          pushTag(tags, vMul(dipCentroidLy(t), k), ['北斗七星擠在這一小團', '約 3°，7～9 等，肉眼看不到'], { color: '#fde68a', anchor: 'b', gap: 22 });
+        }
+        if (tiny) {
+          pushTag(tags, vMul(dipCentroidLy(t), k), ['北斗七星'], { color: '#fde68a', anchor: 't', gap: 10, size: 11.5 });
+        }
+      }
+
+      function syncYearUI() {
+        if (slideYear && document.activeElement !== slideYear) slideYear.value = String(Math.round(dip.year / 500) * 500);
+        if (slideYearVal) slideYearVal.textContent = fmtYear(dip.year);
+      }
+
       // =========================================================================
       // 左上角畫布狀態 HUD
       // =========================================================================
@@ -2524,6 +3187,11 @@
         } else if (state.scene === 'planet') {
           const day = Math.round(state.simDay + PL.T);
           lines.push('第 ' + day + ' 天｜火星：' + (state.retro ? '逆行（往西退）' : '順行（往東走）'));
+        } else if (state.scene === 'move') {
+          const au = Math.pow(10, mv.logD);
+          lines.push('距離 ' + fmtDist(au) + '｜一年移動 ' + fmtAng(Math.atan(MV.s / au)));
+        } else if (state.scene === 'dipper') {
+          lines.push('地點：' + OBS_NAME[state.obs] + '｜時間：' + fmtYear(dip.year));
         } else {
           lines.push('黃＝太陽系｜藍＝銀河系內｜紫＝銀河系外');
         }
@@ -2564,7 +3232,7 @@
         state.elapsed += dt;
 
         // 自動緩轉：只在立體 3D 視角、且沒有在拖曳時
-        if (state.autoRotate && !state.isDragging && state.view === '3d') {
+        if (state.autoRotate && !state.isDragging && state.view === '3d' && state.scene !== 'move') {
           camera.targetYaw += dt * 0.10;
         }
 
@@ -2594,6 +3262,24 @@
           state.retro = isRetro(state.simDay);
         }
 
+        // 主題 ④：距離平滑過渡
+        mv.logD += (mv.target - mv.logD) * Math.min(1, dt * 6);
+
+        // 主題 ⑤：觀測地點搬家（比例尺同時縮放）與時間播放
+        const obsTarget = state.obs === 'kepler' ? 1 : 0;
+        if (dip.obsT !== obsTarget) {
+          dip.obsT = clamp01(dip.obsT + (obsTarget > dip.obsT ? 1 : -1) * dt / 1.8);
+        }
+        dip.k = Math.exp(Math.log(DIP_K_NEAR) + (Math.log(DIP_K_FAR) - Math.log(DIP_K_NEAR)) * smooth(clamp01(dip.obsT * 1.6)));
+        if (state.yearPlaying) {
+          dip.year = Math.min(1e5, dip.year + dt * 25000);
+          if (dip.year >= 1e5) {
+            state.yearPlaying = false;
+            syncUI();
+          }
+          syncYearUI();
+        }
+
         // 畫布尺寸改變（旋轉手機、進出全螢幕）時，從地球看的倍率要跟著重算
         if (width !== lastW || height !== lastH) {
           lastW = width;
@@ -2610,12 +3296,14 @@
           drawBackgroundStars(state.elapsed);
           ctx.restore();
         }
-        drawFloor((1 - state.e) * (state.scene === 'orion' ? 1 : 0.6));
+        drawFloor((1 - state.e) * (state.scene === 'orion' ? 1 : state.scene === 'move' ? 0.25 : state.scene === 'dipper' ? 0.35 : 0.6));
 
         const queue = [];
         const tags = [];
         if (state.scene === 'orion') buildOrion(queue, tags);
         else if (state.scene === 'planet') buildPlanet(queue, tags);
+        else if (state.scene === 'move') buildMove(queue, tags);
+        else if (state.scene === 'dipper') buildDipper(queue, tags);
         else buildFar(queue, tags);
 
         // 畫家演算法：依 z 由遠到近排序
@@ -2624,6 +3312,7 @@
           queue[i].draw();
         }
         drawTags(tags);
+        if (state.scene === 'move') drawMagnifier();
 
         drawLeftHUD();
         updateAngleHudValues();
@@ -2753,6 +3442,57 @@
       bindToggle(btnLookback, 'lookback');
       bindToggle(btnPlay, 'playing');
 
+      if (slideDist) {
+        slideDist.addEventListener('input', () => {
+          mv.target = MV.logMin + Number(slideDist.value) / 1000 * (MV.logMax - MV.logMin);
+          syncUI();
+          updateLive();
+        });
+      }
+      stopBtns.forEach(b => b.addEventListener('click', () => {
+        mv.target = Math.log10(Number(b.dataset.au));
+        syncUI();
+        updateLive();
+      }));
+
+      function setObs(o) {
+        if (!OBS_NAME[o]) return;
+        state.obs = o;
+        if (state.view === 'earth') applyEarthLook(false);
+        syncUI();
+        updateLive();
+      }
+      obsBtns.forEach(b => b.addEventListener('click', () => setObs(b.dataset.obs)));
+
+      if (slideYear) {
+        slideYear.addEventListener('input', () => {
+          dip.year = Number(slideYear.value);
+          state.yearPlaying = false;
+          syncUI();
+        });
+      }
+      if (btnYearPlay) {
+        btnYearPlay.addEventListener('click', () => {
+          state.yearPlaying = !state.yearPlaying;
+          if (state.yearPlaying && dip.year >= 1e5 - 1) dip.year = -1e5;
+          syncUI();
+        });
+      }
+      if (btnYearNow) {
+        btnYearNow.addEventListener('click', () => {
+          state.yearPlaying = false;
+          dip.year = 0;
+          syncUI();
+        });
+      }
+      bindToggle(btnVel, 'showVel');
+
+      document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', ev => {
+        ev.preventDefault();
+        setScene(a.dataset.goto);
+        labShell.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }));
+
       if (btnRestart) {
         btnRestart.addEventListener('click', () => {
           restartSim();
@@ -2817,6 +3557,16 @@
         syncUI();
         updateLive();
         syncAutoRotateBtn();
+        // 網址參數：?scene=dipper&obs=kepler&view=earth 可直接開到指定畫面
+        const qs = new URLSearchParams(location.search);
+        if (SCENE_CAM[qs.get('scene')]) {
+          setScene(qs.get('scene'));
+          if (qs.get('obs')) {
+            setObs(qs.get('obs'));
+            dip.obsT = state.obs === 'kepler' ? 1 : 0;
+          }
+          if (qs.get('view') === 'earth') setView('earth');
+        }
         showAngleHud(false); // 一開始先露出 3 秒，讓人知道暫停鈕在這裡
         requestAnimationFrame(animate);
       });
