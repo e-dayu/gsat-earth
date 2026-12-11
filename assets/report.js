@@ -55,7 +55,7 @@
   function reportText() {
     var max = picked.length > 2 ? 140 : 220;
     var ids = [];
-    var lines = ['【地科錯題本｜看不懂回報】' + qno() + '，共 ' + picked.length + ' 段'];
+    var lines = ['【地科3D教室｜看不懂回報】' + qno() + '，共 ' + picked.length + ' 段'];
     picked.forEach(function (el, i) {
       var loc = locate(el);
       ids.push(loc.id);
