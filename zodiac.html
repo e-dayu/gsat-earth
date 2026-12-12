@@ -946,15 +946,17 @@
             <button type="button" id="btn3" class="btn btn-coral">3. 從地球看：太陽在哪個星座</button>
             <button type="button" id="btn4" class="btn btn-magenta">4. 冬至：太陽在人馬座</button>
             <button type="button" id="btn5" class="btn">5. 箭頭 A → 箭頭 B：冬至到春分</button>
+            <button type="button" id="btnMonth" class="btn btn-gold">6. 一個月換一個星座</button>
           </div>
         </div>
 
         <div class="control-row">
           <span class="row-label">B. 季節星座<br>（2＋1 要點）</span>
           <div class="btn-wrap">
-            <button type="button" id="btn6" class="btn btn-gold">6. 晚上看得到哪一邊</button>
-            <button type="button" id="btn7" class="btn btn-emerald">7. 春夏秋冬季星座</button>
-            <button type="button" id="btn8" class="btn btn-coral">8. 公轉軌道其實很小</button>
+            <button type="button" id="btn6" class="btn btn-gold">7. 白天那一側、夜晚那一側</button>
+            <button type="button" id="btn7" class="btn btn-emerald">8. 春夏秋冬季星座</button>
+            <button type="button" id="btnHalf" class="btn btn-magenta">9. 半年後：人馬座變成晚上的星座</button>
+            <button type="button" id="btn8" class="btn btn-coral">10. 公轉軌道其實很小</button>
           </div>
         </div>
 
@@ -984,6 +986,30 @@
         </div>
       </div>
     </section>
+
+    <h2 class="section-heading"><span class="icon-box">🧭</span>先弄懂四個名詞</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>黃道面</td><td>地球繞太陽公轉的軌道所在的平面。<button type="button" class="jump" data-jump="btn1">看 3D ▸</button></td></tr>
+          <tr><td>黃道</td><td>把黃道面延伸到星空，在天球上切出的大圓；也就是從地球看，<span class="hl-gold">太陽一年在星空中走的路線</span>。<button type="button" class="jump" data-jump="btn2">看 3D ▸</button></td></tr>
+          <tr><td>太陽在某星座<br>（太陽運行至某星座）</td><td>從地球往太陽看過去，太陽<span class="hl-gold">背後</span>的那個星座。太陽只是擋在它前面，真正在動的是地球。<button type="button" class="jump" data-jump="btn3">看 3D ▸</button></td></tr>
+          <tr><td>某季星座</td><td>那個季節<span class="hl-gold">夜晚容易觀測到</span>的星座（半夜前後高掛天空），在地球背對太陽的那一側。<button type="button" class="jump" data-jump="btn7">看 3D ▸</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-heading"><span class="icon-box">🪜</span>一步一步推到「季節星座」</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>第 1 步</td><td>地球公轉，從地球看太陽的背景星座一直換；每天約 1°、一個月約一個星座。<button type="button" class="jump" data-jump="btnMonth">看 3D ▸</button></td></tr>
+          <tr><td>第 2 步</td><td>太陽所在的星座和太陽一起升落 → 只在白天出現，<span class="hl-coral">看不到</span>。<button type="button" class="jump" data-jump="btn6">看 3D ▸</button></td></tr>
+          <tr><td>第 3 步</td><td>晚上看得到的是背對太陽那半邊；正對面的星座半夜在中天，是<span class="hl-gold">當季星座</span>。<button type="button" class="jump" data-jump="btn7">看 3D ▸</button></td></tr>
+          <tr><td>第 4 步</td><td>太陽今天所在的星座，要等<span class="hl-gold">半年後</span>地球繞到另一邊，才變成晚上的星座。所以冬至點在夏季星座（人馬座）裡。<button type="button" class="jump" data-jump="btnHalf">看 3D ▸</button></td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2 class="section-heading"><span class="icon-box">📋</span>你不可不知的黃道 13 星座 2＋1 要點</h2>
     <div class="note-box">★ 假設地球位於<strong>冬至</strong>的位置（課本的例子）。換成別的節氣，推法完全一樣。</div>
@@ -1839,7 +1865,7 @@
       // =====================================================================
       // 主題 10-2：黃道 13 星座與季節星座
       // =====================================================================
-      const S = { day: DAY.win, playing: false, k: 1, kT: 1, zod: false, sight: false, night: false, season: false, four: true, ab: null, milky: false, birth: false };
+      const S = { day: DAY.win, playing: false, k: 1, kT: 1, zod: false, sight: false, night: false, season: false, four: true, ab: null, milky: false, birth: false, mv: null, mon: 0, half: false };
       const V0 = { yaw: 180 * DEG, pitch: 46 * DEG, dist: 1230, tgt: [0, 0, 0] };
       PAGE.DEF = V0; PAGE.zoom = [420, 3600];
       const sunZ = () => zodAt(sunDirDeg(S.day)), midZ = () => zodAt(sunDirDeg(S.day) + 180);
@@ -1854,6 +1880,12 @@
           const t = easeIO((S.ab.T - 1) / 6);
           S.day = DAY.win + t * (DAY.spr + 365 - DAY.win);
           if (S.ab.T > 8.5) { S.ab.done = true; }
+          $('daySlider').value = mod(Math.round(S.day) - 1, 365) + 1; $('dayVal').textContent = dayToDate(S.day);
+        } else if (S.mv) {
+          S.mv.T += dt;
+          const t = easeIO(S.mv.T / S.mv.dur);
+          S.day = S.mv.from + (S.mv.to - S.mv.from) * t;
+          if (S.mv.T >= S.mv.dur) { S.day = mod(S.mv.to - 1, 365) + 1; S.mv = null; }
           $('daySlider').value = mod(Math.round(S.day) - 1, 365) + 1; $('dayVal').textContent = dayToDate(S.day);
         } else if (S.playing) {
           S.day = mod(S.day + dt * 18 - 1, 365) + 1;
@@ -1892,7 +1924,16 @@
           addHead(end, add(end, mul(sDir, -20)), '#fde047', 10);
           addText(mul(sDir, ZR * 0.62), '太陽的背景', { dy: -12, align: 'center', size: 11.5, c: '#fef08a' });
         }
+        if (S.mon > 0 && S.zod) {
+          const d0 = dir2(sunDirDeg(DAY.win)), ang = mod(sd - sunDirDeg(DAY.win), 360);
+          addLine([mul(d0, ZSUN), mul(d0, ZR - 8)], { c: '#fde047', w: 1.2, dash: [3, 5], a: 0.55 });
+          addText(mul(d0, ZR * 0.8), '冬至時的視線', { dy: -11, align: 'center', size: 11, c: '#fef08a', a: 0.8 });
+          if (ang > 1 && ang < 179) wedge([0, 0, 0], d0, sDir, ZR * 0.5, 'rgba(253,224,71,0.16)', '#fde047', '約 ' + Math.round(ang) + '°', '#fef08a', { lr: 1.12, size: 13 });
+          else if (ang >= 179 && ang < 359) addText(mul(dir2(sunDirDeg(DAY.win) + ang / 2), ZR * 0.45), '約 ' + Math.round(ang) + '°', { align: 'center', size: 13, c: '#fef08a' });
+        }
         if (S.night && S.zod) {
+          addText(add(ep, mul(sDir, 40)), '正午', { dy: 16, align: 'center', size: 10.5, c: '#fde68a' });
+          addText(add(ep, mul(sDir, -40)), '半夜', { dy: 16, align: 'center', size: 10.5, c: '#a7f3d0' });
           const nd = mul(sDir, -1), end = add(ep, mul(nd, len(sub(mul(nd, ZR), ep)) - 8));
           addLine([add(ep, mul(nd, 22)), end], { c: '#6ee7b7', w: 1.6, dash: [6, 5] });
           addHead(end, add(end, mul(nd, -20)), '#6ee7b7', 10);
@@ -1924,28 +1965,32 @@
         return L;
       };
       PAGE.caption = () => {
+        if (S.mon > 0) return '過了 ' + S.mon + ' 個月：太陽在星座間往東移了約 ' + (S.mon * 30) + '°（每天約 1°、每月約 30°）' + (S.mon >= 12 ? '，剛好一圈。' : '。');
+        if (S.half) return '冬至時看不到的人馬座，半年後（夏至）變成半夜在中天 → 人馬座是夏季星座。';
         if (S.ab) return S.ab.done ? '箭頭 A：地球從冬至公轉到春分；箭頭 B：太陽從人馬座走到雙魚座。' : '地球沿箭頭 A 公轉，從地球看，太陽就沿箭頭 B 在星座前移動。';
         return null;
       };
 
       const TIP = '🎯 <strong>如何觀察互動：</strong>拖「📅 日期」滑桿或按節氣按鈕，看地球走到哪、太陽的背景換成哪個星座。拖曳畫面可以換角度。';
       PAGE.G = {
-        intro: ['♐ 黃道 13 星座', '地球繞著太陽公轉，從地球看出去，太陽的<strong>背景星座</strong>會一直換——一年內依序經過 <strong>13 個星座</strong>，稱為黃道 13 星座。<br>請依序按下方 1 → 8。現在地球在<strong>冬至</strong>的位置。', '🎯 <strong>如何觀察互動：</strong>拖曳旋轉、滾輪或雙指縮放、右鍵或兩指拖曳平移。本圖不是照實際比例畫的，星座的相對位置也不用背。'],
-        b1: ['1. 公轉軌道與四個節氣', '藍色圓圈是地球的<strong>公轉軌道</strong>（黃道面），地球逆時針繞太陽。<br>四個淡色的地球是四個節氣的位置：<strong>春分 3/21、夏至 6/22、秋分 9/23、冬至 12/23</strong>，相隔約三個月（90°）。', TIP],
-        b2: ['2. 外圈：黃道 13 星座', '把很遠很遠的恆星畫在外圈。黃道面往外延伸，會經過這 <strong>13 個星座</strong>：<br>人馬、魔羯、寶瓶、雙魚、白羊、金牛、雙子、巨蟹、獅子、室女、天秤、天蠍、<strong>蛇夫</strong>。<br>★ 相對於遙遠的恆星，地球公轉軌道是<strong>非常小</strong>的一圈，這裡放大畫。', TIP],
-        b3: () => ['3. 從地球看：太陽在哪個星座', '從地球往太陽看過去，視線（黃色虛線）一直延伸到外圈，碰到的就是<strong>太陽的背景星座</strong>。<br>現在是 <strong>' + dayToDate(S.day) + '</strong>，太陽在 <span class="hl-gold">' + ZOD[sunZ()][0] + '座</span>。<br>說「太陽運行至某星座」就是這個意思——其實是地球在動。', TIP],
+        intro: ['♐ 黃道 13 星座', '這一頁要弄懂三件事：<br>① 什麼是<strong>黃道</strong>、太陽「在某個星座」是什麼意思？<br>② 為什麼太陽所在的星座反而<strong>看不到</strong>？<br>③ 什麼是<strong>春夏秋冬季星座</strong>？<br>請從下方 <strong>1</strong> 開始，一顆一顆按到 10。現在地球在<strong>冬至</strong>的位置。', '🎯 <strong>如何觀察互動：</strong>拖曳旋轉、滾輪或雙指縮放、右鍵或兩指拖曳平移。本圖不是照實際比例畫的，星座的相對位置也不用背。'],
+        b1: ['1. 公轉軌道與四個節氣', '藍色圓圈是地球的<strong>公轉軌道</strong>，地球逆時針繞太陽，一年一圈。這個軌道所在的平面叫<span class="hl-gold">黃道面</span>。<br>四個淡色的地球是四個節氣的位置：<strong>春分 3/21、夏至 6/22、秋分 9/23、冬至 12/23</strong>，相隔約三個月（90°）。', TIP],
+        b2: ['2. 外圈：黃道 13 星座', '把很遠很遠的恆星畫在外圈。黃道面往外一直延伸到星空，在天球上切出一個大圓，叫<span class="hl-gold">黃道</span>；黃道經過的星座共有 <strong>13 個</strong>：<br>人馬、魔羯、寶瓶、雙魚、白羊、金牛、雙子、巨蟹、獅子、室女、天秤、天蠍、<strong>蛇夫</strong>。<br>★ 相對於遙遠的恆星，地球公轉軌道是<strong>非常小</strong>的一圈，這裡放大畫。', TIP],
+        b3: () => ['3. 從地球看：太陽在哪個星座', '從地球往太陽看過去，視線（黃色虛線）一直延伸到外圈，碰到的就是<strong>太陽的背景星座</strong>。<br>現在是 <strong>' + dayToDate(S.day) + '</strong>，太陽在 <span class="hl-gold">' + ZOD[sunZ()][0] + '座</span>。<br>說「太陽運行至某星座」「太陽在某星座」就是這個意思：太陽並沒有真的跑進那個星座，它只是<strong>擋在那個星座前面</strong>；而且其實是地球在動。', TIP],
         b4: ['4. 冬至：太陽在人馬座', '假設地球在<strong>冬至</strong>的位置：<br>(1) 從地球可見太陽位於人馬座的方向 → 稱<strong>太陽運行至人馬座</strong>。<br>(2) 這一天太陽在天球上的位置叫冬至點 → <strong>冬至點位於人馬座</strong>。<br>同理：春分點在雙魚座、夏至點在金牛／雙子座附近、秋分點在室女座。', TIP],
         b5: ['5. 箭頭 A → 箭頭 B', '地球從<strong>冬至</strong>的位置公轉到<strong>春分</strong>的位置（<span class="hl-coral">箭頭 A</span>）。<br>同一段時間，從地球看到太陽從<strong>人馬座</strong>運行到<strong>雙魚座</strong>（<span class="hl-coral">箭頭 B</span>）。<br>A 和 B 轉的角度一樣（都是 90°）、方向一樣（都逆時針）。', '🎯 <strong>如何觀察互動：</strong>動畫會自動播放。黃色虛線是視線，看它掃過哪幾個星座：人馬 → 魔羯 → 寶瓶 → 雙魚。'],
-        b6: () => ['6. 晚上看得到哪一邊', '太陽那一側的星座和太陽同時升落，<strong>白天</strong>才在天上，被陽光蓋住看不到（變暗的星座）。<br>晚上看得到的是<strong>背對太陽那一側</strong>（綠色弧線，約半圈）。<br>現在半夜在中天的是 <span class="hl-eme">' + ZOD[midZ()][0] + '座</span>，最容易觀測。', TIP],
-        b7: ['7. 春夏秋冬季星座', '「某季星座」＝<strong>該季節容易在夜晚觀測到的星座</strong>。<br>(3) 冬至時人馬座與太陽同方向，看不到；夜晚容易見到的是對面的<strong>金牛座</strong> → 金牛座屬於<span class="hl-sky">冬季星座</span>。<br>而<strong>人馬座</strong>要到夏天才在夜晚出現 → 屬於<span class="hl-coral">夏季星座</span>。<br>所以：<strong>冬至點在夏季星座裡，夏至點在冬季星座裡</strong>。', '🎯 <strong>如何觀察互動：</strong>星座名稱後面的（春）（夏）（秋）（冬）是它屬於哪一季的星座；橘色點是太陽在二分二至那天的位置。'],
-        b8: ['8. 公轉軌道其實很小', '恆星非常遙遠，相對之下地球公轉軌道只是<strong>非常小的一圈</strong>。<br>所以判斷星座方向時，可以把整個軌道<strong>縮到太陽的位置</strong>來看：<br>從地球看某星座的方向 ≈ 從太陽看那個星座的方向。<br>這是解「幾點鐘哪個星座在中天」這類題目的關鍵（下一單元會用到）。', '🎯 <strong>如何觀察互動：</strong>再按一次可以把軌道放大回來。注意縮小以後，視線指到的星座才是準的。'],
+        mon: () => ['6. 一個月換一個星座', '地球每天公轉約 <strong>1°</strong>，所以從地球看，太陽在星座之間每天也往東移約 1°。<br>一個月約 <strong>30°</strong>，差不多<strong>換一個星座</strong>；12 個月轉一圈 360°，回到原來的星座。<br>現在過了 <strong>' + S.mon + ' 個月</strong>（' + dayToDate(S.mv ? S.mv.to : S.day) + '），太陽在 <span class="hl-gold">' + ZOD[zodAt(sunDirDeg(S.mv ? S.mv.to : S.day))][0] + '座</span>。<br><br>這和 3D-8 的<strong>周年運動</strong>是同一件事的兩種說法：<br>・以星座為準：太陽每天往東移 1°。<br>・以太陽（時鐘）為準：星座每天往西移 1°、提早 4 分鐘升起。', '🎯 <strong>如何觀察互動：</strong><strong>再按一次這顆按鈕</strong>就再過一個月。黃色扇形是太陽從冬至到現在移動的角度。'],
+        half: ['9. 半年後：人馬座變成晚上的星座', '冬至時，人馬座在太陽背後，白天才在天上 → 看不到。<br>地球繼續公轉<strong>半年</strong>，跑到太陽的另一邊（夏至）。<br>這時人馬座變成在<strong>背對太陽</strong>的那一側 → 半夜高掛中天，整晚都看得到。<br>所以人馬座是<span class="hl-coral">夏季星座</span>；而冬至點（冬至那天太陽的位置）就在這個夏季星座裡。<br>規律：<strong>太陽今天所在的星座，要等半年後才是晚上最容易看到的星座</strong>。', '🎯 <strong>如何觀察互動：</strong>動畫會把地球從冬至送到夏至。盯著左邊的人馬座：綠色箭頭（半夜的方向）最後會指到它。'],
+        b6: () => ['7. 白天那一側、夜晚那一側', '地球朝向太陽的那一面是白天（正午的人面向太陽），背對太陽的那一面是夜晚（半夜的人背對太陽）。<br>太陽那一側的星座和太陽同時升落，<strong>白天</strong>才在天上，被陽光蓋住看不到（變暗的星座）。<br>晚上看得到的是<strong>背對太陽那一側</strong>（綠色弧線，約半圈）。<br>現在半夜在中天的是 <span class="hl-eme">' + ZOD[midZ()][0] + '座</span>，最容易觀測。', TIP],
+        b7: ['8. 春夏秋冬季星座', '「某季星座」＝<strong>該季節容易在夜晚觀測到的星座</strong>。<br>(3) 冬至時人馬座與太陽同方向，看不到；夜晚容易見到的是對面的<strong>金牛座</strong> → 金牛座屬於<span class="hl-sky">冬季星座</span>。<br>而<strong>人馬座</strong>要到夏天才在夜晚出現 → 屬於<span class="hl-coral">夏季星座</span>。<br>所以：<strong>冬至點在夏季星座裡，夏至點在冬季星座裡</strong>。', '🎯 <strong>如何觀察互動：</strong>星座名稱後面的（春）（夏）（秋）（冬）是它屬於哪一季的星座；橘色點是太陽在二分二至那天的位置。'],
+        b8: ['10. 公轉軌道其實很小', '恆星非常遙遠，相對之下地球公轉軌道只是<strong>非常小的一圈</strong>。<br>所以判斷星座方向時，可以把整個軌道<strong>縮到太陽的位置</strong>來看：<br>從地球看某星座的方向 ≈ 從太陽看那個星座的方向。<br>這是解「幾點鐘哪個星座在中天」這類題目的關鍵（下一單元會用到）。', '🎯 <strong>如何觀察互動：</strong>再按一次可以把軌道放大回來。注意縮小以後，視線指到的星座才是準的。'],
         play: () => ['▶ 公轉播放', '地球逆時針公轉一圈（一年），太陽依序經過 13 個星座。<br>現在：<strong>' + dayToDate(S.day) + '</strong>，太陽在 <span class="hl-gold">' + ZOD[sunZ()][0] + '座</span>。', TIP],
         date: () => ['📅 ' + dayToDate(S.day), '太陽在 <span class="hl-gold">' + ZOD[sunZ()][0] + '座</span>（白天，看不到）。<br>半夜在中天的是 <span class="hl-eme">' + ZOD[midZ()][0] + '座</span>。', TIP],
         birth: ['🎂 「出生星座」是什麼', '常聽到的「自己的出生星座」是指<strong>太陽星座</strong>：出生當天太陽的背景星座。<br>所以生日那天晚上，反而<strong>看不到</strong>自己的星座（它和太陽在同一邊）。<br>占星學去掉了<strong>蛇夫座</strong>，把黃道等分成 12 宮，每宮約 30 天；實際的 13 星座大小不一，所以占星的「出生星座」和當天實際的太陽背景星座可能不同。', '🎯 <strong>如何觀察互動：</strong>把日期拖到你的生日，看黃色視線指到哪個星座（示意位置，僅供理解）。'],
         milky: ['🌌 夏夜銀河亮、冬夜銀河暗', '銀河系中心在<strong>人馬座</strong>的方向。<br><strong>夏天</strong>的夜晚，地球背對太陽那一面朝向人馬座 → 看向<strong>銀河系中心</strong>，星星多，銀河明亮。<br><strong>冬天</strong>的夜晚朝向相反的方向 → 看向銀河系<strong>外圍盤面</strong>，銀河就黯淡許多。<br>原因是地球<strong>繞太陽公轉</strong>讓夜晚朝向不同，不是太陽繞銀河系公轉。', '🎯 <strong>如何觀察互動：</strong>按「夏至」「冬至」比較綠色箭頭（半夜的方向）指向哪一邊。']
       };
 
-      function base(o) { S.ab = null; S.playing = false; S.milky = false; Object.assign(S, o || {}); }
+      function base(o) { S.ab = null; S.mv = null; S.mon = 0; S.half = false; S.playing = false; S.milky = false; Object.assign(S, o || {}); }
       function setDay(d) { S.day = d; $('daySlider').value = Math.round(d); $('dayVal').textContent = dayToDate(d); }
       on('btn1', () => { base({ four: true, zod: false, sight: false, night: false, season: false, kT: 1 }); view(V0); syncUI(); guide('b1'); });
       on('btn2', () => { base({ zod: true, kT: 1 }); view(V0); syncUI(); guide('b2'); });
@@ -1955,22 +2000,30 @@
       on('btn6', () => { base({ zod: true, sight: true, night: true }); syncUI(); guide('b6'); });
       on('btn7', () => { base({ zod: true, sight: true, night: true, season: true }); setDay(DAY.win); syncUI(); guide('b7'); });
       on('btn8', () => { const small = S.kT < 0.9; base({ zod: true, sight: true, kT: small ? 1 : 0.22 }); syncUI(); guide('b8'); });
-      all('.sea-btn').forEach((b) => b.addEventListener('click', () => { S.ab = null; S.playing = false; setDay(DAY[b.dataset.s]); syncUI(); if (['b3', 'b6', 'date', 'play'].includes(E.guideKey)) { guide(E.guideKey === 'play' ? 'date' : E.guideKey, true); } }));
-      $('daySlider').addEventListener('input', () => { S.ab = null; S.playing = false; setDay(Number($('daySlider').value)); syncUI(); if (['b3', 'b6'].includes(E.guideKey)) reguide(); else guide('date', true); });
-      on('btnPlay', () => { S.ab = null; S.playing = !S.playing; if (S.playing) { S.zod = true; S.sight = true; } syncUI(); if (S.playing) guide('play'); });
+      on('btnMonth', () => {
+        const m = S.mon >= 12 || !S.mon ? 1 : S.mon + 1, from = m === 1 ? DAY.win : S.mv ? S.mv.to : (S.day < DAY.win - 1 ? S.day + 365 : S.day);
+        base({ zod: true, sight: true, night: false, season: false, kT: 1, four: true });
+        S.mon = m; S.day = from; S.mv = { from: from, to: DAY.win + m * 365.25 / 12, T: 0, dur: m === 1 ? 2.2 : 1.6 };
+        view(V0); syncUI(); guide('mon', m > 1);
+      });
+      on('btnHalf', () => { base({ zod: true, sight: true, night: true, season: true, kT: 1, four: true }); S.half = true; S.day = DAY.win; S.mv = { from: DAY.win, to: DAY.sum + 365, T: -1, dur: 6 }; view(V0); syncUI(); guide('half'); });
+      all('.sea-btn').forEach((b) => b.addEventListener('click', () => { S.ab = null; S.mv = null; S.mon = 0; S.half = false; S.playing = false; setDay(DAY[b.dataset.s]); syncUI(); if (['b3', 'b6', 'date', 'play'].includes(E.guideKey)) { guide(E.guideKey === 'play' ? 'date' : E.guideKey, true); } }));
+      $('daySlider').addEventListener('input', () => { S.ab = null; S.mv = null; S.mon = 0; S.half = false; S.playing = false; setDay(Number($('daySlider').value)); syncUI(); if (['b3', 'b6'].includes(E.guideKey)) reguide(); else guide('date', true); });
+      on('btnPlay', () => { S.ab = null; S.mv = null; S.mon = 0; S.half = false; S.playing = !S.playing; if (S.playing) { S.zod = true; S.sight = true; } syncUI(); if (S.playing) guide('play'); });
       on('btnBirth', () => { base({ zod: true, sight: true, night: false, season: false }); syncUI(); guide('birth'); });
       on('btnMilky', () => { base({ zod: true, sight: false, night: true, season: false, kT: 1 }); S.milky = true; setDay(DAY.sum); view({ dist: 1500 }); syncUI(); guide('milky'); });
       on('btnResetAll', () => { base({ four: true, zod: false, sight: false, night: false, season: false, kT: 1 }); S.k = 1; setDay(DAY.win); E.autoRotate = false; pan.x = 0; pan.y = 0; view(V0); syncUI(); guide('intro'); });
       PAGE.sync = () => {
-        act('btn1', S.four && !S.zod); act('btn2', S.zod); act('btn3', S.sight); act('btn5', !!S.ab); act('btn6', S.night); act('btn7', S.season);
+        act('btn1', S.four && !S.zod); act('btn2', S.zod); act('btn3', S.sight); act('btn5', !!S.ab); act('btn6', S.night && !S.half); act('btn7', S.season && !S.half); act('btnMonth', S.mon > 0); act('btnHalf', S.half);
+        $('btnMonth').textContent = S.mon > 0 && S.mon < 12 ? '6. 再過一個月（已過 ' + S.mon + ' 個月）' : '6. 一個月換一個星座';
         act('btn8', S.kT < 0.9); act('btnPlay', S.playing); act('btnMilky', S.milky);
         $('btnPlay').textContent = S.playing ? '⏸️ 暫停公轉' : '▶ 公轉播放';
-        $('btn8').textContent = S.kT < 0.9 ? '8. 把軌道放大回來' : '8. 公轉軌道其實很小';
+        $('btn8').textContent = S.kT < 0.9 ? '10. 把軌道放大回來' : '10. 公轉軌道其實很小';
         const ns = nearSeason();
         all('.sea-btn').forEach((b) => b.classList.toggle('active', b.dataset.s === ns));
       };
-      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btn4', 5: 'btn5', 6: 'btn6', 7: 'btn7', 8: 'btn8', 9: 'btnMilky' };
-      PAGE.onQuery = (q) => { const a = /[?&]day=(\d+)/.exec(q); if (a) setDay(Number(a[1])); const b = /[?&]ab=([\d.]+)/.exec(q); if (b && S.ab) S.ab.T = Number(b[1]); };
+      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btn4', 5: 'btn5', 6: 'btnMonth', 7: 'btn6', 8: 'btn7', 9: 'btnHalf', 10: 'btn8', 11: 'btnMilky' };
+      PAGE.onQuery = (q) => { const a = /[?&]day=(\d+)/.exec(q); if (a) setDay(Number(a[1])); const b = /[?&]ab=([\d.]+)/.exec(q); if (b && S.ab) S.ab.T = Number(b[1]); const c = /[?&]mv=([\d.]+)/.exec(q); if (c && S.mv) S.mv.T = Number(c[1]); };
       setDay(DAY.win);
 
       // ---------- 啟動 ----------

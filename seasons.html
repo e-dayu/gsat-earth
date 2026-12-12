@@ -943,9 +943,11 @@
           <div class="btn-wrap">
             <button type="button" id="btn1" class="btn btn-gold">1. 地球繞太陽公轉</button>
             <button type="button" id="btn2" class="btn btn-emerald">2. 地軸傾斜 23.5°，方向不變</button>
-            <button type="button" id="btn3" class="btn btn-coral">3. 太陽直射點在南北回歸線之間移動</button>
-            <button type="button" id="btn4" class="btn btn-magenta">4. 遠日點、近日點</button>
-            <button type="button" id="btn5" class="btn">5. 太陽在天球黃道上的四個點</button>
+            <button type="button" id="btnNoTilt" class="btn">3. 假如地軸不傾斜</button>
+            <button type="button" id="btn3" class="btn btn-coral">4. 太陽直射點在南北回歸線之間移動</button>
+            <button type="button" id="btnBeam" class="btn btn-gold">5. 直射與斜射：為什麼直射比較熱</button>
+            <button type="button" id="btn4" class="btn btn-magenta">6. 遠日點、近日點</button>
+            <button type="button" id="btn5" class="btn">7. 太陽在天球黃道上的四個點</button>
           </div>
         </div>
 
@@ -968,14 +970,14 @@
         <div class="control-row">
           <span class="row-label">C. 中午太陽仰角<br>（地球剖面圖）</span>
           <div class="btn-wrap">
-            <button type="button" id="btn6" class="btn btn-gold">6. 天頂角＝兩地緯度的夾角</button>
-            <button type="button" id="btn7" class="btn btn-emerald">7. 仰角＝90°－天頂角</button>
+            <button type="button" id="btn6" class="btn btn-gold">8. 天頂角＝兩地緯度的夾角</button>
+            <button type="button" id="btn7" class="btn btn-emerald">9. 仰角＝90°－天頂角</button>
             <button type="button" id="btnSame" class="btn btn-mini">同半球：相減</button>
             <button type="button" id="btnDiff" class="btn btn-mini">不同半球：相加</button>
             <div class="slider-group gold-slider">
               <label for="latSlider">🧍 觀測者緯度</label>
-              <input type="range" id="latSlider" min="-90" max="90" step="0.5" value="30" />
-              <span class="slider-val" id="latVal" style="color:var(--gold);min-width:64px;">30°N</span>
+              <input type="range" id="latSlider" min="-90" max="90" step="0.5" value="50" />
+              <span class="slider-val" id="latVal" style="color:var(--gold);min-width:64px;">50°N</span>
             </div>
             <div class="slider-group gold-slider">
               <label for="decSlider">☀️ 直射緯度</label>
@@ -995,6 +997,32 @@
         </div>
       </div>
     </section>
+
+    <h2 class="section-heading"><span class="icon-box">🧭</span>先弄懂五個名詞</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>直射點</td><td>太陽光<span class="hl-gold">垂直</span>照到地面的地方；那裡正午太陽在頭頂正上方。<button type="button" class="jump" data-jump="btn3">看 3D ▸</button></td></tr>
+          <tr><td>回歸線</td><td>直射點能到達的最北、最南界線：北回歸線 23.5°N、南回歸線 23.5°S。直射點到這裡就「回頭」。</td></tr>
+          <tr><td>天頂</td><td>觀測者頭頂正上方的那一點。</td></tr>
+          <tr><td>天頂角</td><td>太陽和<span class="hl-coral">天頂</span>的夾角。太陽在頭頂時是 0°。<button type="button" class="jump" data-jump="btn6">看 3D ▸</button></td></tr>
+          <tr><td>仰角</td><td>太陽和<span class="hl-sky">地平面</span>的夾角。天頂角＋仰角＝90°。<button type="button" class="jump" data-jump="btn7">看 3D ▸</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-heading"><span class="icon-box">🪜</span>一步一步推到「四季」</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>第 1 步</td><td>假如地軸不傾斜：太陽永遠直射赤道，各地全年一樣 → 沒有四季。<button type="button" class="jump" data-jump="btnNoTilt">看 3D ▸</button></td></tr>
+          <tr><td>第 2 步</td><td>實際上地軸傾斜 23.5°，而且公轉時方向不變 → 半年北半球朝向太陽、半年南半球朝向太陽。<button type="button" class="jump" data-jump="btn2">看 3D ▸</button></td></tr>
+          <tr><td>第 3 步</td><td>於是直射點在 23.5°N～23.5°S 之間來回移動，一年一個來回。<button type="button" class="jump" data-jump="btn3">看 3D ▸</button></td></tr>
+          <tr><td>第 4 步</td><td>直射的地方光線集中 → 熱；斜射的地方同樣的光攤在較大面積 → 冷。<button type="button" class="jump" data-jump="btnBeam">看 3D ▸</button></td></tr>
+          <tr><td>第 5 步</td><td>直射點在北半球 → 北半球中午太陽高、白天長 → <span class="hl-gold">夏季</span>；同時南半球是冬季。半年後相反。</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2 class="section-heading"><span class="icon-box">📋</span>四個節氣一覽</h2>
     <div class="cmp-table-wrap">
@@ -1814,7 +1842,7 @@
       // noon ：地球剖面圖（太陽光從右邊水平射來），算中午太陽的天頂角與仰角
       // =====================================================================
       const A = 300, ER = 34, RN = 130, RS = 230, RC = 150;
-      const S = { scene: 'orbit', day: DAY.sum, playing: false, axes: false, far: false, lat: 30, dec: 23.5, elev: false };
+      const S = { scene: 'orbit', day: DAY.sum, playing: false, axes: false, far: false, lat: 50, dec: 23.5, elev: false, notilt: false, beam: false };
       const VO = { yaw: 180 * DEG, pitch: 48 * DEG, dist: 1050, tgt: [0, 0, 0] };
       const VN = { yaw: 180 * DEG, pitch: 10 * DEG, dist: 1180, tgt: [0, 0, 0] };
       const VP = { yaw: 200 * DEG, pitch: 16 * DEG, dist: 900, tgt: [0, 0, 0] };
@@ -1824,7 +1852,8 @@
       PAGE.curView = () => VV[S.scene];
       const ePos = (day) => mul(dir2(helioLon(day)), A);
       const sunFrom = (day) => mul(dir2(helioLon(day)), -1);                 // 從地球看太陽的方向
-      const decOf = (day) => Math.asin(clamp(dot(sunFrom(day), AXIS), -1, 1)) / DEG;   // 直射緯度
+      const ax = () => (S.notilt ? [0, 0, 1] : AXIS);                           // 自轉軸（可切換成「假如不傾斜」）
+      const decOf = (day) => Math.asin(clamp(dot(sunFrom(day), ax()), -1, 1)) / DEG;   // 直射緯度
       const ln = (v) => (Math.abs(v) < 0.05 ? '0°（赤道）' : fmt1(Math.abs(v)) + '°' + (v > 0 ? 'N' : 'S'));
       const half = (x) => Math.round(x * 2) / 2;
       const seaN = (day) => { const d = mod(day, 365); return d >= DAY.spr && d < DAY.sum ? '春' : d >= DAY.sum && d < DAY.aut ? '夏' : d >= DAY.aut && d < DAY.win ? '秋' : '冬'; };
@@ -1841,7 +1870,7 @@
         if (S.playing) {
           S.day = mod(S.day + dt * 22 - 1, 365) + 1;
           $('daySlider').value = Math.round(S.day); $('dayVal').textContent = dayToDate(S.day);
-          if (E.guideKey === 'date' || E.guideKey === 'play' || E.guideKey === 'b3' || E.guideKey === 'b5') { S._g = (S._g || 0) + dt; if (S._g > 0.25) { S._g = 0; reguide(); } }
+          if (['date', 'play', 'b3', 'b5', 'notilt'].includes(E.guideKey)) { S._g = (S._g || 0) + dt; if (S._g > 0.25) { S._g = 0; reguide(); } }
         }
       };
 
@@ -1856,12 +1885,12 @@
         addText(ar[8], '公轉（逆時針）', { dy: 14, align: 'center', size: 11.5, c: '#bae6fd' });
         const one = (day, name, main) => {
           const C = ePos(day), sun = sunFrom(day);
-          const G = globe(C, main ? ER : ER * 0.8, AXIS, sun, 0, { nLat: main ? 12 : 8, nLon: main ? 24 : 16, alpha: 1 });
+          const G = globe(C, main ? ER : ER * 0.8, ax(), sun, 0, { nLat: main ? 12 : 8, nLon: main ? 24 : 16, alpha: 1 });
           addGlobe(G);
           if (S.axes || main) addGlobeAxis(G, G.r * 1.75, {});
           if (S.axes) {
             addLine([add(C, [0, 0, -G.r * 1.7]), add(C, [0, 0, G.r * 1.9])], { c: '#cbd5e1', w: 1, dash: [3, 4], a: 0.8 });
-            if (main) wedge(add(C, [0, 0, 0]), [0, 0, 1], AXIS, G.r * 1.6, 'rgba(248,113,113,0.25)', '#f87171', '23.5°', '#fecaca', { lr: 1.25, size: 12 });
+            if (main && !S.notilt) wedge(add(C, [0, 0, 0]), [0, 0, 1], AXIS, G.r * 1.6, 'rgba(248,113,113,0.25)', '#f87171', '23.5°', '#fecaca', { lr: 1.25, size: 12 });
           }
           addGlobeLat(G, 0, { c: '#e2e8f0', w: 1, a: 0.8 });
           if (name) addText(add(C, [0, 0, -G.r * 1.9]), name, { dy: 12, align: 'center', size: main ? 13 : 12, c: main ? '#fde047' : '#bfdbfe' });
@@ -1883,32 +1912,46 @@
       }
       function buildNear() {
         const sun = sunFrom(S.day), dec = decOf(S.day);
-        const G = globe([0, 0, 0], RN, AXIS, sun, 0, { nLat: 18, nLon: 36 });
+        const AX = ax(), G = globe([0, 0, 0], RN, AX, sun, 0, { nLat: 18, nLon: 36 });
         addGlobe(G);
-        addGlobeAxis(G, RN * 1.42, { label: '北極' });
+        addGlobeAxis(G, RN * 1.42, { label: S.notilt ? '北極（假想：不傾斜）' : '北極' });
         addLine([[0, 0, -RN * 1.35], [0, 0, -RN]], { c: '#cbd5e1', w: 1, dash: [3, 4], a: 0.8 });
         addLine([[0, 0, RN], [0, 0, RN * 1.5]], { c: '#cbd5e1', w: 1, dash: [3, 4], a: 0.8 });
-        wedge([0, 0, RN], [0, 0, 1], AXIS, RN * 0.36, 'rgba(248,113,113,0.25)', '#f87171', '23.5°', '#fecaca', { lr: 1.9, size: 12 });
+        if (!S.notilt) wedge([0, 0, RN], [0, 0, 1], AXIS, RN * 0.36, 'rgba(248,113,113,0.25)', '#f87171', '23.5°', '#fecaca', { lr: 1.9, size: 12 });
         addGlobeLat(G, 0, { c: '#e2e8f0', w: 1.4 });
         addGlobeLat(G, 23.5, { c: '#fb923c', w: 1.4 });
         addGlobeLat(G, -23.5, { c: '#fb923c', w: 1.4 });
         addGlobeLat(G, 66.5, { c: '#7dd3fc', w: 1, a: 0.7 });
         addGlobeLat(G, -66.5, { c: '#7dd3fc', w: 1, a: 0.7 });
         // 緯度標籤放在球的左右邊緣
-        let side = sub(sun, mul(AXIS, dot(sun, AXIS))); const cs = proj([0, 0, 0]), ps = proj(mul(norm(side), -RN));
-        if (!cs || !ps || Math.abs(ps.x - cs.x) < 40) side = cross(AXIS, sub(cam.pos, [0, 0, 0]));
+        let side = sub(sun, mul(AX, dot(sun, AX))); const cs = proj([0, 0, 0]), ps = proj(mul(norm(side), -RN));
+        if (!cs || !ps || Math.abs(ps.x - cs.x) < 40) side = cross(AX, sub(cam.pos, [0, 0, 0]));
         side = norm(side); const pl = proj(mul(side, -RN)), leftSide = pl && cs && pl.x < cs.x;
         [[0, '赤道', '#e2e8f0'], [23.5, '北回歸線 23.5°N', '#fdba74'], [-23.5, '南回歸線 23.5°S', '#fdba74']].forEach((q) => {
-          const a = q[0] * DEG, p = add(mul(AXIS, RN * Math.sin(a)), mul(side, -RN * Math.cos(a) - 10));
+          const a = q[0] * DEG, p = add(mul(AX, RN * Math.sin(a)), mul(side, -RN * Math.cos(a) - 10));
           addText(p, q[1], { align: leftSide ? 'right' : 'left', size: 11.5, c: q[2] });
         });
         // 平行的太陽光
-        for (let i = -2; i <= 2; i++) {
+        if (S.beam) {
+          const zf = gFront(G), hit = (z) => add([0, 0, z], mul(sun, Math.sqrt(RN * RN - z * z)));
+          const one = (z1, z2, col, fill, name) => {
+            const a1 = Math.asin(z1 / RN), a2 = Math.asin(z2 / RN), arc = [];
+            for (let i = 0; i <= 12; i++) { const a = a1 + (a2 - a1) * i / 12; arc.push(add([0, 0, (RN + 1.5) * Math.sin(a)], mul(sun, (RN + 1.5) * Math.cos(a)))); }
+            addPoly([add([0, 0, z1], mul(sun, 345)), hit(z1), hit(z2), add([0, 0, z2], mul(sun, 345))], { fill: fill, z: zf + 2 });
+            arrow(add([0, 0, z1], mul(sun, 345)), hit(z1), col, { w: 1.6 }); arrow(add([0, 0, z2], mul(sun, 345)), hit(z2), col, { w: 1.6 });
+            addLine(arc, { c: col, w: 6, z: zf - 2 });
+            return Math.abs(a2 - a1) * RN;
+          };
+          const L1 = one(-18, 18, '#fde047', 'rgba(253,224,71,0.22)'), L2 = one(-120, -84, '#fb923c', 'rgba(251,146,60,0.22)');
+          addText(add([0, 0, 30], mul(sun, 250)), '直射：一束光照在 1 份地面', { dy: -8, align: 'center', size: 12.5, c: '#fde047' });
+          addText(add([0, 0, -128], mul(sun, 250)), '斜射：同樣寬的一束光，攤在約 ' + fmt1(L2 / L1) + ' 份地面', { dy: 12, align: 'center', size: 12.5, c: '#fdba74' });
+        }
+        for (let i = -2; i <= 2 && !S.beam; i++) {
           const o = [0, 0, i * 52], hitD = Math.sqrt(RN * RN - o[2] * o[2]);
           arrow(add(o, mul(sun, 345)), add(o, mul(sun, hitD + 6)), i === 0 ? '#fde047' : '#fbbf24', { w: i === 0 ? 2.4 : 1.3, a: i === 0 ? 1 : 0.7 });
         }
         sunBall(mul(sun, 400), 30);
-        addText(add(mul(sun, 400), [0, 0, 40]), '太陽光（平行）', { dy: -8, align: 'center', size: 12, c: '#fde68a' });
+        if (!S.beam) addText(add(mul(sun, 400), [0, 0, 40]), '太陽光（平行）', { dy: -8, align: 'center', size: 12, c: '#fde68a' });
         const sp = mul(sun, RN + 1);
         if (addGlobeDot(G, sp, { r: 5.5, c: '#fde047', ring: '#7c2d12' })) addText(add(sp, mul(sun, 12)), '直射點 ' + ln(half(dec)), { dy: -14, align: 'center', size: 13, c: '#fde047' });
       }
@@ -1994,7 +2037,7 @@
         const dec = half(decOf(S.day)), s = seaN(S.day);
         const L = [['📅 ' + dayToDate(S.day) + '｜太陽直射 ' + ln(dec), '#fde68a']];
         if (S.scene === 'sphere') L.push(['太陽在天球赤道' + (Math.abs(dec) < 0.3 ? '上' : dec > 0 ? '以北 ' + fmt1(dec) + '°' : '以南 ' + fmt1(-dec) + '°'), '#fdba74']);
-        L.push(['北半球：' + s + '季｜南半球：' + OPP[s] + '季', '#a7f3d0']);
+        L.push(S.notilt ? ['假想：地軸不傾斜 → 全年直射赤道，沒有四季', '#fca5a5'] : ['北半球：' + s + '季｜南半球：' + OPP[s] + '季', '#a7f3d0']);
         if (S.scene === 'orbit') L.push(['圖不是照比例畫的（地球、太陽都放大了）', '#94a3b8']);
         return L;
       };
@@ -2012,16 +2055,18 @@
       };
       const noonCard = (title, lead) => () => [title, lead + '<br>現在：直射 <strong>' + ln(S.dec) + '</strong>、觀測者在 <strong>' + ln(S.lat) + '</strong>' + (Math.abs(S.lat) < 0.05 || Math.abs(S.dec) < 0.05 ? '' : sameSide() ? '（<strong>同半球 → 相減</strong>）' : '（<strong>不同半球 → 相加</strong>）') + '<br>天頂角＝' + zenFormula() + (zen() > 90 ? '<br>超過 90° → 太陽在地平面下，整天看不到太陽。' : '<br>仰角＝90° − ' + fmt1(zen()) + '° ＝ <strong>' + fmt1(90 - zen()) + '°</strong>'), TIPN];
       PAGE.G = {
-        intro: ['🌞 為什麼會有四季？', '四季的成因有兩個，缺一不可：<br>① 地球<strong>繞太陽公轉</strong><br>② <strong>地軸傾斜 23.5°</strong>（自轉軸和公轉軸夾 23.5°）<br>於是太陽直射點在南、北回歸線之間來回移動。<br>請依序按下方 1 → 7。', '🎯 <strong>如何觀察互動：</strong>畫面是從斜上方看公轉軌道，四個位置是春分、夏至、秋分、冬至。拖曳可換角度，滾輪縮放。'],
+        intro: ['🌞 為什麼會有四季？', '四季的成因有兩個，缺一不可：<br>① 地球<strong>繞太陽公轉</strong><br>② <strong>地軸傾斜 23.5°</strong>（自轉軸和公轉軸夾 23.5°）<br>於是太陽直射點在南、北回歸線之間來回移動。<br>請從 <strong>1</strong> 開始，一顆一顆按到 9。', '🎯 <strong>如何觀察互動：</strong>畫面是從斜上方看公轉軌道，四個位置是春分、夏至、秋分、冬至。拖曳可換角度，滾輪縮放。'],
         b1: ['1. 地球繞太陽公轉', '地球在公轉軌道面（<strong>黃道面</strong>）上，以<strong>逆時針</strong>方向繞太陽一圈，約 365 天。<br>依序經過：春分 3/21 → 夏至 6/22 → 秋分 9/23 → 冬至 12/23。<br>黃色字是現在地球所在的位置。', TIPD],
         b2: ['2. 地軸傾斜 23.5°，方向不變', '紅線是地軸，白色虛線垂直公轉軌道面。兩者夾 <span class="hl-coral">23.5°</span>。<br>重點：公轉一整圈，四個位置的地軸<strong>互相平行</strong>，永遠指向同一個方向（北極星）。<br>所以夏至時北極倒向太陽，半年後的冬至，北極變成背向太陽。', '🎯 <strong>如何觀察互動：</strong>比較四個位置的紅線：是不是都朝同一邊倒？再看哪個位置北半球比較朝向太陽。'],
-        b3: () => { const dec = half(decOf(S.day)); return ['3. 太陽直射點南北移動', '把地球放大來看。太陽光平行射來，<span class="hl-gold">黃色粗線</span>那一道正好垂直照到地面，叫<strong>直射點</strong>。<br>現在 ' + dayToDate(S.day) + '：直射 <strong>' + ln(dec) + '</strong>。<br>夏至直射<span class="hl-gold">北回歸線 23.5°N</span> → 秋分直射赤道 → 冬至直射<span class="hl-gold">南回歸線 23.5°S</span> → 春分又回到赤道。<br>直射點只會在南、北回歸線之間移動。', '🎯 <strong>如何觀察互動：</strong>按「▶ 公轉播放」，看太陽繞到另一邊時，直射點怎麼在兩條橘色線之間上下移動。（實際上是地球在公轉，這裡把地球固定在中間比較好看。）']; },
-        b4: ['4. 遠日點、近日點', '地球公轉軌道是很接近圓的橢圓。<br><span style="color:#f9a8d4;font-weight:800">遠日點</span>在 7 月初（北半球夏季），<span class="hl-eme">近日點</span>在 1 月初（北半球冬季）。<br>北半球夏天時，地球反而離太陽<strong>比較遠</strong>！<br>所以四季<strong>不是</strong>因為離太陽遠近，而是地軸傾斜造成直射點移動。', '🎯 <strong>如何觀察互動：</strong>看遠日點靠近哪個節氣、近日點靠近哪個節氣。兩者距離只差約 3%，圖上的軌道畫成圓形。'],
-        b5: () => { const dec = half(decOf(S.day)); return ['5. 太陽在天球黃道上的四個點', '換成以<strong>地球為中心</strong>的天球來看：太陽一年沿著<span class="hl-gold">黃道</span>繞一圈。<br>黃道和<span class="hl-sky">天球赤道</span>夾 23.5°，所以太陽有時在天球赤道以北、有時以南。<br>春分點、秋分點：黃道和天球赤道的交點。<br>夏至點：最北（+23.5°）；冬至點：最南（−23.5°）。<br>現在 ' + dayToDate(S.day) + '：太陽在天球赤道' + (Math.abs(dec) < 0.3 ? '上' : dec > 0 ? '以北 ' + fmt1(dec) + '°' : '以南 ' + fmt1(-dec) + '°') + '。', '🎯 <strong>如何觀察互動：</strong>太陽在天球赤道以北幾度，就是直射北緯幾度——這和按鈕 3 是同一件事的兩種畫法。']; },
+        b3: () => { const dec = half(decOf(S.day)); return ['4. 太陽直射點南北移動', '把地球放大來看。太陽光平行射來，<span class="hl-gold">黃色粗線</span>那一道正好垂直照到地面，叫<strong>直射點</strong>。<br>現在 ' + dayToDate(S.day) + '：直射 <strong>' + ln(dec) + '</strong>。<br>夏至直射<span class="hl-gold">北回歸線 23.5°N</span> → 秋分直射赤道 → 冬至直射<span class="hl-gold">南回歸線 23.5°S</span> → 春分又回到赤道。<br>直射點只會在南、北回歸線之間移動。', '🎯 <strong>如何觀察互動：</strong>按「▶ 公轉播放」，看太陽繞到另一邊時，直射點怎麼在兩條橘色線之間上下移動。（實際上是地球在公轉，這裡把地球固定在中間比較好看。）']; },
+        notilt: () => ['3. 假如地軸不傾斜', '先想最簡單的情況：假如地軸<strong>沒有傾斜</strong>（垂直公轉軌道面）。<br>不管地球公轉到哪裡，太陽永遠<strong>直射赤道</strong>（現在直射 ' + ln(half(decOf(S.day))) + '）。<br>每個地方一年到頭中午太陽都一樣高、白天都一樣長 → <strong>沒有四季</strong>。<br>所以光是「公轉」不夠，還要加上「地軸傾斜」，直射點才會南北移動 → 按 4。', '🎯 <strong>如何觀察互動：</strong>太陽會自動繞一圈（代表地球公轉一年）。盯著黃色的直射點：它是不是一直待在赤道上？'],
+        beam: ['5. 直射與斜射：為什麼直射比較熱', '兩束<strong>一樣寬</strong>的太陽光（能量一樣多）：<br><span class="hl-gold">黃色那束</span>垂直照到地面（直射），集中在一小塊地面上。<br><span style="color:#fb923c;font-weight:800">橘色那束</span>斜斜地照到地面（斜射），同樣的光被攤在比較大的一塊地面上（粗線比較長）。<br>所以直射的地方每單位面積得到的能量多 → 比較熱；離直射點愈遠、太陽愈斜 → 愈冷。<br>這就是為什麼「直射點在哪個半球」決定了哪個半球是夏天。<br>（畫面是夏至：北回歸線附近被直射，南半球中緯度被斜射 → 南半球是冬天。）', '🎯 <strong>如何觀察互動：</strong>比較地球表面上黃色粗線和橘色粗線的長度。拖曳畫面可以換角度。'],
+        b4: ['6. 遠日點、近日點', '地球公轉軌道是很接近圓的橢圓。<br><span style="color:#f9a8d4;font-weight:800">遠日點</span>在 7 月初（北半球夏季），<span class="hl-eme">近日點</span>在 1 月初（北半球冬季）。<br>北半球夏天時，地球反而離太陽<strong>比較遠</strong>！<br>所以四季<strong>不是</strong>因為離太陽遠近，而是地軸傾斜造成直射點移動。', '🎯 <strong>如何觀察互動：</strong>看遠日點靠近哪個節氣、近日點靠近哪個節氣。兩者距離只差約 3%，圖上的軌道畫成圓形。'],
+        b5: () => { const dec = half(decOf(S.day)); return ['7. 太陽在天球黃道上的四個點', '換成以<strong>地球為中心</strong>的天球來看：太陽一年沿著<span class="hl-gold">黃道</span>繞一圈。<br>黃道和<span class="hl-sky">天球赤道</span>夾 23.5°，所以太陽有時在天球赤道以北、有時以南。<br>春分點、秋分點：黃道和天球赤道的交點。<br>夏至點：最北（+23.5°）；冬至點：最南（−23.5°）。<br>現在 ' + dayToDate(S.day) + '：太陽在天球赤道' + (Math.abs(dec) < 0.3 ? '上' : dec > 0 ? '以北 ' + fmt1(dec) + '°' : '以南 ' + fmt1(-dec) + '°') + '。', '🎯 <strong>如何觀察互動：</strong>太陽在天球赤道以北幾度，就是直射北緯幾度——這和按鈕 4 是同一件事的兩種畫法。']; },
         play: () => { const c = dateCard(); return ['▶ 公轉播放', c[1], c[2]]; },
         date: dateCard,
-        b6: noonCard('6. 天頂角＝兩地緯度的夾角', '這是地球的剖面圖，太陽光從右邊平行射來。<br><strong>天頂角</strong>＝太陽光和頭頂方向（天頂）的夾角。<br>因為太陽光互相平行，觀測者那裡的天頂角，會等於地心那裡「觀測者」和「直射點」兩條連線的夾角（<span style="color:#f9a8d4;font-weight:800">兩個粉紅色的角一樣大</span>）＝<strong>兩地緯度的夾角</strong>。'),
-        b7: noonCard('7. 仰角＝90°－天頂角', '<span class="hl-sky">藍色線</span>是觀測者的地平面，和天頂方向垂直（90°）。<br><strong>仰角</strong>＝太陽光和地平面的夾角，所以<br><span class="hl-gold">仰角＝90° − 天頂角</span>。'),
+        b6: noonCard('8. 天頂角＝兩地緯度的夾角', '這是地球的剖面圖，太陽光從右邊平行射來。<br><strong>天頂</strong>＝觀測者頭頂正上方（從地心穿過腳底往外的方向，綠色虛線）。<br><strong>天頂角</strong>＝太陽光和頭頂方向（天頂）的夾角。<br>因為太陽光互相平行，觀測者那裡的天頂角，會等於地心那裡「觀測者」和「直射點」兩條連線的夾角（<span style="color:#f9a8d4;font-weight:800">兩個粉紅色的角一樣大</span>）＝<strong>兩地緯度的夾角</strong>。'),
+        b7: noonCard('9. 仰角＝90°－天頂角', '<span class="hl-sky">藍色線</span>是觀測者的地平面，和天頂方向垂直（90°）。<br><strong>仰角</strong>＝太陽光和地平面的夾角，所以<br><span class="hl-gold">仰角＝90° − 天頂角</span>。'),
         same: noonCard('同半球：緯度相減', '觀測者和直射點在<strong>同一個半球</strong>時，兩地緯度的夾角＝<strong>大減小</strong>：|θ₂ − θ₁|。'),
         diff: noonCard('不同半球：緯度相加', '觀測者和直射點分別在<strong>南、北半球</strong>時，兩地緯度的夾角要跨過赤道＝<strong>相加</strong>：θ₁ ＋ θ₂。'),
         noon: noonCard('中午太陽的天頂角與仰角', '天頂角＝觀測者緯度和直射緯度的夾角；仰角＝90° − 天頂角。'),
@@ -2030,7 +2075,7 @@
       };
 
       function go(scene, o) {
-        S.playing = false;
+        S.playing = false; S.notilt = false; S.beam = false;
         if (S.scene !== scene) { S.scene = scene; E.fade = 1; pan.x = 0; pan.y = 0; view(VV[scene], true); } else view(VV[scene]);
         Object.assign(S, o || {});
       }
@@ -2038,32 +2083,34 @@
       on('btn1', () => { go('orbit', { axes: false, far: false }); syncUI(); guide('b1'); });
       on('btn2', () => { go('orbit', { axes: true, far: false }); syncUI(); guide('b2'); });
       on('btn3', () => { go('near'); syncUI(); guide('b3'); });
+      on('btnNoTilt', () => { go('near', { notilt: true }); S.playing = true; syncUI(); guide('notilt'); });
+      on('btnBeam', () => { go('near', { beam: true, day: DAY.sum }); view({ yaw: 180 * DEG, pitch: 2 * DEG, dist: 1180, tgt: [0, 0, 0] }); syncUI(); guide('beam'); });
       on('btn4', () => { go('orbit', { axes: false, far: true }); syncUI(); guide('b4'); });
       on('btn5', () => { go('sphere'); syncUI(); guide('b5'); });
       on('btn6', () => { go('noon', { elev: false }); syncUI(); guide('b6'); });
       on('btn7', () => { go('noon', { elev: true }); syncUI(); guide('b7'); });
       on('btnSame', () => { go('noon', { elev: true, lat: 40, dec: 23.5 }); syncUI(); guide('same'); });
       on('btnDiff', () => { go('noon', { elev: true, lat: 40, dec: -23.5 }); syncUI(); guide('diff'); });
-      const NK = ['b6', 'b7', 'same', 'diff', 'noon'], DK = ['b3', 'b5'];
+      const NK = ['b6', 'b7', 'same', 'diff', 'noon'], DK = ['b3', 'b5', 'notilt'];
       const afterNoon = () => { syncUI(); if (NK.includes(E.guideKey)) reguide(); else guide('noon', true); };
       const afterDay = () => { syncUI(); if (DK.includes(E.guideKey)) reguide(); else guide('date', true); };
       all('.sea-btn').forEach((b) => b.addEventListener('click', () => {
-        S.playing = false; setDay(DAY[b.dataset.s]);
+        S.playing = false; S.beam = false; setDay(DAY[b.dataset.s]);
         if (S.scene === 'noon') { S.dec = half(decOf(S.day)); afterNoon(); } else afterDay();
       }));
       $('daySlider').addEventListener('input', () => {
-        S.playing = false; setDay(Number($('daySlider').value));
+        S.playing = false; S.beam = false; setDay(Number($('daySlider').value));
         if (S.scene === 'noon') { S.dec = half(decOf(S.day)); afterNoon(); } else afterDay();
       });
-      on('btnPlay', () => { if (S.scene === 'noon') go('near'); S.playing = !S.playing; syncUI(); if (S.playing) guide(DK.includes(E.guideKey) ? E.guideKey : 'play', DK.includes(E.guideKey)); });
+      on('btnPlay', () => { if (S.scene === 'noon') go('near'); S.beam = false; S.playing = !S.playing; syncUI(); if (S.playing) guide(DK.includes(E.guideKey) ? E.guideKey : 'play', DK.includes(E.guideKey)); });
       $('latSlider').addEventListener('input', () => { if (S.scene !== 'noon') go('noon', { elev: true }); S.lat = Number($('latSlider').value); afterNoon(); });
       $('decSlider').addEventListener('input', () => { if (S.scene !== 'noon') go('noon', { elev: true }); S.dec = Number($('decSlider').value); afterNoon(); });
       on('btnQ1', () => { go('noon', { elev: false, lat: 30, dec: 23.5, day: DAY.sum }); syncUI(); guide('q1'); });
       on('btnQ2', () => { go('noon', { elev: true, lat: -20, dec: 23.5, day: DAY.sum }); syncUI(); guide('q2'); });
-      on('btnResetAll', () => { E.autoRotate = false; go('orbit', { axes: false, far: false, day: DAY.sum, lat: 30, dec: 23.5, elev: false }); pan.x = 0; pan.y = 0; view(VO); syncUI(); guide('intro'); });
+      on('btnResetAll', () => { E.autoRotate = false; go('orbit', { axes: false, far: false, day: DAY.sum, lat: 50, dec: 23.5, elev: false }); pan.x = 0; pan.y = 0; view(VO); syncUI(); guide('intro'); });
       PAGE.sync = () => {
         const sc = S.scene;
-        act('btn1', sc === 'orbit' && !S.axes && !S.far); act('btn2', sc === 'orbit' && S.axes); act('btn3', sc === 'near'); act('btn4', sc === 'orbit' && S.far); act('btn5', sc === 'sphere');
+        act('btn1', sc === 'orbit' && !S.axes && !S.far); act('btn2', sc === 'orbit' && S.axes); act('btn3', sc === 'near' && !S.notilt && !S.beam); act('btnNoTilt', S.notilt); act('btnBeam', S.beam); act('btn4', sc === 'orbit' && S.far); act('btn5', sc === 'sphere');
         act('btn6', sc === 'noon' && !S.elev); act('btn7', sc === 'noon' && S.elev);
         act('btnSame', sc === 'noon' && S.lat * S.dec > 0); act('btnDiff', sc === 'noon' && S.lat * S.dec < 0);
         act('btnPlay', S.playing);
@@ -2073,7 +2120,7 @@
         $('latSlider').value = S.lat; $('latVal').textContent = ln(S.lat).replace('（赤道）', '');
         $('decSlider').value = S.dec; $('decVal').textContent = ln(S.dec).replace('（赤道）', '');
       };
-      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btn4', 5: 'btn5', 6: 'btn6', 7: 'btn7', 8: 'btnQ1', 9: 'btnQ2' };
+      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btnNoTilt', 4: 'btn3', 5: 'btnBeam', 6: 'btn4', 7: 'btn5', 8: 'btn6', 9: 'btn7', 10: 'btnQ1', 11: 'btnQ2' };
       PAGE.onQuery = (q) => {
         const a = /[?&]day=(\d+)/.exec(q); if (a) { S.day = Number(a[1]); syncUI(); reguide(); }
         const b = /[?&]lat=(-?[\d.]+)/.exec(q); if (b) { S.lat = Number(b[1]); syncUI(); reguide(); }

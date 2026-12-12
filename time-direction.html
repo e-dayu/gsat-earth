@@ -944,8 +944,9 @@
             <button type="button" id="btn1" class="btn btn-gold">1. 正對太陽＝正午 12 點</button>
             <button type="button" id="btn2" class="btn btn-emerald">2. 逆時針每 15° 加 1 小時</button>
             <button type="button" id="btn3" class="btn btn-coral">3. 逆時針方向＝東</button>
-            <button type="button" id="btn4" class="btn btn-magenta">4. 中天、東方、西方指到哪個星座</button>
-            <button type="button" id="btn5" class="btn">5. 把公轉軌道縮到太陽的位置</button>
+            <button type="button" id="btnHor" class="btn btn-gold">4. 頭頂是中天、切線是地平面</button>
+            <button type="button" id="btn4" class="btn btn-magenta">5. 中天、東方、西方指到哪個星座</button>
+            <button type="button" id="btn5" class="btn">6. 把公轉軌道縮到太陽的位置</button>
           </div>
         </div>
 
@@ -966,6 +967,7 @@
             <button type="button" class="btn btn-mini pick-btn" data-h="18">18:00</button>
             <button type="button" class="btn btn-mini pick-btn" data-h="24">24:00</button>
             <button type="button" id="btnSpin" class="btn btn-emerald">▶ 自轉一圈</button>
+            <button type="button" id="btnNight" class="btn">🌙 從傍晚看到清晨</button>
           </div>
         </div>
 
@@ -980,6 +982,18 @@
         </div>
       </div>
     </section>
+
+    <h2 class="section-heading"><span class="icon-box">🧭</span>先弄懂圖上的小人</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>頭頂方向</td><td>從地心穿過腳底往外的方向。它指到的星空，就是此刻<span class="hl-gold">在中天</span>的星座。<button type="button" class="jump" data-jump="btnHor">看 3D ▸</button></td></tr>
+          <tr><td>地平面</td><td>和腳下地面相切的直線。頭頂那一側的半邊天看得到，另一半被地球擋住。</td></tr>
+          <tr><td>東方、西方地平線</td><td>地平面的兩端。地球往東（逆時針）轉，所以逆時針那一端是<span class="hl-eme">東</span>（星座正要升起），另一端是<span class="hl-coral">西</span>（正要落下）。<button type="button" class="jump" data-jump="btn3">看 3D ▸</button></td></tr>
+          <tr><td>幾點鐘</td><td>看小人和太陽的相對位置：面向太陽是 12 點，背對太陽是 24 點；太陽在東邊地平線是 6 點，在西邊地平線是 18 點。<button type="button" class="jump" data-jump="btn2">看 3D ▸</button></td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2 class="section-heading"><span class="icon-box">📋</span>判斷時間與方位的小撇步（三步驟）</h2>
     <div class="note-box">題目的圖通常是<strong>從北極上空往下看</strong>：地球自轉、公轉都是<strong>逆時針</strong>。</div>
@@ -1836,7 +1850,7 @@
       // =====================================================================
       // 主題 10-3：判斷時間與方位（從北極上空往下看；為了看清楚，不畫地軸傾斜）
       // =====================================================================
-      const S = { sea: 'sum', h: 12, k: 1, kT: 1, four: false, ew: false, sky: false, spin: null, q: 0 };
+      const S = { sea: 'sum', h: 12, k: 1, kT: 1, four: false, ew: false, sky: false, hor: false, spin: null, q: 0 };
       const V0 = { yaw: 180 * DEG, pitch: 74 * DEG, dist: 1320, tgt: [0, 0, 0] };
       PAGE.DEF = V0; PAGE.zoom = [380, 3600];
       const KS = 0.3;
@@ -1855,14 +1869,14 @@
         if (Math.abs(S.kT - S.k) < 0.002) S.k = S.kT;
         if (S.spin) {
           S.spin.T += dt;
-          const h = Math.min(24, Math.floor(S.spin.T / 0.55));
-          if (mod(12 + h, 24) !== S.h || h === 24) { S.h = mod(12 + h, 24); syncUI(); reguide(); }
-          if (h >= 24) { S.spin = null; S.h = 12; syncUI(); reguide(); }
+          const n = S.spin.n, h = Math.min(n, Math.floor(S.spin.T / S.spin.dur));
+          if (mod(S.spin.start + h, 24) !== S.h) { S.h = mod(S.spin.start + h, 24); syncUI(); reguide(); }
+          if (h >= n) { S.spin = null; syncUI(); reguide(); }
         }
       };
 
       PAGE.build = () => {
-        const k = S.k, er = 58 * lerp(0.32, 1, clamp((k - KS) / (1 - KS), 0, 1));
+        const k = S.k, er = Math.max(S.hor ? 30 : 0, 58 * lerp(0.32, 1, clamp((k - KS) / (1 - KS), 0, 1)));
         const ep = earthPos(DAY[S.sea], k), sd = dir2(sunD());
         drawSunZ();
         addText([0, ZSUN * 1.2, 0], '太陽', { dy: -10, align: 'center', size: 12.5, c: '#fde68a' });
@@ -1890,12 +1904,27 @@
         // 現在的觀測者
         const zd = dir2(zenD()), foot = add(ep, mul(zd, er)), east = dir2(zenD() + 90), west = dir2(zenD() - 90);
         addFig(foot, zd, er * 0.5, '', { z: zf - 4 });
-        if (!S.four && k > 0.6) addText(add(ep, mul(zd, er * 1.5 + 22)), hstr(S.h), { align: 'center', size: 12.5, c: '#fde047' });
-        if (S.ew || S.sky) {
-          const hl = er * 1.15;
+        if (!S.four && !S.hor && k > 0.6) addText(add(ep, mul(zd, er * 1.5 + 22)), hstr(S.h), { align: 'center', size: 12.5, c: '#fde047' });
+        if (S.hor || S.sky) {   // 此刻看得到的半邊天：頭頂方向左右各 90°
+          const qW = hitRing(foot, west), qE = hitRing(foot, east), aW = Math.atan2(qW[1], qW[0]) / DEG, aE = Math.atan2(qE[1], qE[0]) / DEG;
+          addLine(circlePts([0, 0, 0], [0, 0, 1], ZR - 24, 60, dir2(aW), 0, mod(aE - aW, 360)), { c: '#6ee7b7', w: 3, a: 0.7, chunk: 6 });
+          if (S.hor) {
+            addLine([foot, mul(qE, 0.94)], { c: '#6ee7b7', w: 1.2, dash: [5, 5], a: 0.7 }); addLine([foot, mul(qW, 0.94)], { c: '#6ee7b7', w: 1.2, dash: [5, 5], a: 0.7 });
+            addText(mul(qE, 0.8), '東方地平線（升起）', { dy: -11, align: 'center', size: 11.5, c: '#a7f3d0' });
+            addText(mul(qW, 0.8), '西方地平線（落下）', { dy: -11, align: 'center', size: 11.5, c: '#fbcfe8' });
+            arrow(add(foot, mul(zd, er * 0.62)), add(foot, mul(zd, er * 0.62 + 78)), '#fde047', { w: 2.2, z: zf - 5 });
+            addText(add(foot, mul(zd, er * 0.62 + 92)), '頭頂（中天）', { dy: -9, align: 'center', size: 12, c: '#fde047' });
+            addText(add(foot, mul(zd, er * 0.62 + 92)), (S.h === 0 ? '24:00' : S.h + ':00') + ' 的人', { dy: 8, align: 'center', size: 11.5, c: '#fde047' });
+            addText(mul(dir2(zenD() + 48), ZR - 78), '此刻看得到的半邊天', { align: 'center', size: 12, c: '#a7f3d0' });
+            addText(mul(dir2(zenD() + 180 + 40), ZR - 90), '在地平面下，看不到', { align: 'center', size: 11.5, c: '#94a3b8' });
+          }
+        }
+        if (S.ew || S.sky || S.hor) {
+          const hl = er * (S.hor ? 2.1 : 1.15);
           addLine([add(foot, mul(west, hl)), add(foot, mul(east, hl))], { c: '#6ee7b7', w: 2.2, z: zf - 5 });
-          if (k > 0.6) addText(add(foot, mul(east, hl + 12)), '東', { align: 'center', size: 13, c: '#6ee7b7' });
-          if (k > 0.6) addText(add(foot, mul(west, hl + 12)), '西', { align: 'center', size: 13, c: '#6ee7b7' });
+
+          if (k > 0.6 || S.hor) addText(add(foot, mul(east, hl + 12)), '東', { align: 'center', size: 13, c: '#6ee7b7' });
+          if (k > 0.6 || S.hor) addText(add(foot, mul(west, hl + 12)), '西', { align: 'center', size: 13, c: '#6ee7b7' });
         }
         if (S.sky) {
           const ray = (d, col, name) => {
@@ -1923,43 +1952,47 @@
 
       const TIP = '🎯 <strong>如何觀察互動：</strong>拖「🕐 時刻」滑桿，小人會跟著地球逆時針轉；按節氣可以把地球換到別的位置。';
       PAGE.G = {
-        intro: ['🧭 判斷時間與方位', '題目常給一張「從北極上空看」的公轉圖，問<strong>幾點鐘、哪個星座在哪個方位</strong>。<br>只要三步驟：① 找 12 點 ② 逆時針數時間 ③ 逆時針方向是東。<br>請依序按下方 1 → 5。現在地球在<strong>夏至</strong>的位置。', '🎯 <strong>如何觀察互動：</strong>畫面是從北極上空往下看，所以地球自轉、公轉都是逆時針。拖曳可以換角度，滾輪縮放。'],
+        intro: ['🧭 判斷時間與方位', '題目常給一張「從北極上空看」的公轉圖，問<strong>幾點鐘、哪個星座在哪個方位</strong>。<br>只要三步驟：① 找 12 點 ② 逆時針數時間 ③ 逆時針方向是東。<br>請依序按下方 1 → 6。現在地球在<strong>夏至</strong>的位置。', '🎯 <strong>如何觀察互動：</strong>畫面是從北極上空往下看，所以地球自轉、公轉都是逆時針。拖曳可以換角度，滾輪縮放。'],
         b1: ['1. 正對太陽＝正午 12 點', '<strong>步驟 1</strong>：先找出地球上<strong>正對太陽</strong>的位置，這裡是<span class="hl-gold">正午 12 點</span>。<br>黃色虛線是太陽光；小人站的地方，太陽就在頭頂方向（中天）。<br>背對太陽的那一側就是<strong>半夜 24 點</strong>。', TIP],
         b2: () => ['2. 逆時針每 15° 加 1 小時', '<strong>步驟 2</strong>：地球逆時針自轉一圈 360° 是 24 小時，所以<span class="hl-gold">每轉 15° 就多 1 小時</span>。<br>從 12 點逆時針轉 90° → <strong>18 點</strong>（+6 小時）；再 90° → <strong>24 點</strong>；再 90° → <strong>6 點</strong>。<br>例如轉 135° → 135 ÷ 15 ＝ 9 小時 → 21:00。<br>現在小人在 <strong>' + hstr(S.h) + '</strong>。', '🎯 <strong>如何觀察互動：</strong>按「▶ 自轉一圈」看小人從 12 點走到 18、24、6 點再回來。'],
         b3: () => ['3. 逆時針方向＝東', '<strong>步驟 3</strong>：位置定出來後，利用<strong>逆時針</strong>方向定出西 → 東。<br>因為地球由西向東自轉，所以小人被帶著前進的方向（逆時針）就是<span class="hl-eme">東</span>，另一邊是<span class="hl-eme">西</span>。<br>綠色線是小人的地平面。<br>驗證：' + (S.h === 18 ? '18 點時<strong>西邊</strong>正好指向太陽 → 太陽在西方落下 ✔' : S.h === 6 ? '6 點時<strong>東邊</strong>正好指向太陽 → 太陽從東方升起 ✔' : '把時刻調到 6:00 或 18:00，看太陽是不是在東邊／西邊。'), TIP],
-        b4: () => { const a = answers(); return ['4. 指到哪個星座', '從小人的位置畫三條線到外圈：<br><span class="hl-gold">頭頂方向</span> → 中天的星座<br><span class="hl-eme">東邊地平面</span> → 東方地平線附近（剛升起）<br><span style="color:#f9a8d4;font-weight:800">西邊地平面</span> → 西方地平線附近（快落下）<br>⚠ 但現在公轉軌道畫得很大，虛線指到的<strong>不一定對</strong>。正確答案是：中天 <strong>' + ZOD[a.mid][0] + '座</strong>、東方 <strong>' + ZOD[a.east][0] + '座</strong>、西方 <strong>' + ZOD[a.west][0] + '座</strong>。接著按 5 看為什麼。', TIP]; },
-        b5: () => { const a = answers(); return ['5. 把公轉軌道縮到太陽的位置', '★ 解這種題目一定要記得：地球繞太陽公轉，相對於遙遠恆星是<strong>非常小的一圈</strong>。<br>要把公轉軌道<strong>幾乎縮到太陽的位置</strong>，方向才讀得準。<br>縮小後：中天 <strong>' + ZOD[a.mid][0] + '座</strong>、東方 <strong>' + ZOD[a.east][0] + '座</strong>、西方 <strong>' + ZOD[a.west][0] + '座</strong>。<br>實際做題：直接從<strong>太陽</strong>畫出和小人頭頂<strong>平行</strong>的方向去讀星座。', '🎯 <strong>如何觀察互動：</strong>再按一次把軌道放大回來，比較虛線指到的星座有沒有變。冬至 6:00 是最經典的例子。']; },
+        hor: () => ['4. 頭頂是中天、切線是地平面', '把小人當成自己。<br><span class="hl-gold">頭頂方向</span>（從地心穿過腳底往外）指到的地方，就是此刻<strong>在中天</strong>的星空。<br><span class="hl-eme">綠色直線</span>是腳下的<strong>地平面</strong>（和地面相切）。這一步已經把公轉軌道縮小（恆星很遠，這樣畫方向才準）。地平面以上、頭頂那一側的半邊天<strong>看得到</strong>（外圈綠色弧線）；另一半被地球擋住，看不到。<br>地平面的兩端就是<strong>東方地平線</strong>和<strong>西方地平線</strong>：地球一直往東轉，所以東邊的星座正要<strong>升起</strong>，西邊的正要<strong>落下</strong>。<br>現在小人在 <strong>' + hstr(S.h) + '</strong>。', '🎯 <strong>如何觀察互動：</strong>拖「🕐 時刻」滑桿：小人跟著地球轉，綠色弧線（看得到的半邊天）也跟著轉——這就是星星東升西落的原因。'],
+        night: () => { const a = answers(); return ['🌙 從傍晚看到清晨', '同一個晚上，小人從 18:00 轉到隔天 6:00（轉半圈）。<br>中天的星座一個換一個；原本在東方地平線的星座，6 小時後轉到中天，再 6 小時後到西方地平線落下——這就是<strong>周日運動（東升西落）</strong>。<br>現在 <strong>' + hstr(S.h) + '</strong>：中天 <strong>' + ZOD[a.mid][0] + '座</strong>、東方 <strong>' + ZOD[a.east][0] + '座</strong>、西方 <strong>' + ZOD[a.west][0] + '座</strong>。', TIP]; },
+        b4: () => { const a = answers(); return ['5. 指到哪個星座', '從小人的位置畫三條線到外圈：<br><span class="hl-gold">頭頂方向</span> → 中天的星座<br><span class="hl-eme">東邊地平面</span> → 東方地平線附近（剛升起）<br><span style="color:#f9a8d4;font-weight:800">西邊地平面</span> → 西方地平線附近（快落下）<br>⚠ 但現在公轉軌道畫得很大，虛線指到的<strong>不一定對</strong>。正確答案是：中天 <strong>' + ZOD[a.mid][0] + '座</strong>、東方 <strong>' + ZOD[a.east][0] + '座</strong>、西方 <strong>' + ZOD[a.west][0] + '座</strong>。接著按 6 看為什麼。', TIP]; },
+        b5: () => { const a = answers(); return ['6. 把公轉軌道縮到太陽的位置', '★ 解這種題目一定要記得：地球繞太陽公轉，相對於遙遠恆星是<strong>非常小的一圈</strong>。<br>要把公轉軌道<strong>幾乎縮到太陽的位置</strong>，方向才讀得準。<br>縮小後：中天 <strong>' + ZOD[a.mid][0] + '座</strong>、東方 <strong>' + ZOD[a.east][0] + '座</strong>、西方 <strong>' + ZOD[a.west][0] + '座</strong>。<br>實際做題：直接從<strong>太陽</strong>畫出和小人頭頂<strong>平行</strong>的方向去讀星座。', '🎯 <strong>如何觀察互動：</strong>再按一次把軌道放大回來，比較虛線指到的星座有沒有變。冬至 6:00 是最經典的例子。']; },
         spin: () => ['▶ 自轉一圈', '小人跟著地球逆時針轉一圈：12 → 18 → 24 → 6 → 12 點。<br>現在 <strong>' + hstr(S.h) + '</strong>（' + partOfDay(S.h) + '）。<br>白天那半邊朝向太陽，夜晚那半邊背對太陽。', TIP],
         set: () => { const a = answers(); return [SNAME[S.sea] + ' ' + hstr(S.h), '地球在<strong>' + SNAME[S.sea] + '</strong>的位置，小人在 <strong>' + hstr(S.h) + '</strong>（' + partOfDay(S.h) + '）。<br>中天：<strong>' + ZOD[a.mid][0] + '座</strong><br>東方地平線附近：<strong>' + ZOD[a.east][0] + '座</strong><br>西方地平線附近：<strong>' + ZOD[a.west][0] + '座</strong>' + (S.h > 6 && S.h < 18 ? '<br>（現在是白天，其實看不到星星，這裡只表示它們的方位。）' : ''), TIP]; },
         q1: ['✏️ 打鐵趁熱 題 1', '夏至當晚 24:00，雙魚座位於哪一方向地平面附近？<details><summary>看答案</summary><strong>東方</strong>。<br>① 夏至的地球，背對太陽處是 24:00。<br>② 逆時針方向是東 → 東邊地平面指向雙魚座。<br>（此時中天是人馬座、西方是室女座。）</details>', TIP],
-        q2: ['✏️ 打鐵趁熱 題 2(1)', '冬至當天早上 6:00，哪一星座位於中天？<details><summary>看答案</summary><strong>室女座</strong>。<br>① 冬至的地球，正對太陽是 12:00；順時針退回 90° 是 6:00。<br>② 6:00 的頭頂方向，和「太陽 → 室女座」的方向平行。<br>★ 要把公轉軌道縮到太陽的位置：如果照放大的圖直接往上畫，會誤判成獅子座！</details>', '🎯 <strong>如何觀察互動：</strong>按「5. 把公轉軌道縮到太陽的位置」來回切換，看黃色虛線從獅子座變成室女座。'],
+        q2: ['✏️ 打鐵趁熱 題 2(1)', '冬至當天早上 6:00，哪一星座位於中天？<details><summary>看答案</summary><strong>室女座</strong>。<br>① 冬至的地球，正對太陽是 12:00；順時針退回 90° 是 6:00。<br>② 6:00 的頭頂方向，和「太陽 → 室女座」的方向平行。<br>★ 要把公轉軌道縮到太陽的位置：如果照放大的圖直接往上畫，會誤判成獅子座！</details>', '🎯 <strong>如何觀察互動：</strong>按「6. 把公轉軌道縮到太陽的位置」來回切換，看黃色虛線從獅子座變成室女座。'],
         q3: ['✏️ 打鐵趁熱 題 2(2)', '承上（冬至早上 6:00），金牛座位於哪一方向地平面附近？<details><summary>看答案</summary><strong>西方</strong>。<br>6:00 時逆時針方向（東）指向太陽與人馬座那一側，相反的西邊地平面指向金牛座 → 金牛座即將西落。</details>', TIP]
       };
 
       function setState(o) { S.spin = null; Object.assign(S, o); syncUI(); }
-      on('btn1', () => { setState({ h: 12, four: false, ew: false, sky: false, kT: 1 }); guide('b1'); });
-      on('btn2', () => { setState({ four: true, ew: false, sky: false, kT: 1 }); guide('b2'); });
-      on('btn3', () => { setState({ four: true, ew: true, sky: false, kT: 1, h: S.h === 12 || S.h === 0 ? 18 : S.h }); guide('b3'); });
-      on('btn4', () => { setState({ four: false, ew: true, sky: true, kT: 1 }); guide('b4'); });
-      on('btn5', () => { setState({ four: false, ew: true, sky: true, kT: S.kT < 0.9 ? 1 : KS }); guide('b5'); });
-      all('.sea-btn').forEach((b) => b.addEventListener('click', () => { setState({ sea: b.dataset.s }); if (['b3', 'b4', 'b5', 'set'].includes(E.guideKey)) reguide(); else guide('set', true); }));
-      all('.pick-btn').forEach((b) => b.addEventListener('click', () => { setState({ h: mod(Number(b.dataset.h), 24) }); if (['b2', 'b3', 'b4', 'b5', 'set'].includes(E.guideKey)) reguide(); else guide('set', true); }));
-      $('hourSlider').addEventListener('input', () => { setState({ h: mod(Number($('hourSlider').value), 24) }); if (['b2', 'b3', 'b4', 'b5', 'set'].includes(E.guideKey)) reguide(); else guide('set', true); });
-      on('btnSpin', () => { setState({ four: true, h: 12 }); S.spin = { T: 0 }; syncUI(); guide('spin'); });
-      on('btnQ1', () => { setState({ sea: 'sum', h: 0, four: false, ew: true, sky: true, kT: KS }); guide('q1'); });
-      on('btnQ2', () => { setState({ sea: 'win', h: 6, four: false, ew: true, sky: true, kT: 1 }); guide('q2'); });
-      on('btnQ3', () => { setState({ sea: 'win', h: 6, four: false, ew: true, sky: true, kT: KS }); guide('q3'); });
-      on('btnResetAll', () => { setState({ sea: 'sum', h: 12, four: false, ew: false, sky: false, kT: 1 }); S.k = 1; E.autoRotate = false; pan.x = 0; pan.y = 0; view(V0); syncUI(); guide('intro'); });
+      on('btn1', () => { setState({ h: 12, four: false, ew: false, sky: false, hor: false, kT: 1 }); guide('b1'); });
+      on('btn2', () => { setState({ four: true, ew: false, sky: false, hor: false, kT: 1 }); guide('b2'); });
+      on('btn3', () => { setState({ four: true, ew: true, sky: false, hor: false, kT: 1, h: S.h === 12 || S.h === 0 ? 18 : S.h }); guide('b3'); });
+      on('btnHor', () => { setState({ four: false, ew: true, sky: false, hor: true, kT: KS, h: S.h === 12 ? 0 : S.h }); guide('hor'); });
+      on('btnNight', () => { setState({ four: false, ew: true, sky: true, hor: false, kT: KS, h: 18 }); S.spin = { T: 0, start: 18, n: 12, dur: 1.1 }; syncUI(); guide('night'); });
+      on('btn4', () => { setState({ four: false, ew: true, sky: true, hor: false, kT: 1 }); guide('b4'); });
+      on('btn5', () => { const small = S.kT < 0.9 && !S.hor; setState({ four: false, ew: true, sky: true, hor: false, kT: small ? 1 : KS }); guide('b5'); });
+      all('.sea-btn').forEach((b) => b.addEventListener('click', () => { setState({ sea: b.dataset.s }); if (['b3', 'b4', 'b5', 'set', 'hor'].includes(E.guideKey)) reguide(); else guide('set', true); }));
+      all('.pick-btn').forEach((b) => b.addEventListener('click', () => { setState({ h: mod(Number(b.dataset.h), 24) }); if (['b2', 'b3', 'b4', 'b5', 'set', 'hor'].includes(E.guideKey)) reguide(); else guide('set', true); }));
+      $('hourSlider').addEventListener('input', () => { setState({ h: mod(Number($('hourSlider').value), 24) }); if (['b2', 'b3', 'b4', 'b5', 'set', 'hor'].includes(E.guideKey)) reguide(); else guide('set', true); });
+      on('btnSpin', () => { setState({ four: true, h: 12 }); S.spin = { T: 0, start: 12, n: 24, dur: 0.55 }; syncUI(); guide('spin'); });
+      on('btnQ1', () => { setState({ sea: 'sum', h: 0, four: false, ew: true, sky: true, hor: false, kT: KS }); guide('q1'); });
+      on('btnQ2', () => { setState({ sea: 'win', h: 6, four: false, ew: true, sky: true, hor: false, kT: 1 }); guide('q2'); });
+      on('btnQ3', () => { setState({ sea: 'win', h: 6, four: false, ew: true, sky: true, hor: false, kT: KS }); guide('q3'); });
+      on('btnResetAll', () => { setState({ sea: 'sum', h: 12, four: false, ew: false, sky: false, hor: false, kT: 1 }); S.k = 1; E.autoRotate = false; pan.x = 0; pan.y = 0; view(V0); syncUI(); guide('intro'); });
       PAGE.sync = () => {
-        act('btn1', S.h === 12 && !S.four && !S.sky); act('btn2', S.four && !S.ew); act('btn3', S.ew && !S.sky); act('btn4', S.sky && S.kT > 0.9); act('btn5', S.kT < 0.9);
-        act('btnSpin', !!S.spin);
-        $('btn5').textContent = S.kT < 0.9 ? '5. 把軌道放大回來' : '5. 把公轉軌道縮到太陽的位置';
+        act('btn1', S.h === 12 && !S.four && !S.sky); act('btn2', S.four && !S.ew); act('btn3', S.ew && !S.sky && !S.hor); act('btnHor', S.hor); act('btnNight', !!S.spin && S.spin.n === 12); act('btn4', S.sky && S.kT > 0.9); act('btn5', S.kT < 0.9 && !S.hor);
+        act('btnSpin', !!S.spin && S.spin.n === 24);
+        $('btn5').textContent = S.kT < 0.9 && !S.hor ? '6. 把軌道放大回來' : '6. 把公轉軌道縮到太陽的位置';
         all('.sea-btn').forEach((b) => b.classList.toggle('active', b.dataset.s === S.sea));
         all('.pick-btn').forEach((b) => b.classList.toggle('active', mod(Number(b.dataset.h), 24) === S.h));
         $('hourSlider').value = S.h === 0 && Number($('hourSlider').value) === 24 ? 24 : S.h;
         $('hourVal').textContent = S.h === 0 ? '24:00' : S.h + ':00';
       };
-      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btn4', 5: 'btn5', 6: 'btnQ1', 7: 'btnQ2', 8: 'btnQ3' };
+      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btnHor', 5: 'btn4', 6: 'btn5', 7: 'btnQ1', 8: 'btnQ2', 9: 'btnQ3' };
       PAGE.onQuery = (q) => { const a = /[?&]small=1/.exec(q); if (a) { S.kT = KS; S.k = KS; syncUI(); } };
 
       // ---------- 啟動 ----------

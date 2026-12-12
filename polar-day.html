@@ -942,9 +942,12 @@
           <span class="row-label">A. 永晝、永夜在哪裡</span>
           <div class="btn-wrap">
             <button type="button" id="btn1" class="btn btn-gold">1. 直射點與晨昏線</button>
-            <button type="button" id="btn2" class="btn btn-emerald">2. 永晝區：整圈都在白天</button>
-            <button type="button" id="btn3" class="btn btn-coral">3. 為什麼是 90°－θ</button>
-            <button type="button" id="btn4" class="btn btn-magenta">4. 永夜區在另一半球</button>
+            <button type="button" id="btnBase" class="btn">2. 先看直射赤道：沒有永晝永夜</button>
+            <button type="button" id="btn2" class="btn btn-emerald">3. 永晝區：整圈都在白天</button>
+            <button type="button" id="btn3" class="btn btn-coral">4. 為什麼是 90°－θ</button>
+            <button type="button" id="btn4" class="btn btn-magenta">5. 永夜區在另一半球</button>
+            <button type="button" id="btnSkyD" class="btn btn-gold">6. 🧍 站在永晝區看太陽</button>
+            <button type="button" id="btnSkyN" class="btn">7. 🧍 站在永夜區看太陽</button>
           </div>
         </div>
 
@@ -966,7 +969,7 @@
         <div class="control-row">
           <span class="row-label">C. 極圈怎麼定</span>
           <div class="btn-wrap">
-            <button type="button" id="btn5" class="btn btn-gold">5. 極圈＝90°－自轉軸傾角</button>
+            <button type="button" id="btn5" class="btn btn-gold">8. 極圈＝90°－自轉軸傾角</button>
             <div class="slider-group gold-slider">
               <label for="tiltSlider">🌐 自轉軸傾角 X</label>
               <input type="range" id="tiltSlider" min="5" max="45" step="0.5" value="23.5" />
@@ -987,6 +990,32 @@
         </div>
       </div>
     </section>
+
+    <h2 class="section-heading"><span class="icon-box">🧭</span>先弄懂四個名詞</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>直射點</td><td>太陽光垂直照到地面的那一點；它的緯度就是「直射緯度 θ」，一年中在南、北回歸線之間移動。<button type="button" class="jump" data-jump="btn1">看 3D ▸</button></td></tr>
+          <tr><td>晨昏線</td><td>白天和夜晚的分界線（大圓），永遠和太陽光垂直。</td></tr>
+          <tr><td>永晝、永夜</td><td>永晝：24 小時太陽都不落下（半夜也看得到太陽）；永夜：24 小時太陽都不升起。</td></tr>
+          <tr><td>極圈</td><td>一年中<strong>至少有一天</strong>永晝及永夜的緯度；地球是 66.5°。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-heading"><span class="icon-box">🪜</span>一步一步推到極圈</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>第 1 步</td><td>每個地點一天沿著自己的<strong>緯度圈</strong>轉一圈；在晨昏線向陽側的那一段是白天。</td></tr>
+          <tr><td>第 2 步</td><td>直射赤道時，晨昏線通過南北極 → 每一圈都被平分 → 全球晝夜等長，<strong>沒有</strong>永晝永夜。<button type="button" class="jump" data-jump="btnBase">看 3D ▸</button></td></tr>
+          <tr><td>第 3 步</td><td>直射緯度 θ 時，晨昏線離開極點 θ → 極點附近的緯度圈<strong>整圈</strong>落在向陽側 → 永晝。<button type="button" class="jump" data-jump="btn2">看 3D ▸</button></td></tr>
+          <tr><td>第 4 步</td><td>晨昏線最高只碰到緯度 90° − θ → 永晝區＝同半球 (90° − θ)～90°；另一半球同樣範圍是永夜。<button type="button" class="jump" data-jump="btn3">看 3D ▸</button></td></tr>
+          <tr><td>第 5 步</td><td>站在地面上看：永晝＝太陽繞一圈都在地平面上；永夜＝整圈都在地平面下。<button type="button" class="jump" data-jump="btnSkyD">看 3D ▸</button></td></tr>
+          <tr><td>第 6 步</td><td>θ 最大就是自轉軸傾角 X（夏至、冬至）→ 永晝區最大＝(90° − X)～90° → 這條邊界就是<strong>極圈</strong>。<button type="button" class="jump" data-jump="btn5">看 3D ▸</button></td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2 class="section-heading"><span class="icon-box">📋</span>太陽直射緯度與永晝、永夜區域之判斷</h2>
     <div class="cmp-table-wrap">
@@ -1802,9 +1831,32 @@
       // 太陽光從右邊（+X）水平射來；自轉軸在 XZ 平面內朝太陽傾斜 θ（＝直射緯度）
       // =====================================================================
       const RC = 150;
-      const S = { dec: 23.5, tilt: 23.5, day: false, why: false, night: false, circle: false, playing: false, ph: Math.PI / 2 };
+      const S = { dec: 23.5, tilt: 23.5, day: false, why: false, night: false, circle: false, playing: false, ph: Math.PI / 2, base: false, sky: 0, slat: 80 };
       const V0 = { yaw: 180 * DEG, pitch: 9 * DEG, dist: 820, tgt: [30, 0, 0] };
+      const VS = { yaw: 258 * DEG, pitch: 17 * DEG, dist: 700, tgt: [0, 0, 40] };
       PAGE.DEF = V0; PAGE.zoom = [240, 3000];
+      PAGE.curView = () => (S.sky ? VS : V0);
+      const hstr = (h) => { const m = Math.round(mod(h, 24) * 60); return (Math.floor(m / 60) % 24) + ':' + String(m % 60).padStart(2, '0'); };
+      const skyAlt = () => { setLatVec(S.slat); return [Math.asin(eq(S.dec, 0)[2]) / DEG, Math.asin(eq(S.dec, 180)[2]) / DEG]; };   // [最高, 最低] 仰角
+      const skyState = () => { const a = skyAlt(); return a[1] > 0.05 ? '永晝' : a[0] < -0.05 ? '永夜' : '有晝有夜'; };
+      const slatText = () => hemi(S.slat) + '緯 ' + fmt1(Math.abs(S.slat)) + '°';
+      const altText = (a) => (a >= 0 ? '仰角 ' + fmt1(a) + '°' : '地平面下 ' + fmt1(-a) + '°');
+      function buildSky() {
+        setLatVec(S.slat); addSkyBase({ zenith: true });
+        const np = S.slat >= 0 ? 1 : -1;
+        addLine([[0, 0, 0], mul(P, SR * np)], { c: '#94a3b8', w: 1, dash: [3, 4], a: 0.8 });
+        addText(mul(P, SR * 1.07 * np), np > 0 ? '天球北極' : '天球南極', { align: 'center', dx: 34, size: 11.5, c: '#cbd5e1' });
+        skyLine(arcPts(0, -180, 180, 3), { c: '#fb923c', w: 1.2, a: 0.6 });
+        skyLine(arcPts(S.dec, -180, 180, 3), { c: '#fde047', w: 3 });
+        const hi = eq(S.dec, 0), lo = eq(S.dec, 180), a = skyAlt();
+        addDot(mul(hi, SR), { r: 4, c: '#fde047', ring: '#7c2d12' }); addDot(mul(lo, SR), { r: 4, c: '#fde047', ring: '#7c2d12' });
+        addText(mul(hi, SR * 1.12), '正午（最高）' + altText(a[0]), { align: 'center', dy: a[0] >= 0 ? -6 : 12, size: 12, c: '#fef08a' });
+        addText(mul(lo, SR * 1.12), '半夜（最低）' + altText(a[1]), { align: 'center', dy: a[1] >= 0 ? -6 : 12, size: 12, c: '#fef08a' });
+        const H = mod(E.t * 40, 360) - 180, v = eq(S.dec, H), sp = mul(v, SR), up = v[2] > 0;
+        addLine([[0, 0, 0], sp], up ? { c: '#fde047', w: 1.4 } : { c: '#64748b', w: 1.2, dash: [4, 4] });
+        addDot(sp, { r: 8, c: up ? '#fde047' : '#475569', ring: up ? '#f97316' : '#94a3b8' });
+        addText(sp, '太陽 ' + hstr(12 + H / 15), { dy: 20, align: 'center', size: 12, c: up ? '#fef9c3' : '#cbd5e1' });
+      }
       const ln = (v) => (Math.abs(v) < 0.05 ? '0°（赤道）' : fmt1(Math.abs(v)) + '°' + (v > 0 ? 'N' : 'S'));
       const hemi = (s) => (s > 0 ? '北' : '南');
       const bd = () => 90 - Math.abs(S.dec);              // 永晝、永夜區的邊界緯度
@@ -1821,6 +1873,7 @@
       };
 
       PAGE.build = () => {
+        if (S.sky) return buildSky();
         const d = S.dec * DEG, k = [Math.sin(d), 0, Math.cos(d)], sun = [1, 0, 0], O = [0, 0, 0];
         const G = globe(O, RC, k, sun, 0, { nLat: 18, nLon: 36, land: planet() === '地球' });
         addGlobe(G);
@@ -1839,6 +1892,14 @@
         addText([0, 0, -RC - 10], '晨昏線', { dy: 12, align: 'center', size: 11.5, c: '#fde047' });
         addText([RC * 0.5, 0, -RC * 0.25], '晝', { align: 'center', size: 18, c: '#fff7ed' });
         addText([-RC * 0.5, 0, -RC * 0.25], '夜', { align: 'center', size: 18, c: '#c7d2fe' });
+        if (S.base) {   // 對照：直射赤道時，每個緯度圈都被晨昏線平分
+          [80, 60, 30, -30, -60, -80].forEach((la) => {
+            addGlobeLat(G, la, { c: '#fca5a5', nightC: '#64748b', w: 1.8, back: true });
+            const p = gNoon(G, la, E.t * 50, 1.5), lit = p[0] > 0;
+            addGlobeDot(G, p, { r: 4.5, c: lit ? '#fff7ed' : '#334155', ring: '#fca5a5' });
+          });
+          addText([0, 0, RC + 34], '晨昏線通過南、北極', { align: 'center', size: 12.5, c: '#fde047' });
+        }
         // 極圈（一年中永晝、永夜區最大的範圍）
         if (S.circle) [1, -1].forEach((s) => {
           addGlobeLat(G, s * (90 - S.tilt), { c: '#7dd3fc', w: 2.2, back: true });
@@ -1878,6 +1939,7 @@
         }
       };
       PAGE.readout = () => {
+        if (S.sky) { const a = skyAlt(), stt = skyState(); return [['🧍 站在' + slatText() + '｜太陽直射 ' + ln(S.dec), '#fde68a'], ['太陽最高（正午）：' + altText(a[0]), '#fef08a'], ['太陽最低（半夜）：' + altText(a[1]), '#fef08a'], ['這一天：' + stt, stt === '永晝' ? '#fde047' : stt === '永夜' ? '#c7d2fe' : '#a7f3d0']]; }
         const L = [[planet() + '｜太陽直射 ' + ln(S.dec), '#fde68a']];
         if (Math.abs(S.dec) > 0.3) {
           const sg = S.dec > 0 ? 1 : -1;
@@ -1886,25 +1948,31 @@
         L.push(['自轉軸傾角 X＝' + fmt1(S.tilt) + '° → 極圈 ' + fmt1(90 - S.tilt) + '°、回歸線 ' + fmt1(S.tilt) + '°', '#7dd3fc']);
         return L;
       };
-      PAGE.caption = () => (S.why && Math.abs(S.dec) > 0.3 ? '直射緯度 θ＝' + fmt1(Math.abs(S.dec)) + '° → 永晝、永夜區：' + fmt1(bd()) + '°～90°' : S.circle ? '傾角 X＝' + fmt1(S.tilt) + '° → 極圈緯度＝90° − ' + fmt1(S.tilt) + '° ＝ ' + fmt1(90 - S.tilt) + '°' : null);
+      PAGE.caption = () => (S.sky ? '站在' + slatText() + '：這一天' + skyState() : S.base ? '直射赤道：每個緯度都是白天 12 小時、夜晚 12 小時' : S.why && Math.abs(S.dec) > 0.3 ? '直射緯度 θ＝' + fmt1(Math.abs(S.dec)) + '° → 永晝、永夜區：' + fmt1(bd()) + '°～90°' : S.circle ? '傾角 X＝' + fmt1(S.tilt) + '° → 極圈緯度＝90° − ' + fmt1(S.tilt) + '° ＝ ' + fmt1(90 - S.tilt) + '°' : null);
 
       const TIP = '🎯 <strong>如何觀察互動：</strong>拖「☀️ 直射緯度 θ」滑桿，看永晝區、永夜區怎麼變大變小。拖曳畫面可以轉到極區上方看。';
       const now = () => (Math.abs(S.dec) < 0.3 ? '現在直射赤道：沒有永晝、永夜區。' : '現在直射 <strong>' + ln(S.dec) + '</strong>（θ＝' + fmt1(Math.abs(S.dec)) + '°）：<br>永晝區＝<strong>' + rangeText(S.dec > 0 ? 1 : -1) + '</strong><br>永夜區＝<strong>' + rangeText(S.dec > 0 ? -1 : 1) + '</strong>');
       PAGE.G = {
-        intro: ['🧊 永晝、永夜與極圈', '<strong>永晝</strong>：24 小時太陽都不落下；<strong>永夜</strong>：24 小時太陽都不升起。<br>只要知道太陽<strong>直射的緯度 θ</strong>，就能算出永晝、永夜的範圍。<br>請依序按下方 1 → 5。', TIP],
+        intro: ['🧊 永晝、永夜與極圈', '<strong>永晝</strong>：24 小時太陽都不落下；<strong>永夜</strong>：24 小時太陽都不升起。<br>只要知道太陽<strong>直射的緯度 θ</strong>，就能算出永晝、永夜的範圍。<br>請從 <strong>1</strong> 開始，一顆一顆按到 8。', TIP],
         b1: () => ['1. 直射點與晨昏線', '太陽光從右邊平行射來，<span class="hl-gold">黃色粗線</span>垂直照到的地方是<strong>直射點</strong>（現在在 ' + ln(S.dec) + '）。<br>地球永遠有一半被照亮；白天和夜晚的分界是<span class="hl-gold">晨昏線</span>，它和太陽光垂直。<br>因為自轉軸是斜的，晨昏線<strong>沒有通過南北極</strong>——關鍵就在這裡。', TIP],
-        b2: () => ['2. 永晝區：整圈都在白天', '每個地點一天沿著自己的緯度圈轉一圈。<br><span class="hl-gold">黃色</span>的緯度圈整圈都在晨昏線的向陽側 → 轉一整天都照得到太陽 → <strong>永晝</strong>。<br>對照：粉紅色那一圈（緯度 30°）會轉進夜晚那一側，所以有晝有夜。<br>' + now(), '🎯 <strong>如何觀察互動：</strong>看兩個會動的小點：永晝區的點整天都是亮的；30° 的點轉到背面就變暗。'],
-        b3: () => ['3. 為什麼是 90°－θ', '看地心的三個角：<br><span class="hl-gold">黃色 θ</span>：赤道到直射點＝直射緯度。<br><span class="hl-coral">紅色 θ</span>：自轉軸和晨昏線的夾角。因為自轉軸⊥赤道、晨昏線⊥太陽光，兩組線各轉 90°，夾角一樣是 θ。<br><span class="hl-sky">藍色</span>：晨昏線最高點的緯度＝90° − θ。<br>所以比 (90° − θ) 更靠近極點的地方，整圈都在白天。<br>' + now(), TIP],
-        b4: () => ['4. 永夜區在另一半球', '同樣的道理，另一個半球 (90° − θ)～90° 的緯度圈，整圈都在晨昏線的<strong>背陽側</strong> → <span style="color:#a5b4fc;font-weight:800">永夜</span>。<br>口訣：<br>永晝區域：<strong>同一半球</strong> (90° − θ)～90°<br>永夜區域：<strong>另一半球</strong> (90° − θ)～90°<br>' + now(), TIP],
+        base: ['2. 先看直射赤道：沒有永晝永夜', '先看最簡單的情況：<strong>春分、秋分</strong>太陽直射赤道（θ＝0），自轉軸沒有朝太陽倒。<br>這時<span class="hl-gold">晨昏線剛好通過南、北極</span>。<br>每個地點一天沿著自己的緯度圈轉一圈——不管哪個緯度，那一圈都被晨昏線切成<strong>一半亮、一半暗</strong> → 全球都是白天 12 小時、夜晚 12 小時，<strong>沒有</strong>任何地方永晝或永夜。<br>所以：永晝、永夜一定是「晨昏線<strong>沒有</strong>通過極點」才會出現。按 3 看。', '🎯 <strong>如何觀察互動：</strong>看六個會動的小點（代表六個緯度的人）：它們同時轉進夜晚、同時回到白天，各待半圈。'],
+        sd: () => { const a = skyAlt(), stt = skyState(); return ['6. 🧍 站在永晝區看太陽', '換成站在地面上看。現在站在 <strong>' + slatText() + '</strong>，太陽直射 ' + ln(S.dec) + '。<br>太陽一天繞著天球' + hemi(S.slat) + '極轉一圈（<span class="hl-gold">黃色粗線</span>）。這裡緯度很高，天球' + hemi(S.slat) + '極幾乎在頭頂，所以太陽的圈幾乎和地平面平行。<br>正午最高：' + altText(a[0]) + '；半夜最低：' + altText(a[1]) + '。<br>' + (stt === '永晝' ? '整圈都在地平面<strong>以上</strong> → 太陽繞一圈都不落下 → <strong>永晝</strong>（半夜也看得到太陽）。' : stt === '永夜' ? '整圈都在地平面以下 → <strong>永夜</strong>。' : '有一段沉到地平面以下 → 這一天<strong>有晝有夜</strong>，不是永晝。') + '<br>這和按鈕 3 是同一件事：地球上「整圈緯度圈在向陽側」＝天空中「整圈太陽軌跡在地平面上」。', '🎯 <strong>如何觀察互動：</strong>把「☀️ 直射緯度 θ」滑桿慢慢往 0 拖：太陽的圈往下沉，最低點碰到地平面的那一刻（θ＝90°−緯度＝' + fmt1(90 - Math.abs(S.slat)) + '°）就是永晝的邊界。']; },
+        sn: () => { const a = skyAlt(), stt = skyState(); return ['7. 🧍 站在永夜區看太陽', '現在站在另一個半球的 <strong>' + slatText() + '</strong>，太陽直射 ' + ln(S.dec) + '。<br>太陽一樣繞著天球' + hemi(S.slat) + '極轉一圈，但它在天球赤道的<strong>另一側</strong>，整個圈被壓到地平面附近或以下。<br>正午最高：' + altText(a[0]) + '；半夜最低：' + altText(a[1]) + '。<br>' + (stt === '永夜' ? '連最高的正午都在地平面<strong>以下</strong> → 整天看不到太陽 → <span style="color:#a5b4fc;font-weight:800">永夜</span>。' : stt === '永晝' ? '整圈都在地平面以上 → <strong>永晝</strong>。' : '正午太陽會露出地平面 → 這一天<strong>有晝有夜</strong>，不是永夜。') + '<br>（灰色虛線表示太陽在地平面下。）', '🎯 <strong>如何觀察互動：</strong>把「☀️ 直射緯度 θ」滑桿往 0 拖：太陽的圈往上升，正午那一點冒出地平面的那一刻就是永夜的邊界。']; },
+        b2: () => ['3. 永晝區：整圈都在白天', '每個地點一天沿著自己的緯度圈轉一圈。<br><span class="hl-gold">黃色</span>的緯度圈整圈都在晨昏線的向陽側 → 轉一整天都照得到太陽 → <strong>永晝</strong>。<br>對照：粉紅色那一圈（緯度 30°）會轉進夜晚那一側，所以有晝有夜。<br>' + now(), '🎯 <strong>如何觀察互動：</strong>看兩個會動的小點：永晝區的點整天都是亮的；30° 的點轉到背面就變暗。'],
+        b3: () => ['4. 為什麼是 90°－θ', '看地心的三個角：<br><span class="hl-gold">黃色 θ</span>：赤道到直射點＝直射緯度。<br><span class="hl-coral">紅色 θ</span>：自轉軸和晨昏線的夾角。因為自轉軸⊥赤道、晨昏線⊥太陽光，兩組線各轉 90°，夾角一樣是 θ。<br><span class="hl-sky">藍色</span>：晨昏線最高點的緯度＝90° − θ。<br>所以比 (90° − θ) 更靠近極點的地方，整圈都在白天。<br>' + now(), TIP],
+        b4: () => ['5. 永夜區在另一半球', '同樣的道理，另一個半球 (90° − θ)～90° 的緯度圈，整圈都在晨昏線的<strong>背陽側</strong> → <span style="color:#a5b4fc;font-weight:800">永夜</span>。<br>口訣：<br>永晝區域：<strong>同一半球</strong> (90° − θ)～90°<br>永夜區域：<strong>另一半球</strong> (90° − θ)～90°<br>' + now(), TIP],
         dec: () => ['☀️ 直射緯度 θ＝' + ln(S.dec), now() + '<br>θ 愈大，永晝、永夜區愈大；θ＝0（春秋分）時消失。', TIP],
         play: () => ['▶ 看一年的變化', '一年當中直射點在南、北回歸線之間移動，永晝、永夜區跟著變大、縮小、換邊。<br>' + now() + '<br>範圍最大的時候是夏至、冬至，這時的邊界就是<strong>極圈</strong>。', TIP],
-        b5: () => ['5. 極圈＝90°－自轉軸傾角', '<strong>極圈的定義</strong>：一年中<strong>至少有一天</strong>永夜及永晝的緯度。<br>當自轉軸傾角＝X°：<br>⇨ 太陽最北直射緯度是 X° → 這就是<span class="hl-gold">北回歸線</span><br>⇨ 這時永晝（夜）區域最大＝(90° − X°)～90°<br>⇨ 所以<span class="hl-sky">極圈緯度＝90° − X°</span><br>' + planet() + '：X＝' + fmt1(S.tilt) + '° → 回歸線 ' + fmt1(S.tilt) + '°、極圈 <strong>' + fmt1(90 - S.tilt) + '°</strong>。', '🎯 <strong>如何觀察互動：</strong>拖「🌐 自轉軸傾角 X」滑桿，或按「火星 25°」，看藍色的極圈怎麼移動。傾角愈大，極圈離極點愈遠。'],
+        b5: () => ['8. 極圈＝90°－自轉軸傾角', '<strong>極圈的定義</strong>：一年中<strong>至少有一天</strong>永夜及永晝的緯度。<br>當自轉軸傾角＝X°：<br>⇨ 太陽最北直射緯度是 X° → 這就是<span class="hl-gold">北回歸線</span><br>⇨ 這時永晝（夜）區域最大＝(90° − X°)～90°<br>⇨ 所以<span class="hl-sky">極圈緯度＝90° − X°</span><br>' + planet() + '：X＝' + fmt1(S.tilt) + '° → 回歸線 ' + fmt1(S.tilt) + '°、極圈 <strong>' + fmt1(90 - S.tilt) + '°</strong>。', '🎯 <strong>如何觀察互動：</strong>拖「🌐 自轉軸傾角 X」滑桿，或按「火星 25°」，看藍色的極圈怎麼移動。傾角愈大，極圈離極點愈遠。'],
         q1: ['✏️ 打鐵趁熱 題 1', '當太陽直射北緯 10 度，永晝區域範圍為何？<details><summary>看答案</summary><strong>北緯 80～90 度</strong>。<br>θ＝10° → 同一半球（北半球）的 (90° − 10°)～90°。<br>（同時南緯 80～90 度是永夜。）</details>', TIP],
         q2: ['✏️ 打鐵趁熱 題 2', '已知火星自轉軸傾斜約 25 度，火星的極圈緯度為何？<details><summary>看答案</summary><strong>65 度</strong>。<br>傾角 X＝25° → 太陽最北直射 25° → 永晝區最大為 (90° − 25°)～90° → 極圈＝90° − 25° ＝ 65°。<br>（火星的回歸線在 25°。）</details>', '🎯 <strong>如何觀察互動：</strong>按「地球 23.5°」和「火星 25°」來回比較極圈的位置。']
       };
 
       function setTilt(x) { S.tilt = x; $('decSlider').min = -x; $('decSlider').max = x; }
-      function st(o) { S.playing = false; Object.assign(S, o); syncUI(); }
+      function st(o) { S.playing = false; const was = S.sky; S.base = false; S.sky = 0; Object.assign(S, o); if (!!was !== !!S.sky) { E.fade = 1; pan.x = 0; pan.y = 0; view(S.sky ? VS : V0, true); } syncUI(); }
+      on('btnBase', () => { st({ dec: 0, base: true, day: false, why: false, night: false, circle: false }); guide('base'); });
+      const goSky = (z) => { const sg = Math.abs(S.dec) < 0.3 ? 1 : Math.sign(S.dec), d = Math.abs(S.dec) < 12 ? sg * S.tilt : S.dec; st({ sky: z, slat: z * sg * (90 - Math.abs(d) < 78 ? 80 : 88), dec: d, day: true, night: true, why: false, circle: false }); guide(z > 0 ? 'sd' : 'sn'); };
+      on('btnSkyD', () => goSky(1)); on('btnSkyN', () => goSky(-1));
       on('btn1', () => { st({ day: false, why: false, night: false, circle: false }); guide('b1'); });
       on('btn2', () => { st({ day: true, why: false, night: false, circle: false }); if (Math.abs(S.dec) < 0.3) st({ dec: S.tilt }); guide('b2'); });
       on('btn3', () => { st({ day: true, why: true, night: false, circle: false }); if (Math.abs(S.dec) < 0.3) st({ dec: S.tilt }); guide('b3'); });
@@ -1912,8 +1980,8 @@
       on('btn5', () => { st({ day: true, why: false, night: true, circle: true, dec: S.tilt }); guide('b5'); });
       const DK = ['b1', 'b2', 'b3', 'b4', 'dec'];
       const afterDec = () => { if (DK.includes(E.guideKey)) reguide(); else guide('dec', true); };
-      $('decSlider').addEventListener('input', () => { st({ dec: Number($('decSlider').value) }); if (!S.day) st({ day: true, night: true }); afterDec(); });
-      all('.sea-btn').forEach((b) => b.addEventListener('click', () => { st({ dec: { sum: S.tilt, eq: 0, win: -S.tilt }[b.dataset.s] }); if (!S.day) st({ day: true, night: true }); afterDec(); }));
+      $('decSlider').addEventListener('input', () => { if (S.sky) { S.dec = Number($('decSlider').value); syncUI(); reguide(); return; } st({ dec: Number($('decSlider').value) }); if (!S.day) st({ day: true, night: true }); afterDec(); });
+      all('.sea-btn').forEach((b) => b.addEventListener('click', () => { if (S.sky) { S.dec = { sum: S.tilt, eq: 0, win: -S.tilt }[b.dataset.s]; syncUI(); reguide(); return; } st({ dec: { sum: S.tilt, eq: 0, win: -S.tilt }[b.dataset.s] }); if (!S.day) st({ day: true, night: true }); afterDec(); }));
       on('btnPlay', () => { const was = S.playing; st({ day: true, night: true, why: false }); S.playing = !was; if (S.playing) S.ph = Math.asin(clamp(S.dec / S.tilt, -1, 1)); syncUI(); if (S.playing) guide('play'); });
       $('tiltSlider').addEventListener('input', () => { setTilt(Number($('tiltSlider').value)); st({ day: true, night: true, why: false, circle: true, dec: S.tilt }); if (E.guideKey === 'b5') reguide(); else guide('b5', true); });
       all('.pick-btn').forEach((b) => b.addEventListener('click', () => { setTilt(Number(b.dataset.x)); st({ day: true, night: true, why: false, circle: true, dec: S.tilt }); if (E.guideKey === 'b5' ) reguide(); else if (E.guideKey !== 'q2') guide('b5', true); }));
@@ -1921,14 +1989,14 @@
       on('btnQ2', () => { setTilt(25); st({ dec: 25, day: true, why: false, night: true, circle: true }); guide('q2'); });
       on('btnResetAll', () => { E.autoRotate = false; setTilt(23.5); st({ dec: 23.5, day: false, why: false, night: false, circle: false }); pan.x = 0; pan.y = 0; view(V0); guide('intro'); });
       PAGE.sync = () => {
-        act('btn1', !S.day && !S.circle); act('btn2', S.day && !S.why && !S.night && !S.circle); act('btn3', S.why); act('btn4', S.night && !S.why && !S.circle); act('btn5', S.circle);
+        act('btn1', !S.day && !S.circle && !S.base); act('btnBase', S.base); act('btn2', S.day && !S.why && !S.night && !S.circle); act('btn3', S.why); act('btn4', S.night && !S.why && !S.circle && !S.sky); act('btnSkyD', S.sky > 0); act('btnSkyN', S.sky < 0); act('btn5', S.circle);
         act('btnPlay', S.playing); $('btnPlay').textContent = S.playing ? '⏸️ 暫停' : '▶ 看一年的變化';
         $('decSlider').value = S.dec; $('decVal').textContent = ln(S.dec).replace('（赤道）', '');
         $('tiltSlider').value = S.tilt; $('tiltVal').textContent = fmt1(S.tilt) + '°';
         all('.sea-btn').forEach((b) => b.classList.toggle('active', Math.abs(S.dec - { sum: S.tilt, eq: 0, win: -S.tilt }[b.dataset.s]) < 0.01));
         all('.pick-btn').forEach((b) => b.classList.toggle('active', Math.abs(Number(b.dataset.x) - S.tilt) < 0.01));
       };
-      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btn4', 5: 'btn5', 6: 'btnQ1', 7: 'btnQ2' };
+      PAGE.STEP = { 1: 'btn1', 2: 'btnBase', 3: 'btn2', 4: 'btn3', 5: 'btn4', 6: 'btnSkyD', 7: 'btnSkyN', 8: 'btn5', 9: 'btnQ1', 10: 'btnQ2' };
       PAGE.onQuery = (q) => { const a = /[?&]dec=(-?[\d.]+)/.exec(q); if (a) { S.dec = Number(a[1]); syncUI(); reguide(); } };
 
       // ---------- 啟動 ----------

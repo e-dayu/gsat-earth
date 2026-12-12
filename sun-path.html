@@ -950,9 +950,10 @@
         <div class="control-row">
           <span class="row-label">B. 太陽周日軌跡<br>（看天球）</span>
           <div class="btn-wrap">
-            <button type="button" id="btn4" class="btn btn-emerald">4. 三條太陽軌跡</button>
-            <button type="button" id="btn5" class="btn btn-magenta">5. 日出、日落的方位</button>
-            <button type="button" id="btn6" class="btn btn-gold">6. 中天子午線與中午太陽仰角</button>
+            <button type="button" id="btnBuild" class="btn btn-coral">4. 三條軌跡怎麼來的</button>
+            <button type="button" id="btn4" class="btn btn-emerald">5. 三條太陽軌跡</button>
+            <button type="button" id="btn5" class="btn btn-magenta">6. 日出、日落的方位</button>
+            <button type="button" id="btn6" class="btn btn-gold">7. 中天子午線與中午太陽仰角</button>
             <button type="button" id="btnPlay" class="btn btn-emerald">▶ 太陽走一天</button>
             <div class="slider-group gold-slider">
               <label for="hourSlider">🕐 時刻</label>
@@ -988,6 +989,30 @@
         </div>
       </div>
     </section>
+
+    <h2 class="section-heading"><span class="icon-box">🧭</span>先弄懂四個名詞</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>晨昏線</td><td>地球上白天和夜晚的分界線（大圓），和太陽光垂直。<button type="button" class="jump" data-jump="btn1">看 3D ▸</button></td></tr>
+          <tr><td>晝長、夜長</td><td>每個地點一天沿著自己的緯度圈轉一圈；在晨昏線向陽側的那一段時間是白天，其餘是夜晚。</td></tr>
+          <tr><td>太陽周日軌跡</td><td>站在地面上看，太陽一天之中在天空走的路線（東邊升起、過中天、西邊落下）。<button type="button" class="jump" data-jump="btn4">看 3D ▸</button></td></tr>
+          <tr><td>中天子午線</td><td>通過正北、天頂、正南的大圓。太陽走到這條線上就是正午，仰角最高。<button type="button" class="jump" data-jump="btn6">看 3D ▸</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-heading"><span class="icon-box">🪜</span>三步畫出任何緯度的太陽軌跡</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>第 1 步</td><td>找<strong>天球北極</strong>：在正北方，仰角＝當地緯度（南半球則是天球南極在正南方）。<button type="button" class="jump" data-jump="btnBuild">看 3D ▸</button></td></tr>
+          <tr><td>第 2 步</td><td>畫<span class="hl-gold">春分、秋分</span>的軌跡：就是天球赤道，和「往天球北極的方向」垂直，通過正東、正西。</td></tr>
+          <tr><td>第 3 步</td><td><span class="hl-coral">夏至</span>的軌跡往天球北極那一側平移 23.5°，<span class="hl-sky">冬至</span>往另一側平移 23.5°，三條平行。</td></tr>
+          <tr><td>讀圖</td><td>軌跡和地平面的交點 → 日出、日落方位；軌跡最高點（在中天子午線上）→ 中午太陽仰角；地平面以上的長度 → 白天長短。</td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2 class="section-heading"><span class="icon-box">📋</span>四大節氣的晝夜長短</h2>
     <div class="cmp-table-wrap">
@@ -1809,7 +1834,7 @@
       // =====================================================================
       const RC = 150;
       const DEC = { sum: 23.5, eq: 0, win: -23.5 }, SN = { sum: '夏至', eq: '春分／秋分', win: '冬至' }, SC = { sum: '#f87171', eq: '#fb923c', win: '#60a5fa' };
-      const S = { scene: 'globe', sea: 'sum', lat: 23.5, hr: 12, playing: false, rise: false, noon: false };
+      const S = { scene: 'globe', sea: 'sum', lat: 23.5, hr: 12, playing: false, rise: false, noon: false, bs: 0 };
       const VG = { yaw: 180 * DEG, pitch: 9 * DEG, dist: 820, tgt: [30, 0, 0] };
       const VS = { yaw: 258 * DEG, pitch: 17 * DEG, dist: 700, tgt: [0, 0, 40] };
       PAGE.DEF = VG; PAGE.zoom = [240, 3000];
@@ -1837,6 +1862,7 @@
       // 日出方位：東偏北（正）或偏南（負）幾度
       function riseDev(lat, d) { const h = halfDay(lat, d); if (h == null) return null; return Math.asin(clamp(Math.sin(d * DEG) / Math.cos(lat * DEG), -1, 1)) / DEG; }
       const devText = (ew, dv) => (Math.abs(dv) < 0.3 ? '正' + ew : ew + '偏' + (dv > 0 ? '北' : '南') + ' ' + fmt1(Math.abs(dv)) + '°');
+      const rideHa = () => mod(E.t * 30, 360) - 180;       // 地球場景：示範點現在離正午經線幾度
       const hstr = (h) => { const m = Math.round(h * 60); return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0'); };
 
       PAGE.update = (dt) => {
@@ -1862,6 +1888,7 @@
           addText(lp(la, RC + 10, -1), (la === 0 ? '0°' : fmt1(Math.abs(la)) + '°' + (la > 0 ? 'N' : 'S')), { align: 'right', size: me ? 13 : 11.5, c: me ? '#fde047' : '#e2e8f0' });
         });
         if (Math.abs(S.lat) > 89.9) addGlobeDot(G, mul(k, (RC + 1) * Math.sign(S.lat)), { r: 5, c: '#fde047', ring: '#7c2d12' });
+        else { const rp = gNoon(G, S.lat, rideHa(), 2), lit = rp[0] > 0; if (addGlobeDot(G, rp, { r: 5.5, c: lit ? '#fff7ed' : '#312e81', ring: '#fde047' })) addText(rp, hstr(12 + rideHa() / 15), { dy: -13, align: 'center', size: 11.5, c: lit ? '#fef9c3' : '#c7d2fe' }); }
         for (let i = -2; i <= 2; i++) { const z = i * 62; arrow([390, 0, z], [Math.sqrt(RC * RC - z * z) + 6, 0, z], '#fbbf24', { w: 1.3, a: 0.7 }); }
         addText([392, 0, 0], '太陽光', { dx: 6, align: 'left', size: 12, c: '#fde68a' });
         addText([RC * 0.55, 0, RC * 0.02], '晝', { align: 'center', size: 20, c: '#fff7ed' });
@@ -1882,8 +1909,11 @@
           skyLine(circlePts([0, 0, 0], [1, 0, 0], SR, 72), { c: '#ef4444', w: 2.2, below: false });
           addText(mul(hz(0, 62), SR * 1.05), '中天子午線', { dx: -8, align: 'right', size: 12, c: '#fca5a5' });
         } else skyLine(circlePts([0, 0, 0], [1, 0, 0], SR, 72), { c: '#ef4444', w: 1, a: 0.35, below: false });
-        ['sum', 'eq', 'win'].forEach((s) => {
-          const d = DEC[s], me = s === S.sea, pts = arcPts(d, -180, 180, 3);
+        const lat0 = Math.abs(S.lat) > 0.3 && Math.abs(S.lat) < 89.7;
+        if ((S.bs || (!S.rise && !S.noon)) && lat0) wedge([0, 0, 0], hz(np > 0 ? 0 : 180, 0), mul(P, np), SR * 0.42, 'rgba(148,163,184,0.25)', '#cbd5e1', '＝緯度 ' + fmt1(Math.abs(S.lat)) + '°', '#e2e8f0', { lr: 1.45, size: 12 });
+        if (S.bs >= 3) { [23.5, -23.5].forEach((dd) => wedge([0, 0, 0], eq(0, 0), eq(dd, 0), SR * 0.72, 'rgba(253,224,71,0.18)', '#fde047', '23.5°', '#fef08a', { lr: 1.12, size: 11.5 })); }
+        (S.bs === 1 ? [] : S.bs === 2 ? ['eq'] : ['sum', 'eq', 'win']).forEach((s) => {
+          const d = DEC[s], me = S.bs ? s === 'eq' : s === S.sea, pts = arcPts(d, -180, 180, 3);
           skyLine(pts, { c: SC[s], w: me ? 3 : 1.5, a: me ? 1 : 0.75 });
           const top = eq(d, 0), lab = top[2] > -0.05 ? top : eq(d, 180);
           addText(mul(lab, SR * 1.1), s === 'eq' ? '春分秋分' : SN[s], { align: 'center', dy: -4, size: me ? 13.5 : 12, c: SC[s] });
@@ -1911,6 +1941,7 @@
             }
           }
         });
+        if (S.bs) return;
         // 太陽
         const v = eq(dec(), (S.hr - 12) * 15), sp = mul(v, SR);
         addBall(sp, 11, { c1: '#fff7c2', c2: '#f59e0b', glow: v[2] >= 0 ? 'rgba(251,191,36,0.5)' : null, a: v[2] >= 0 ? 1 : 0.4 });
@@ -1927,24 +1958,33 @@
           if (dv != null) L.push(['日出 ' + devText('東', dv) + '｜日落 ' + devText('西', dv), '#fbcfe8']);
           const al = noonAlt(S.lat, d);
           if (Math.abs(S.lat) < 89.9) L.push([al > 0 ? '中午太陽在' + noonSide(S.lat, d) + (zenA(S.lat, d) < 0.05 ? '' : '，仰角 ' + fmt1(al) + '°') : '中午太陽仍在地平面下', '#bae6fd']);
-        } else L.push(['直射 ' + (d > 0 ? '23.5°N（北回歸線）' : d < 0 ? '23.5°S（南回歸線）' : '赤道'), '#fdba74']);
+        } else {
+          L.push(['直射 ' + (d > 0 ? '23.5°N（北回歸線）' : d < 0 ? '23.5°S（南回歸線）' : '赤道'), '#fdba74']);
+          if (Math.abs(S.lat) < 89.9) { const ha = rideHa(), hh = halfDay(S.lat, d), day = hh == null ? dayLen(S.lat, d) > 12 : Math.abs(ha) < hh; L.push(['🧍 小點現在 ' + hstr(12 + ha / 15) + '：' + (day ? '白天' : '夜晚'), day ? '#fef9c3' : '#c7d2fe']); }
+        }
         return L;
       };
 
-      const TIPG = '🎯 <strong>如何觀察互動：</strong>按 C 排的 ⓐ～ⓔ 換緯度：粗線是那個緯度一整天轉過的路徑，<span class="hl-gold">黃色</span>那段在白天、淡紫色那段在夜晚。拖曳畫面轉到上方看更清楚。';
+      const TIPG = '🎯 <strong>如何觀察互動：</strong>粗線上會動的小點代表住在那個緯度的人，跟著地球自轉繞一圈，旁邊的數字是他的當地時間；看他一天有多少時間待在白天那一側。按 C 排的 ⓐ～ⓔ 換緯度：粗線是那個緯度一整天轉過的路徑，<span class="hl-gold">黃色</span>那段在白天、淡紫色那段在夜晚。拖曳畫面轉到上方看更清楚。';
       const TIPS = '🎯 <strong>如何觀察互動：</strong>按 C 排換地點（ⓐ～ⓔ）和節氣；拖「🕐 時刻」或按「▶ 太陽走一天」看太陽沿著粗線移動。紅＝夏至、橘＝春秋分、藍＝冬至。';
       const globeCard = (title, lead) => () => [title, lead + '<br>現在看的是 <strong>' + place() + '</strong>：' + dlText(S.lat, dec()) + '。', TIPG];
       const riseLine = () => { const dv = riseDev(S.lat, dec()); return dv == null ? '這一天太陽不升不落（' + (dayLen(S.lat, dec()) >= 24 ? '永晝' : dayLen(S.lat, dec()) <= 0 ? '永夜' : '太陽貼著地平面繞一圈') + '）。' : '日出在<strong>' + devText('東', dv) + '</strong>、日落在<strong>' + devText('西', dv) + '</strong>。'; };
       const poleLine = () => (S.lat * dec() > 0 ? '在極點上，太陽整天維持仰角 <strong>23.5°</strong>，繞著天頂轉一圈（永晝）。' : Math.abs(dec()) < 0.01 ? '在極點上，太陽整天貼著地平面繞一圈。' : '在極點上，太陽整天都在地平面下（永夜）。');
       const noonLine = () => { if (Math.abs(S.lat) > 89.9) return poleLine(); const al = noonAlt(S.lat, dec()); return al <= 0 ? '中午太陽仍在地平面下。' : '中午太陽在<strong>' + noonSide(S.lat, dec()) + '</strong>' + (zenA(S.lat, dec()) < 0.05 ? '（直射）' : '的天空') + '，天頂角 ' + fmt1(zenA(S.lat, dec())) + '°，仰角 <strong>' + fmt1(al) + '°</strong>。'; };
       PAGE.G = {
-        intro: ['☀️ 晝夜長短與太陽軌跡', '這一頁分兩部分：<br>A. 從<strong>地球外面</strong>看，各緯度的白天、夜晚各佔多少。<br>B. 站在<strong>地面上</strong>看，太陽一天在天空走的路線（周日軌跡）。<br>請依序按下方 1 → 6。', TIPG],
+        intro: ['☀️ 晝夜長短與太陽軌跡', '這一頁分兩部分：<br>A. 從<strong>地球外面</strong>看，各緯度的白天、夜晚各佔多少。<br>B. 站在<strong>地面上</strong>看，太陽一天在天空走的路線（周日軌跡）。<br>請從 <strong>1</strong> 開始，一顆一顆按到 7。', TIPG],
         b1: globeCard('1. 夏至的晝夜分布', '夏至太陽直射<span class="hl-gold">北回歸線</span>，北極倒向太陽。<br><strong>北半球：晝長夜短</strong>，緯度愈高白天愈長；66.5°N 以北<span class="hl-gold">永晝</span>。<br><strong>赤道</strong>：不論哪個節氣都晝夜等長。<br><strong>南半球：晝短夜長</strong>，緯度愈高白天愈短；66.5°S 以南永夜。'),
         b2: globeCard('2. 春分、秋分的晝夜分布', '太陽直射<span class="hl-gold">赤道</span>，晨昏線剛好通過南北極。<br>每一個緯度圈都被晨昏線<strong>平分</strong> → 除了南北兩極當天太陽都在地平面上之外，<strong>全球各地晝夜等長</strong>（各 12 小時）。'),
         b3: globeCard('3. 冬至的晝夜分布', '冬至太陽直射<span class="hl-gold">南回歸線</span>，北極背向太陽。<br><strong>北半球：晝短夜長</strong>，緯度愈高白天愈短；66.5°N 以北永夜。<br><strong>赤道</strong>：仍然晝夜等長。<br><strong>南半球：晝長夜短</strong>，緯度愈高白天愈長；66.5°S 以南永晝。'),
-        b4: () => ['4. 三條太陽軌跡', '站在 <strong>' + place() + '</strong> 看天空。太陽和星星一樣，每天繞著天球北極轉一圈。<br><span style="color:#f87171;font-weight:800">夏至</span>的軌跡最偏北、<span style="color:#fb923c;font-weight:800">春分秋分</span>在中間（＝天球赤道）、<span style="color:#60a5fa;font-weight:800">冬至</span>最偏南；三條互相平行，各相隔 23.5°。<br>地平面以上那一段就是白天：' + dlText(S.lat, dec()) + '。', TIPS],
-        b5: () => ['5. 日出、日落的方位', '<strong>' + place() + '</strong>、<strong>' + SN[S.sea] + '</strong>：' + riseLine() + '<br>規則：<br>① 直射<strong>赤道</strong>（春秋分）→ 全世界都從<span class="hl-gold">正東</span>升起、正西落下。<br>② 直射<strong>北半球</strong> → 全世界都<span class="hl-gold">東偏北</span>升、西偏北落；直射南半球 → 東偏南升、西偏南落。<br>③ 同一天，<strong>緯度愈高，偏的角度愈大</strong>（赤道剛好偏 23.5°）。', '🎯 <strong>如何觀察互動：</strong>先按「夏至」，再輪流按 ⓓ 赤道、ⓒ 北緯 23.5°、ⓑ 北緯 40°，比較粉紅色的角度。'],
-        b6: () => ['6. 中天子午線與中午仰角', '<span style="color:#fca5a5;font-weight:800">紅色大圓</span>通過正北、天頂、正南，叫<strong>中天子午線</strong>。天體（太陽、星星都一樣）走到這條線上時仰角最高。<br>所以正午時，太陽不是在天頂，就是在<strong>正北方或正南方</strong>的天空。<br><strong>' + place() + '</strong>、<strong>' + SN[S.sea] + '</strong>：' + noonLine(), TIPS],
+        bs: () => {
+          const t = ['', '第 1 步：先找天球北極。地球繞著自轉軸轉，所以從地面看，整個天空繞著<strong>天球北極</strong>轉。天球北極的仰角＝<strong>當地緯度</strong>（主題 9 學過）。現在在 ' + place() + '。<br>→ 再按一次這顆按鈕。',
+            '第 2 步：<span style="color:#fb923c;font-weight:800">春分、秋分</span>太陽直射赤道，太陽就在<strong>天球赤道</strong>上。天球赤道和「地面到天球北極的連線」垂直，而且一定通過<strong>正東、正西</strong> → 春秋分太陽正東升、正西落。<br>→ 再按一次。',
+            '第 3 步：<span style="color:#f87171;font-weight:800">夏至</span>太陽在天球赤道以北 23.5°，軌跡就是把春秋分那條<strong>往天球北極平移 23.5°</strong>；<span style="color:#60a5fa;font-weight:800">冬至</span>往反方向平移 23.5°。三條互相平行。<br>所以任何緯度的圖都可以自己畫：找北極 → 畫天球赤道 → 兩邊各平移 23.5°。'];
+          return ['4. 三條軌跡怎麼來的（' + S.bs + '／3）', t[S.bs], '🎯 <strong>如何觀察互動：</strong><strong>這顆按鈕按 3 次</strong>，一次多畫一樣東西。換地點（ⓐ～ⓔ）再按一輪，看天球北極的高度怎麼決定整張圖的傾斜。'];
+        },
+        b4: () => ['5. 三條太陽軌跡', '站在 <strong>' + place() + '</strong> 看天空。太陽和星星一樣，每天繞著天球北極轉一圈。<br><span style="color:#f87171;font-weight:800">夏至</span>的軌跡最偏北、<span style="color:#fb923c;font-weight:800">春分秋分</span>在中間（＝天球赤道）、<span style="color:#60a5fa;font-weight:800">冬至</span>最偏南；三條互相平行，各相隔 23.5°。<br>地平面以上那一段就是白天：' + dlText(S.lat, dec()) + '。<br>（這和按鈕 1～3 是同一件事：粗線在地平面以上的比例＝那條緯度圈在白天側的比例。）', TIPS],
+        b5: () => ['6. 日出、日落的方位', '<strong>' + place() + '</strong>、<strong>' + SN[S.sea] + '</strong>：' + riseLine() + '<br>規則：<br>① 直射<strong>赤道</strong>（春秋分）→ 全世界都從<span class="hl-gold">正東</span>升起、正西落下。<br>② 直射<strong>北半球</strong> → 全世界都<span class="hl-gold">東偏北</span>升、西偏北落；直射南半球 → 東偏南升、西偏南落。<br>③ 同一天，<strong>緯度愈高，偏的角度愈大</strong>（赤道剛好偏 23.5°）。', '🎯 <strong>如何觀察互動：</strong>先按「夏至」，再輪流按 ⓓ 赤道、ⓒ 北緯 23.5°、ⓑ 北緯 40°，比較粉紅色的角度。'],
+        b6: () => ['7. 中天子午線與中午仰角', '<span style="color:#fca5a5;font-weight:800">紅色大圓</span>通過正北、天頂、正南，叫<strong>中天子午線</strong>。天體（太陽、星星都一樣）走到這條線上時仰角最高。<br>所以正午時，太陽不是在天頂，就是在<strong>正北方或正南方</strong>的天空。<br><strong>' + place() + '</strong>、<strong>' + SN[S.sea] + '</strong>：' + noonLine(), TIPS],
         play: () => ['▶ 太陽走一天', '<strong>' + place() + '</strong>、<strong>' + SN[S.sea] + '</strong>：太陽沿著粗線由東往西走。<br>' + riseLine() + '<br>' + noonLine() + '<br>' + dlText(S.lat, dec()) + '。', TIPS],
         set: () => [place() + '｜' + SN[S.sea], dlText(S.lat, dec()) + '。' + (S.scene === 'sky' ? '<br>' + riseLine() + '<br>' + noonLine() : ''), S.scene === 'sky' ? TIPS : TIPG],
         q0: ['✏️ 打鐵趁熱', '這是<strong>北緯 23.5°</strong>看到的四節氣太陽升落軌跡。三條軌跡各是哪個節氣？正午時太陽仰角各是幾度？<details><summary>看答案</summary>通過天頂的那條：<strong>夏至，90°</strong>（直射）。<br>中間那條：<strong>春分、秋分，66.5°</strong>（90° − 23.5°）。<br>最南邊那條：<strong>冬至，43°</strong>（90° − 47°）。<br>日落位置：夏至最北、冬至最南。</details>', '🎯 <strong>如何觀察互動：</strong>輪流按 C 排的「夏至」「春分／秋分」「冬至」，看藍色扇形的仰角。'],
@@ -1954,19 +1994,20 @@
       };
 
       function go(scene, o) {
-        S.playing = false;
+        S.playing = false; S.bs = 0;
         if (S.scene !== scene) { S.scene = scene; E.fade = 1; pan.x = 0; pan.y = 0; view(scene === 'globe' ? VG : VS, true); } else view(scene === 'globe' ? VG : VS);
         Object.assign(S, o || {});
       }
       on('btn1', () => { go('globe', { sea: 'sum' }); syncUI(); guide('b1'); });
       on('btn2', () => { go('globe', { sea: 'eq' }); syncUI(); guide('b2'); });
       on('btn3', () => { go('globe', { sea: 'win' }); syncUI(); guide('b3'); });
+      on('btnBuild', () => { const n = S.scene === 'sky' && S.bs && S.bs < 3 ? S.bs + 1 : 1; go('sky', { rise: false, noon: false }); S.bs = n; syncUI(); guide('bs', n > 1); });
       on('btn4', () => { go('sky', { rise: false, noon: false }); syncUI(); guide('b4'); });
       on('btn5', () => { go('sky', { rise: true, noon: false }); syncUI(); guide('b5'); });
       on('btn6', () => { go('sky', { rise: false, noon: true, hr: 12 }); syncUI(); guide('b6'); });
-      on('btnPlay', () => { const was = S.playing; if (S.scene !== 'sky') go('sky'); S.playing = !was; syncUI(); if (S.playing) guide('play'); });
-      $('hourSlider').addEventListener('input', () => { if (S.scene !== 'sky') go('sky'); S.playing = false; S.hr = Number($('hourSlider').value); syncUI(); });
-      const KEEP = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'play', 'set', 'q3'];
+      on('btnPlay', () => { const was = S.playing; if (S.scene !== 'sky') go('sky'); S.bs = 0; S.playing = !was; syncUI(); if (S.playing) guide('play'); });
+      $('hourSlider').addEventListener('input', () => { if (S.scene !== 'sky') go('sky'); S.bs = 0; S.playing = false; S.hr = Number($('hourSlider').value); syncUI(); });
+      const KEEP = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'play', 'set', 'q3', 'bs'];
       const after = () => { syncUI(); if (KEEP.includes(E.guideKey)) reguide(); else guide('set', true); };
       all('.pick-btn').forEach((b) => b.addEventListener('click', () => { S.lat = Number(b.dataset.lat); after(); }));
       all('.sea-btn').forEach((b) => b.addEventListener('click', () => {
@@ -1981,13 +2022,14 @@
       PAGE.sync = () => {
         const g = S.scene === 'globe';
         act('btn1', g && S.sea === 'sum'); act('btn2', g && S.sea === 'eq'); act('btn3', g && S.sea === 'win');
-        act('btn4', !g && !S.rise && !S.noon); act('btn5', !g && S.rise); act('btn6', !g && S.noon); act('btnPlay', S.playing);
+        act('btn4', !g && !S.rise && !S.noon && !S.bs); act('btnBuild', !g && S.bs > 0);
+        $('btnBuild').textContent = S.bs > 0 && S.bs < 3 ? '4. 下一步（' + S.bs + '／3）' : '4. 三條軌跡怎麼來的'; act('btn5', !g && S.rise); act('btn6', !g && S.noon); act('btnPlay', S.playing);
         $('btnPlay').textContent = S.playing ? '⏸️ 暫停' : '▶ 太陽走一天';
         all('.pick-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.lat) === S.lat));
         all('.sea-btn').forEach((b) => b.classList.toggle('active', b.dataset.s === S.sea));
         $('hourSlider').value = S.hr; $('hourVal').textContent = hstr(S.hr);
       };
-      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btn4', 5: 'btn5', 6: 'btn6', 7: 'btnQ0', 8: 'btnQ1', 9: 'btnQ2', 10: 'btnQ3' };
+      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btnBuild', 5: 'btn4', 6: 'btn5', 7: 'btn6', 8: 'btnQ0', 9: 'btnQ1', 10: 'btnQ2', 11: 'btnQ3' };
       PAGE.onQuery = (q) => {
         const a = /[?&]lat=(-?[\d.]+)/.exec(q); if (a) { S.lat = Number(a[1]); syncUI(); reguide(); }
         const b = /[?&]sea=(\w+)/.exec(q); if (b && DEC[b[1]] != null) { S.sea = b[1]; syncUI(); reguide(); }
