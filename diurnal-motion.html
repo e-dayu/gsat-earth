@@ -945,6 +945,7 @@
           <span class="row-label">B. 跳到天球外面看<br>（課本右圖）</span>
           <div class="btn-wrap">
             <button type="button" id="btnOut" class="btn">5. 跳到天球外面看</button>
+            <button type="button" id="btnRiseAgain" class="btn btn-coral">🎬 再看東升西落</button>
             <button type="button" id="btnAxis" class="btn">6. 自轉軸指向天球北極</button>
             <button type="button" id="btnCircles" class="btn btn-gold">7. 周日運動的圓圈</button>
             <button type="button" id="btnCap" class="btn btn-coral">8. 永不落下的星</button>
@@ -1113,6 +1114,7 @@
       const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
       const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
       const mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+      const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
       const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
       const norm = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
       const lerp = (a, b, t) => a + (b - a) * t;
@@ -1175,7 +1177,8 @@
         look: null,                       // 視線補間目標 {az, alt, zoom}
         L: { rise: false, pole: false, axis: false, circles: false, cap: false },
         zoomPolaris: false,
-        earthFrame: false, frameAng: 0,
+        earthFrame: false, frameAng: 0, ef: 0,   // ef：0＝觀測者站在天球中心（地球在腳下），1＝觀測者站在地球表面（按 9）
+        anim: null, riseOn: false, sRa: 0,
         expo: { on: false, t0: 0, hours: 2, raD: 0 },
         guideCollapsed: false,
         dragging: false,
@@ -1280,8 +1283,11 @@
           '面向正西：星星<strong>斜斜往右下方</strong>落入地平線（右手邊是北方）。',
           '🎯 東邊升起的星，大約半天後從西邊落下。'],
         out: ['5. 跳到天球外面看',
-          '鏡頭退到天球外面，A 排的箭頭、星跡已清掉、視角已重置。中間小地球上站著觀測者，灰色圓盤是<strong>地平面</strong>（標著 N、E、S、W），圓盤以上的半個天球才是看得到的天空。',
+          '鏡頭退到天球外面，A 排的箭頭、星跡已清掉、視角已重置。觀測者站在天球的<strong>正中央</strong>（腳下的藍色小地球只是示意），灰色圓盤是<strong>地平面</strong>：觀測者腳下的平地往四周延伸到天球（標著 N、E、S、W），圓盤以上的半個天球才是看得到的天空。',
           '🎯 <strong>如何觀察互動：</strong>橘色虛線箭頭是觀測者的<strong>視線方向</strong>：朝北、仰角 23.5°，正好對準天球北極——剛才朝北看到的星空就在這個方向。接著依序點 6 → 9。'],
+        riseAgain: ['🎬 再看東升西落',
+          '從天球外面再看一次「東升西落」。動畫分 5 步，畫面下方有字幕：<br>① <strong>地平面</strong>：觀測者腳下的平地往四周延伸，一直延伸到天球（灰色圓盤）。觀測者站在天球的正中央。<br>② <strong>天球赤道</strong>：地球赤道往外延伸到天球（橘色圈），星星 S 就在上面。<br>③ S 從<strong>正東</strong>升起、越過南方天空、從<strong>正西</strong>落下：在地平面上走了 180°。<br>④ 落下後在地平面下繼續走另外 180°。<br>⑤ 一圈 360° ＝ 24 小時：<strong>地平面上 12 小時、地平面下 12 小時</strong>。',
+          '⭐ 地平面把天球赤道切成兩半，所以天球赤道上的星「正東升、正西落」，在天上 12 小時。其他星星也一樣是東升西落，只是在天上的時間長短不同（按 7 看周日圈）。再按一次可重播。'],
         axis: ['6. 自轉軸指向天球北極',
           '紅線是<strong>地球自轉軸</strong>，往外延伸碰到天球的點就是<strong>天球北極</strong>。觀測者站在北緯 23.5°，所以這條軸不是直立的，而是<strong>朝北方斜斜往上 23.5°</strong>。',
           '⭐ 整個天球繞這條軸轉，軸上的點當然不動——這就是按鈕 3 的不動點。順便記：<strong>北極星的仰角 ≈ 當地緯度</strong>。'],
@@ -1299,6 +1305,47 @@
           '🎯 點 A 排的按鈕 1，可以飛回地面，從裡面看同一批圓圈。']
       };
       function guide(key) { const g = G[key]; showGuide(g[0], g[1], g[2]); }
+
+      // ---------- 🎬 再看東升西落：① 地平面展開 ② 天球赤道 ③ 地平面上 ④ 地平面下 ⑤ 總結 ----------
+      const AN = { t1: 2.8, t2: 5.6, t3: 11, t4: 15, end: 19 };
+      const easeIO = (x) => { x = clamp(x, 0, 1); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
+      const fmt1 = (v) => (Math.round(v * 10) / 10).toString();
+      function discR() { return state.anim ? R * Math.max(0.001, easeIO(state.anim.T / AN.t1)) : R; }
+      function animH() {   // 動畫中星星 S 的時角（−90°＝正東地平線）
+        const T = state.anim.T;
+        if (T < AN.t2) return -90;
+        if (T < AN.t3) return -90 + 180 * easeIO((T - AN.t2) / (AN.t3 - AN.t2));
+        return 90 + 180 * easeIO((T - AN.t3) / (AN.t4 - AN.t3));
+      }
+      const sH = () => (state.anim ? animH() : hourAngle(state.sRa, state.t));
+      function startRiseAnim() { state.anim = { T: 0 }; state.riseOn = true; state.playing = false; }
+      function stopRiseAnim() {
+        if (!state.anim) return;
+        state.anim = null;
+        state.sRa = LST0 + state.t + 86 / 15;   // 動畫結束：S 剛從正東方升起
+        state.playing = true;
+      }
+      function drawCaption() {
+        const AM = state.anim; if (!AM) return;
+        const T = AM.T;
+        let t;
+        if (T < AN.t1) t = '① 地平面：從觀測者腳下的平地，向四周延伸，一直延伸到天球';
+        else if (T < AN.t2) t = '② 天球赤道：把地球赤道往外延伸到天球 —— 星星 S 就在它上面';
+        else if (T < AN.t3) { const g = animH() + 90; t = '③ S 從正東升起、正西落下：地平面上走了 ' + fmt1(g) + '°，÷ 15°/h ＝ ' + fmt1(g / 15) + ' 小時'; }
+        else if (T < AN.t4) { const g = animH() - 90; t = '④ S 在地平面下繼續走：' + fmt1(g) + '° ÷ 15°/h ＝ ' + fmt1(g / 15) + ' 小時'; }
+        else t = '⑤ 一圈 360° ＝ 24 小時：地平面上 12 小時（看得到）＋ 地平面下 12 小時（看不到）';
+        const FONT = '"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+        let size = 15;
+        ctx.font = '800 ' + size + 'px ' + FONT;
+        const maxW = free.x1 - free.x0 - 24;
+        while (ctx.measureText(t).width > maxW - 28 && size > 11) { size -= 0.5; ctx.font = '800 ' + size + 'px ' + FONT; }
+        const w = Math.min(maxW, ctx.measureText(t).width + 28), h = 36;
+        const x = (free.x0 + free.x1) / 2 - w / 2, y = Math.min(free.y1, Hd - 54) - h - 8;
+        ctx.fillStyle = 'rgba(8,12,32,0.88)'; ctx.strokeStyle = 'rgba(253,224,71,0.75)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, 10); else ctx.rect(x, y, w, h); ctx.fill(); ctx.stroke();
+        txt(x + w / 2, y + h / 2, t, { align: 'center', size: size, c: '#fef9c3' });
+        ctx.fillStyle = 'rgba(253,224,71,0.85)'; ctx.fillRect(x + 10, y + h - 4, (w - 20) * clamp(T / AN.end, 0, 1), 2);
+      }
 
       // ---------- 攝影機 ----------
       // 平移畫面：滑鼠右鍵拖曳、平板兩指同時移動；按「重置」歸零
@@ -1461,11 +1508,15 @@
         const ex = state.expo;
         const elapsed = ex.on ? clamp(state.t - ex.t0, 0, ex.hours) : 0;
 
-        // 地平圈
-        const ring = [];
-        for (let a = 0; a <= 360; a += 4) ring.push(mul(hz(a, 0), R));
-        addLine(ring, { c: '#94a3b8', w: 1.6, aN: 0.9 * outA, aF: 0.6 * outA });
-        if (outA > 0.02) {
+        // 地平圈（動畫時從觀測者腳下展開）
+        const ring = [], dR = discR(), ringA = state.anim ? clamp(dR / R * 1.2 - 0.2, 0, 1) : 1;
+        for (let a = 0; a <= 360; a += 4) ring.push(mul(hz(a, 0), dR));
+        addLine(ring, { c: '#94a3b8', w: 1.6, aN: 0.9 * outA * ringA, aF: 0.6 * outA * ringA });
+        if (state.riseOn && outA > 0.02 && (!state.anim || state.anim.T > AN.t1 * 0.85)) {
+          addText(mul(hz(205, 0), R * 0.74), '地平面', { align: 'center', dy: -2, size: 14, c: '#f1f5f9', a: outA, keep: true });
+          addText(mul(hz(205, 0), R * 0.74), '（觀測者腳下的平地，延伸到天球）', { align: 'center', dy: 15, size: 11.5, c: '#cbd5e1', a: outA, keep: true, bold: false });
+        }
+        if (outA > 0.02 && (!state.anim || state.anim.T > AN.t1 * 0.85)) {
           addLine([mul(hz(0, 0), R), mul(hz(180, 0), R)], { c: '#cbd5e1', w: 1, aN: 0.35 * outA, aF: 0.35 * outA });
           addLine([mul(hz(90, 0), R), mul(hz(270, 0), R)], { c: '#cbd5e1', w: 1, aN: 0.35 * outA, aF: 0.35 * outA });
           [['N 北', 0], ['E 東', 90], ['S 南', 180], ['W 西', 270]].forEach((d) => {
@@ -1500,6 +1551,38 @@
         addText(mul(eq(dp.dec, hourAngle(dp.ra, state.t)), R), '北斗七星', { dx: 8, dy: -12, size: 11.5, c: '#bae6fd', bold: false, groundHide: true });
         addText(mul(eq(cs.dec, hourAngle(cs.ra, state.t)), R), '仙后座', { dx: 8, dy: -12, size: 11.5, c: '#bae6fd', bold: false, groundHide: true });
 
+        // 🎬 再看東升西落：天球赤道上的星星 S
+        if (state.riseOn) {
+          const AM = state.anim, AT = AM ? AM.T : 99;
+          const p2 = easeIO((AT - AN.t1) / (AN.t2 - AN.t1));
+          if (p2 > 0) addLine(arcPts(0, -90, -90 + 360 * p2), { c: '#fb923c', w: 2.4, aN: 0.9, aF: 0.5, bDash: [6, 6], bA: 0.65 });
+          if (p2 >= 1 && outA > 0.02) addText(mul(eq(0, 150), R), '天球赤道', { dx: -10, dy: 12, align: 'right', size: 13, c: '#fdba74' });
+          if (AM && AT > AN.t2) {
+            const Hc = Math.min(animH(), 90);
+            addLine(arcPts(0, -90, Hc), { c: '#fde047', w: 5, aN: 1, aF: 0.85 });
+            addText(mul(eq(0, Math.min(42, Hc)), R), '地平面上 ' + fmt1(Hc + 90) + '° → ' + fmt1((Hc + 90) / 15) + ' h', { dx: -12, dy: -10, align: 'right', size: 14, c: '#fef08a', keep: true });
+          }
+          if (AM && AT > AN.t3) {
+            const Hc2 = animH();
+            addLine(arcPts(0, 90, Hc2), { c: '#cbd5e1', w: 4, aN: 1, aF: 0.8, bA: 0.95, bDash: [7, 5] });
+            addText(mul(eq(0, (90 + Hc2) / 2), R), '地平面下 ' + fmt1(Hc2 - 90) + '° → ' + fmt1((Hc2 - 90) / 15) + ' h', { align: 'center', dy: 18, size: 13.5, c: '#e2e8f0', keep: true });
+          }
+          if (!AM && outA > 0.02) {
+            addText(mul(eq(0, 42), R), '地平面上 12 h（180°）', { dx: -12, dy: -10, align: 'right', size: 13.5, c: '#fed7aa', keep: true });
+            addText(mul(eq(0, 180), R), '地平面下 12 h', { align: 'center', dy: 16, size: 12.5, c: '#fdba74', keep: true });
+          }
+          if (AT > AN.t2 - 0.3 && outA > 0.02) [[-90, '正東升起'], [90, '正西落下']].forEach((q) => {
+            const p = mul(eq(0, q[0]), R);
+            addDot(p, { r: 3.5, c: '#ffffff' });
+            addText(p, q[1], { dx: q[0] < 0 ? 10 : -10, align: q[0] < 0 ? 'left' : 'right', dy: q[0] < 0 ? 14 : -10, size: 12.5, c: '#f8fafc', keep: true });
+          });
+          if (p2 > 0.02) {
+            const pS = mul(eq(0, sH()), R);
+            addDot(pS, { r: 6.5, c: '#fb923c', ring: 'rgba(255,255,255,0.8)' });
+            addText(pS, '星星 S', { dx: 10, dy: -12, size: 14, c: '#fed7aa', groundHide: true });
+          }
+        }
+
         // 自轉軸
         if (L.axis) {
           const ax = [];
@@ -1516,16 +1599,16 @@
         }
         // 自轉方向環形箭頭
         if ((L.axis || state.earthFrame) && outA > 0.02) {
-          const c0 = mul(P, RE + 20), rr = 17, pts = [];
+          const c0 = add(earthC(), mul(P, RE + 20)), rr = 17, pts = [];
           for (let a = 25; a <= 320; a += 10) pts.push(add(c0, add(mul(M, rr * Math.cos(a * DEG)), mul(EAST, rr * Math.sin(a * DEG)))));
           addLine(pts, { c: '#22d3ee', w: 2.2, aN: outA, aF: outA });
           const tipA = 332 * DEG;
           addHead(add(c0, add(mul(M, rr * Math.cos(tipA)), mul(EAST, rr * Math.sin(tipA)))), pts[pts.length - 1], '#22d3ee', 8);
-          addText([0, 0, 0], '自轉：西 → 東', { dx: 0, dy: cam.F * RE / Math.max(1, cam.zc) + 14, align: 'center', keep: true, size: 12, c: '#67e8f9', a: outA });
+          addText(earthC(), '自轉：西 → 東', { dx: 0, dy: cam.F * RE / Math.max(1, cam.zc) + 14, align: 'center', keep: true, size: 12, c: '#67e8f9', a: outA });
         }
         // 觀測者視線：從眼睛朝北、仰角 23.5° 看向天球北極（天外視角才畫）
         if (outA > 0.02) {
-          const eye = mul(UP, RE + OBS_H * 0.87), tip = mul(P, R * 0.965);
+          const eye = mul(UP, footZ() + OBS_H * 0.87), tip = mul(P, R * 0.965);
           const sl = [];
           for (let i = 0; i <= 20; i++) sl.push(add(eye, mul(add(tip, mul(eye, -1)), i / 20)));
           addLine(sl, { c: '#fdba74', w: 1.2, aN: 0.95 * outA, aF: 0.8 * outA, dash: [5, 5] });
@@ -1626,28 +1709,33 @@
       function drawDisc(a) {
         if (a <= 0.01) return;
         const pts = [];
-        for (let az = 0; az < 360; az += 5) { const s = proj(mul(hz(az, 0), R)); if (!s) return; pts.push(s); }
+        for (let az = 0; az < 360; az += 5) { const s = proj(mul(hz(az, 0), discR())); if (!s) return; pts.push(s); }
         ctx.globalAlpha = a;
         ctx.beginPath(); pts.forEach((s, i) => (i ? ctx.lineTo(s.x, s.y) : ctx.moveTo(s.x, s.y))); ctx.closePath();
         ctx.fillStyle = 'rgba(100,116,139,0.50)'; ctx.fill();
         ctx.globalAlpha = 1;
       }
-      function drawEarth(a) {
+      // 觀測者站在天球中心（地平面通過腳底），地球畫在腳下；按 9（地球在轉）時，觀測者回到地球表面
+      const earthC = () => [0, 0, -RE * (1 - smooth(state.ef))];
+      const footZ = () => RE * smooth(state.ef);
+      function drawEarth(a, part) {
         if (a <= 0.01) return;
-        const c = proj([0, 0, 0]); if (!c || c.z < RE * 3) return;
-        const rr = cam.F * RE / c.z;
+        const C0 = earthC();
+        const c = proj(C0); if (!c || c.z < RE * 3) return;
+        const rr = cam.F * RE / c.z, camH = cam.camH;
+        if (part !== 'fig') {
         ctx.globalAlpha = a;
         const g = ctx.createRadialGradient(c.x - rr * 0.35, c.y - rr * 0.4, rr * 0.1, c.x, c.y, rr);
         g.addColorStop(0, '#7dd3fc'); g.addColorStop(0.6, '#2563eb'); g.addColorStop(1, '#172554');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2); ctx.fill();
         // 經緯線（跟著地球一起轉）
-        const camH = cam.camH;
+        const cv = sub(camH, C0);
         const drawGrid = (pts, col, w) => {
           ctx.beginPath(); let pen = false;
           for (let i = 0; i < pts.length; i++) {
             const p = pts[i];
-            if (dot(p, camH) <= RE * RE * 0.05) { pen = false; continue; }
-            const s = proj(p); if (!s) { pen = false; continue; }
+            if (dot(p, cv) <= RE * RE) { pen = false; continue; }
+            const s = proj(add(p, C0)); if (!s) { pen = false; continue; }
             if (pen) ctx.lineTo(s.x, s.y); else ctx.moveTo(s.x, s.y);
             pen = true;
           }
@@ -1660,10 +1748,11 @@
         }
         drawGrid(circlePts(0, 10, RE), 'rgba(125,211,252,0.9)', 1.3);
         [-45, 45].forEach((d) => drawGrid(circlePts(d, 10, RE), 'rgba(255,255,255,0.28)', 0.8));
+        }
         // 觀測者（站在北緯 23.5° 的地面上，頭頂朝天頂）：依螢幕上的「腳→頭」方向畫人形
-        {
+        if (part !== 'earth') {
           const X = camH[2] < 0;   // 鏡頭在地平面下：觀測者被地面／地球擋住，改畫深灰色
-          const f0 = proj(mul(UP, RE)), f1 = proj(mul(UP, RE + OBS_H));
+          const f0 = proj(mul(UP, footZ())), f1 = proj(mul(UP, footZ() + OBS_H));
           if (f0 && f1) {
             const vx = f1.x - f0.x, vy = f1.y - f0.y, h = Math.max(4, Math.hypot(vx, vy));
             const ux = vx / h, uy = vy / h, nx = -uy, ny = ux;
@@ -1770,6 +1859,8 @@
             syncUI();
           }
         }
+        if (state.anim) { state.anim.T += dt; if (state.anim.T >= AN.end) { stopRiseAnim(); syncUI(); } }
+        state.ef = clamp(state.ef + (state.earthFrame ? 1 : -1) * dt * 1.6, 0, 1);
         if (state.earthFrame) {
           state.frameAng += 15 * DEG * dth;
         } else if (state.frameAng !== 0) {
@@ -1810,18 +1901,18 @@
         drawInsideSky(inA);
         drawShell(outA);
         const camBelow = cam.camH[2] < 0;
-        flush(camBelow ? 'a' : 'b');
-        drawDisc(outA);
-        drawEarth(outA);
-        flush(camBelow ? 'b' : 'a');
+        if (camBelow || state.ef > 0.5) { flush(camBelow ? 'a' : 'b'); drawDisc(outA); drawEarth(outA); flush(camBelow ? 'b' : 'a'); }
+        else { flush('b'); drawEarth(outA, 'earth'); drawDisc(outA); drawEarth(outA, 'fig'); flush('a'); }   // 地球在地平面下
         drawGround(inA);
         flushText();
         drawReadout();
+        drawCaption();
         requestAnimationFrame(frame);
       }
 
       // ---------- 視角控制 ----------
       function setMode(m) {
+        if (state.anim) stopRiseAnim();
         state.eTarget = m === 'in' ? 1 : 0;
         if (m === 'in') { state.earthFrame = false; }
         else { state.zoomPolaris = false; state.look = null; state.face = -1; }
@@ -1914,7 +2005,7 @@
 
       // ---------- UI 同步 ----------
       const B = {};
-      ['btnIn', 'btnRise', 'btnPole', 'btnZoomPolaris', 'btnExpo', 'btnOut', 'btnAxis', 'btnCircles', 'btnCap', 'btnEarthFrame', 'btnPlay', 'btnShowAll', 'btnResetAll',
+      ['btnIn', 'btnRise', 'btnPole', 'btnZoomPolaris', 'btnExpo', 'btnOut', 'btnRiseAgain', 'btnAxis', 'btnCircles', 'btnCap', 'btnEarthFrame', 'btnPlay', 'btnShowAll', 'btnResetAll',
         'fabZoomIn', 'fabZoomOut', 'fabReset', 'fabAutoRotate', 'expoSlider', 'expoVal', 'speedSlider', 'speedVal'].forEach((id) => { B[id] = $(id); });
       const faceBtns = Array.from(document.querySelectorAll('.face-btn'));
       const ICON_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"></polygon></svg>';
@@ -1923,7 +2014,8 @@
       function syncUI() {
         const L = state.L, inside = state.eTarget === 1;
         B.btnIn.classList.toggle('active', inside);
-        B.btnOut.classList.toggle('active', !inside);
+        B.btnOut.classList.toggle('active', !inside && !state.riseOn);
+        B.btnRiseAgain.classList.toggle('active', state.riseOn);
         B.btnRise.classList.toggle('active', L.rise);
         B.btnPole.classList.toggle('active', L.pole);
         B.btnZoomPolaris.classList.toggle('active', state.zoomPolaris);
@@ -2002,11 +2094,20 @@
         pan.x = 0; pan.y = 0;
         setMode('out');
         state.L.rise = false; state.L.pole = false;
-        state.expo.on = false; state.zoomPolaris = false; state.earthFrame = false;
+        state.expo.on = false; state.zoomPolaris = false; state.earthFrame = false; state.riseOn = false;
         state.yaw = DEF.yaw; state.pitch = DEF.pitch;
         state.dist = DEF.dist;
         state.playing = true;
         syncUI(); guide('out');
+      });
+      B.btnRiseAgain.addEventListener('click', () => {
+        pan.x = 0; pan.y = 0;
+        setMode('out');
+        state.L.rise = false; state.L.pole = false;
+        state.expo.on = false; state.zoomPolaris = false; state.earthFrame = false; state.autoRotate = false;
+        state.yaw = 205 * DEG; state.pitch = 24 * DEG; state.dist = DEF.dist * 1.45;   // 從西南方略高處看，地平面展開才看得清楚
+        startRiseAnim();
+        syncUI(); guide('riseAgain');
       });
       B.btnAxis.addEventListener('click', () => {
         state.L.axis = !state.L.axis;
@@ -2034,6 +2135,7 @@
         syncUI();
       });
       B.btnPlay.addEventListener('click', () => {
+        if (state.anim) stopRiseAnim();
         const ex = state.expo;
         if (!state.playing && ex.on && state.t - ex.t0 >= ex.hours - 1e-6) ex.on = false;   // 曝光結束後再按：收起星跡繼續轉
         state.playing = !state.playing;
@@ -2050,7 +2152,7 @@
         pan.x = 0; pan.y = 0;
         setMode('out');
         const L = state.L; L.rise = L.pole = L.axis = L.circles = L.cap = false;
-        state.expo.on = false; state.expo.hours = 2; state.earthFrame = false;
+        state.expo.on = false; state.expo.hours = 2; state.earthFrame = false; state.riseOn = false; state.anim = null;
         state.t = 0; state.playing = true; state.speed = 0.3; state.autoRotate = false;
         state.yaw = DEF.yaw; state.pitch = DEF.pitch; state.dist = DEF.dist;
         state.az = DEF.az; state.alt = DEF.alt; state.zoomIn = 1;
@@ -2084,6 +2186,8 @@
       const STEP = { 1: 'btnIn', 2: 'btnRise', 3: 'btnPole', 4: 'btnExpo', 5: 'btnOut', 6: 'btnAxis', 7: 'btnCircles', 8: 'btnCap', 9: 'btnEarthFrame' };
       const m = /[?&]step=(\d)/.exec(location.search);
       if (m && STEP[m[1]]) B[STEP[m[1]]].click();
+      const mr = /[?&]riseT=([\d.]+)/.exec(location.search);   // 直接跳到「再看東升西落」動畫的第幾秒（檢查用）
+      if (mr) { B.btnRiseAgain.click(); state.anim.T = Number(mr[1]); }
       requestAnimationFrame(frame);
     })();
   </script>
