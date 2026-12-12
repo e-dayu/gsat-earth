@@ -3273,6 +3273,13 @@
         // 載入時先露出右上角視角面板 3 秒，再自動淡出
         showAngleHud(false);
         requestAnimationFrame(animate);
+        // 網址 ?step=4：直接打開「地球赤道」與「延伸天球赤道」（其他單元連結過來用）
+        const ms = /[?&]step=(\d)/.exec(location.search);
+        if (ms) {
+          const ids = ['btnEarthAxis', 'btnCelestialPoles', 'btnEarthEquator', 'btnCelestialEquator'];
+          const n = Math.min(4, Number(ms[1]));
+          for (let i = n >= 4 ? 2 : n - 1; i < n; i++) { const b = document.getElementById(ids[i]); if (b && !b.classList.contains('active')) b.click(); }
+        }
       }
 
       if (document.readyState === 'complete') {
