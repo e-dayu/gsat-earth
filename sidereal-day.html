@@ -901,7 +901,7 @@
       <div>
         <a href="index.html?openExternalBrowser=1" style="color:#7dd3fc;font-size:.85rem;text-decoration:none">← 地科3D教室</a>
         <h1>主題 10-1　恆星的周年運動：恆星日與太陽日</h1>
-        <p>高中地球科學 3D 互動視覺教室｜恆星日 23 時 56 分、太陽日 24 時、恆星每天提早 4 分鐘升起、同一時刻每天西移 1°、每月 30°</p>
+        <p>高中地球科學 3D 互動視覺教室｜什麼是中天、恆星日 23 時 56 分與太陽日 24 時為什麼差 4 分鐘、每天西移 1° 累積成一年一圈的周年運動</p>
       </div>
       <span class="badge-pill">🌌 純原生 Canvas 3D 引擎</span>
     </header>
@@ -939,24 +939,50 @@
 
       <div class="controls-grid">
         <div class="control-row">
-          <span class="row-label">A. 從太空看<br>（課本圖 1～5）</span>
+          <span class="row-label">A. 先認識名詞</span>
           <div class="btn-wrap">
-            <button type="button" id="btn1" class="btn btn-gold">1. 第一天：太陽與恆星 X 都在中天</button>
-            <button type="button" id="btn2" class="btn btn-emerald">2. 公轉約 1°、自轉一圈</button>
-            <button type="button" id="btn3" class="btn btn-coral">3. 恆星 X 回到中天＝恆星日</button>
-            <button type="button" id="btn4" class="btn btn-magenta">4. 再轉 1°：太陽回到中天＝太陽日</button>
-            <button type="button" id="btnAll" class="btn">🎬 連續播放一次</button>
+            <button type="button" id="btn1" class="btn btn-gold">1. 什麼是「中天」</button>
+            <button type="button" id="btn2" class="btn btn-emerald">2. 「一天」怎麼量</button>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="row-label">B. 從太空看一天<br>（課本圖 1～5，角度放大畫）</span>
+          <div class="btn-wrap">
+            <button type="button" id="btn3" class="btn">3. 假如地球不公轉</button>
+            <button type="button" id="btn4" class="btn btn-gold">4. 第一天正午：太陽與恆星 X 都在中天</button>
+            <button type="button" id="btn5" class="btn btn-emerald">5. 過一天：邊公轉、邊自轉</button>
+            <button type="button" id="btn6" class="btn btn-coral">6. 恆星 X 先回到中天＝恆星日</button>
+            <button type="button" id="btn7" class="btn btn-magenta">7. 再多轉一點：太陽回到中天＝太陽日</button>
+            <button type="button" id="btnAll" class="btn">🎬 4→7 連續播放</button>
             <button type="button" id="btnBig" class="btn btn-mini">🔍 角度放大顯示</button>
           </div>
         </div>
 
         <div class="control-row">
-          <span class="row-label">B. 站在地面看<br>（每天提早 4 分鐘）</span>
+          <span class="row-label">C. 每天差 4 分鐘，累積起來<br>（真實角度，不放大）</span>
           <div class="btn-wrap">
-            <button type="button" id="btn5" class="btn btn-gold">5. 今日 20:00 恆星在中天</button>
-            <button type="button" id="btn6" class="btn btn-emerald">6. 隔日 20:00：偏西 1°</button>
-            <button type="button" id="btn7" class="btn btn-coral">7. 一個月後 20:00：偏西 30°</button>
-            <button type="button" id="btn8" class="btn btn-magenta">8. 它幾點過中天？</button>
+            <button type="button" id="btn8" class="btn btn-gold">8. 一個月後的正午</button>
+            <button type="button" id="btn9" class="btn btn-emerald">9. 三個月後的正午</button>
+            <button type="button" id="btn10" class="btn btn-coral">10. 半年後的正午</button>
+            <button type="button" id="btn11" class="btn btn-magenta">11. 一年後：回到原位＝周年運動</button>
+            <button type="button" id="btnYearO" class="btn">▶ 公轉一年</button>
+            <button type="button" id="btnWhen" class="btn btn-mini">🕐 X 幾點過中天？</button>
+            <div class="slider-group gold-slider">
+              <label for="yearSlider">📅 過了</label>
+              <input type="range" id="yearSlider" min="0" max="365" step="1" value="0" />
+              <span class="slider-val" id="yearVal" style="color:var(--gold);min-width:64px;">0 天</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <span class="row-label">D. 站在地面看<br>（每晚 20:00 看同一顆星）</span>
+          <div class="btn-wrap">
+            <button type="button" id="btn12" class="btn btn-gold">12. 今日 20:00 恆星在中天</button>
+            <button type="button" id="btn13" class="btn btn-emerald">13. 隔日 20:00：偏西 1°</button>
+            <button type="button" id="btn14" class="btn btn-coral">14. 一個月後 20:00：偏西 30°</button>
+            <button type="button" id="btn15" class="btn btn-magenta">15. 它幾點過中天？</button>
             <button type="button" id="btnYear" class="btn">🎬 每晚 20:00 看一年</button>
             <div class="slider-group gold-slider">
               <label for="daySlider">📅 過了</label>
@@ -967,7 +993,7 @@
         </div>
 
         <div class="control-row">
-          <span class="row-label">C. 打鐵趁熱</span>
+          <span class="row-label">E. 打鐵趁熱</span>
           <div class="btn-wrap">
             <button type="button" id="btnQ1" class="btn btn-ghost">✏️ 題 1：隔日 20:00 在哪？</button>
             <button type="button" id="btnQ2" class="btn btn-ghost">✏️ 題 2：一個月後幾點中天？</button>
@@ -976,6 +1002,17 @@
         </div>
       </div>
     </section>
+
+    <h2 class="section-heading"><span class="icon-box">🧭</span>先弄懂兩個名詞：中天、一天</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>中天子午線<br>（簡稱中天）</td><td>通過<strong>正北、天球北極、天頂、正南</strong>的天球大圓，把天空分成東、西兩半。課本裡「中天」和「中天子午線」是<span class="hl-gold">同一個意思</span>。<button type="button" class="jump" data-jump="btn1">看 3D ▸</button></td></tr>
+          <tr><td>位於中天<br>（過中天）</td><td>天體剛好走到這條線上。這時它在一天之中<span class="hl-gold">仰角最高</span>，位置在正南方或正北方的天空（或天頂）。太陽過中天＝正午。</td></tr>
+          <tr><td>一天</td><td>某個天體<strong>過中天</strong>，到它<strong>下一次過中天</strong>所經過的時間。盯著太陽量 → <span class="hl-gold">太陽日</span>；盯著恆星量 → <span class="hl-gold">恆星日</span>。<button type="button" class="jump" data-jump="btn2">看 3D ▸</button></td></tr>
+        </tbody>
+      </table>
+    </div>
 
     <h2 class="section-heading"><span class="icon-box">📋</span>就是愛比較：恆星日與太陽日</h2>
     <div class="cmp-table-wrap">
@@ -986,13 +1023,13 @@
         <tbody>
           <tr>
             <td>恆星日</td>
-            <td>對地球的 A 處而言，恆星 X 位於中天子午線；隨著地球自轉與公轉到 B 的位置時，X 星<span class="hl-gold">再次出現於中天子午線</span>，這段時間稱為 1 個恆星日。<button type="button" class="jump" data-jump="btn3">看 3D ▸</button></td>
+            <td>對地球的 A 處而言，恆星 X 位於中天子午線；隨著地球自轉與公轉到 B 的位置時，X 星<span class="hl-gold">再次出現於中天子午線</span>，這段時間稱為 1 個恆星日。<button type="button" class="jump" data-jump="btn6">看 3D ▸</button></td>
             <td><span class="hl-gold">360 度</span></td>
             <td>約 <span class="hl-gold">23 小時 56 分鐘</span>。<br>也就是說恆星每天會<span class="hl-coral">提早 4 分鐘</span>出現在同樣位置。</td>
           </tr>
           <tr>
             <td>太陽日</td>
-            <td>對地球的 A 處而言，太陽位於中天子午線；隨著地球自轉與公轉到 B、再轉到 C 的位置時，<span class="hl-gold">太陽再次出現於中天子午線</span>，這段時間稱為 1 個太陽日。<button type="button" class="jump" data-jump="btn4">看 3D ▸</button></td>
+            <td>對地球的 A 處而言，太陽位於中天子午線；隨著地球自轉與公轉到 B、再轉到 C 的位置時，<span class="hl-gold">太陽再次出現於中天子午線</span>，這段時間稱為 1 個太陽日。<button type="button" class="jump" data-jump="btn7">看 3D ▸</button></td>
             <td><span class="hl-gold">約 361 度</span></td>
             <td>每天的太陽日並不等長。<br>1 平均太陽日 ＝ <span class="hl-gold">24 小時</span>。</td>
           </tr>
@@ -1005,9 +1042,23 @@
     <div class="cmp-table-wrap">
       <table class="cmp-table">
         <tbody>
-          <tr><td>公轉每天約 1°</td><td>地球一年繞太陽 360°：360° ÷ 365 日 ≈ <span class="hl-gold">1°／日</span>。<button type="button" class="jump" data-jump="btn2">看 3D ▸</button></td></tr>
-          <tr><td>自轉 1° 要 4 分鐘</td><td>地球 24 小時自轉 360°：24 × 60 分 ÷ 360° ＝ <span class="hl-gold">4 分鐘／1°</span>。<button type="button" class="jump" data-jump="btn4">看 3D ▸</button></td></tr>
-          <tr><td>一個月提早 2 小時</td><td>每天提早 4 分鐘 × 30 天 ＝ 120 分鐘 ＝ <span class="hl-gold">2 小時</span>；同一時刻則是西移 1° × 30 ＝ <span class="hl-gold">30°</span>。一年後提早 24 小時，同樣的星空在同一時刻<span class="hl-coral">再現的週期是一年</span>。<button type="button" class="jump" data-jump="btn7">看 3D ▸</button></td></tr>
+          <tr><td>公轉每天約 1°</td><td>地球一年繞太陽 360°：360° ÷ 365 日 ≈ <span class="hl-gold">1°／日</span>。<button type="button" class="jump" data-jump="btn5">看 3D ▸</button></td></tr>
+          <tr><td>自轉 1° 要 4 分鐘</td><td>地球 24 小時自轉 360°：24 × 60 分 ÷ 360° ＝ <span class="hl-gold">4 分鐘／1°</span>。<button type="button" class="jump" data-jump="btn7">看 3D ▸</button></td></tr>
+          <tr><td>一個月提早 2 小時</td><td>每天提早 4 分鐘 × 30 天 ＝ 120 分鐘 ＝ <span class="hl-gold">2 小時</span>；同一時刻則是西移 1° × 30 ＝ <span class="hl-gold">30°</span>。一年後提早 24 小時，同樣的星空在同一時刻<span class="hl-coral">再現的週期是一年</span>。<button type="button" class="jump" data-jump="btn14">看 3D ▸</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-heading"><span class="icon-box">🪜</span>一步一步推到「周年運動」</h2>
+    <div class="cmp-table-wrap">
+      <table class="cmp-table">
+        <tbody>
+          <tr><td>第 1 步</td><td>假如地球不公轉：自轉 360°，太陽和恆星同時回到中天 → 恆星日＝太陽日。<button type="button" class="jump" data-jump="btn3">看 3D ▸</button></td></tr>
+          <tr><td>第 2 步</td><td>實際上地球每天公轉約 1°。恆星太遠，方向不變 → 自轉 <span class="hl-gold">360°</span> 恆星就回到中天（恆星日，23 時 56 分）。<button type="button" class="jump" data-jump="btn6">看 3D ▸</button></td></tr>
+          <tr><td>第 3 步</td><td>太陽很近，方向跟著偏了約 1° → 要再多轉 1°（4 分鐘），共 <span class="hl-gold">361°</span> 太陽才回到中天（太陽日，24 時）。<button type="button" class="jump" data-jump="btn7">看 3D ▸</button></td></tr>
+          <tr><td>第 4 步</td><td>時鐘照太陽日走，所以用時鐘看，恆星<span class="hl-coral">每天提早 4 分鐘</span>過中天；每天同一時刻看，則是<span class="hl-coral">西移 1°</span>。</td></tr>
+          <tr><td>第 5 步</td><td>累積起來：30 天提早 2 小時（西移 30°）、90 天提早 6 小時（90°）、半年提早 12 小時（180°）。<button type="button" class="jump" data-jump="btn9">看 3D ▸</button></td></tr>
+          <tr><td>第 6 步</td><td>一年提早 24 小時＝回到原來的時刻。星空以<span class="hl-gold">一年</span>為週期重複，這就是<strong>恆星的周年運動</strong>，原因是<strong>地球公轉</strong>。<button type="button" class="jump" data-jump="btn11">看 3D ▸</button></td></tr>
         </tbody>
       </table>
     </div>
@@ -1057,7 +1108,7 @@
       <article class="k-card k-trap">
         <span class="k-num">小提醒</span>
         <h3>圖上的 1° 是放大畫的</h3>
-        <p>課本和這裡的 3D 都把 1° 畫得很大，才看得清楚。按「🔍 角度放大顯示」可以切回真實的 1°，你會發現 A、B 幾乎疊在一起。</p>
+        <p>課本和這裡的 3D 都把 1° 畫得很大，才看得清楚。一天的 1° 小到幾乎看不出來；要看「真的角度」，請按 C 排的 8～11：30 天就是真的 30°。</p>
       </article>
     </section>
 
@@ -1797,24 +1848,34 @@
 
       // =====================================================================
       // 主題 10-1：恆星日與太陽日
-      // orbit 場景：黃道面＝XY，太陽在原點，地球從 A（−X）逆時針公轉；恆星 X 在 +X 無限遠（光線平行）
-      // sky 場景：觀測者天球（北緯 23.5°），看同一顆星每天同一時刻的位置
+      // sky  ：觀測者天球（北緯 23.5°）。def=1 認識中天、def=2 一天怎麼量；其餘是每晚 20:00 看同一顆星
+      // orbit：一天之內 A→B→C（公轉角度放大畫）；norev＝假如地球不公轉
+      // year ：真實角度，看 N 天後的正午，恆星 X 離中天多遠（一天 1°，累積成周年運動）
+      // 共同：黃道面＝XY，太陽在原點，地球從 A（−X）逆時針公轉；恆星 X 在 +X 無限遠（光線平行）
       // =====================================================================
-      const A = 300, ER = 58, SUNR = 34, XFAR = 600, DEC = -16;
-      const S = { scene: 'orbit', p: 0, pT: 0, big: true, auto: null, days: 0, clock: 20, year: null, when: false };
+      const A = 300, ER = 58, SUNR = 34, XFAR = 600, DEC = -16, DECSUN = 12;
+      const S = { scene: 'sky', def: 1, defH: -70, p: 0, pT: 0, big: true, norev: false, auto: null, days: 0, clock: 20, year: null, when: false, yd: 0, yplay: false, ywhen: false };
       const VO = { yaw: 180 * DEG, pitch: 62 * DEG, dist: 1230, tgt: [130, -20, 0] };
+      const VB = { yaw: 180 * DEG, pitch: 64 * DEG, dist: 900, tgt: [-40, -40, 0] };
       const VS = { yaw: 205 * DEG, pitch: 18 * DEG, dist: 660, tgt: [0, 0, 45] };
-      PAGE.DEF = VO; PAGE.zoom = [220, 3400];
-      PAGE.curView = () => (S.scene === 'orbit' ? VO : VS);
+      const VY = { yaw: 180 * DEG, pitch: 64 * DEG, dist: 1160, tgt: [135, -10, 0] };
+      PAGE.DEF = VS; PAGE.zoom = [220, 3400];
+      PAGE.curView = () => (S.scene === 'orbit' ? VO : S.scene === 'year' ? VY : VS);
       setLatVec(23.5);
-      const delta = () => (S.big ? 20 : 360 / 365.25);
+      const BIG = 30;
+      const delta = () => (S.norev ? 0 : S.big ? BIG : 360 / 365.25);
       const fd = (x) => (x < 10 ? fmt1(x) : String(Math.round(x)));                       // 角度：照課本取整數
       const em = (days) => { const m = days * 1440 / 365.25; return days < 10 ? Math.round(m) : Math.round(m / 5) * 5; };   // 提早幾分鐘
       const hm = (min) => { min = mod(Math.round(min), 1440); return Math.floor(min / 60) + ':' + String(min % 60).padStart(2, '0'); };
       const transitMin = () => 20 * 60 - em(S.days);          // 過中天的時刻（分）
-      const hourAngle = () => { if (S.when) return 0; let h = mod(S.days * 360 / 365.25 + (S.clock - 20) * 15.041, 360); if (h > 180) h -= 360; return h; };
+      const hourAngle = () => { if (S.def === 1) return S.defH; if (S.def === 2 || S.when) return 0; let h = mod(S.days * 360 / 365.25 + (S.clock - 20) * 15.041, 360); if (h > 180) h -= 360; return h; };
+      const yDeg = () => mod(S.yd * 360 / 365.25, 360);        // 一年場景：公轉了幾度
+      const yTransit = () => 12 * 60 - em(S.yd);               // 恆星 X 過中天的時刻（分）
+      const eh = (min) => { min = Math.round(min); const h = Math.floor(min / 60), m = min % 60; return (h ? h + ' 小時' : '') + (m || !h ? (h ? ' ' : '') + m + ' 分' : ''); };
+      const yWest = () => { const d = yDeg(); return d <= 180 ? ['偏西', d] : ['偏東', 360 - d]; };
 
       PAGE.update = (dt) => {
+        if (S.scene === 'sky' && S.def === 1) { S.defH += dt * 16; if (S.defH > 82) S.defH = -82; }
         if (S.auto) {
           const T = (S.auto.T += dt);
           if (T < 1.5) S.p = 0;
@@ -1832,63 +1893,133 @@
           if (S.days >= 365) { S.year = null; }
           syncUI();
         }
+        if (S.yplay) {
+          S.yd = Math.min(365, S.yd + dt * 26);
+          if (S.yd >= 365) S.yplay = false;
+          syncUI();
+          S._g = (S._g || 0) + dt; if (S._g > 0.25 || !S.yplay) { S._g = 0; reguide(); }
+        }
       };
+
+      function drawSunStar() {
+        addBall([0, 0, 0], SUNR, { c1: '#fff7c2', c2: '#f59e0b', glow: 'rgba(251,191,36,0.5)' });
+        addText([0, SUNR * 1.5, 0], '太陽', { dy: -8, align: 'center', size: 13, c: '#fde68a' });
+        addText([XFAR, 0, 0], '遙遠的恆星 X', { dy: -18, align: 'right', size: 12.5, c: '#fef08a' });
+        addText([XFAR, 0, 0], '（太遠了，光線互相平行）', { dy: -2, dx: -14, align: 'right', size: 11, c: '#cbd5e1' });
+      }
+      const star = (y, a) => { addDot([XFAR, y, 0], { r: 4.5, c: '#fde047', a: a, ring: 'rgba(253,224,71,0.6)' }); };
 
       function buildOrbit() {
         const D = delta(), u = clamp(S.p, 0, 1), v = clamp(S.p - 1, 0, 1);
         const L = 180 + D * (u + v * 0.012), pos = mul(dir2(L), A), posA = mul(dir2(180), A);
         const phi = 360 * u + D * v, sunDir = norm(mul(pos, -1)), zen = dir2(phi);
-        addLine(circlePts([0, 0, 0], [0, 0, 1], A, 120), { c: '#60a5fa', w: 1.2, a: 0.5 });
-        addText(mul(dir2(250), A), '地球公轉軌道（逆時針）', { dy: 16, align: 'center', size: 11.5, c: '#93c5fd' });
-        arrow(mul(dir2(232), A), mul(dir2(240), A), '#60a5fa', { w: 1.2, head: 8 });
-        addBall([0, 0, 0], SUNR, { c1: '#fff7c2', c2: '#f59e0b', glow: 'rgba(251,191,36,0.5)' });
-        addText([0, SUNR * 1.5, 0], '太陽', { dy: -8, align: 'center', size: 13, c: '#fde68a' });
-        // 遙遠的恆星 X：兩條平行線
-        const star = (y, a) => { addDot([XFAR, y, 0], { r: 4.5, c: '#fde047', a: a, ring: 'rgba(253,224,71,0.6)' }); };
+        if (!S.norev) {
+          addLine(circlePts([0, 0, 0], [0, 0, 1], A, 120), { c: '#60a5fa', w: 1.2, a: 0.5 });
+          addText(mul(dir2(250), A), '地球公轉軌道（逆時針）', { dy: 16, align: 'center', size: 11.5, c: '#93c5fd' });
+          arrow(mul(dir2(232), A), mul(dir2(240), A), '#60a5fa', { w: 1.2, head: 8 });
+        }
+        drawSunStar();
         addLine([[posA[0] + ER, 0, 0], [XFAR, 0, 0]], { c: '#e2e8f0', w: 1, dash: [5, 5], a: 0.55 });
         star(0, 1);
-        addText([XFAR, 0, 0], '遙遠的恆星 X', { dy: -18, align: 'right', size: 12.5, c: '#fef08a' });
-        addText([XFAR, 0, 0], '（太遠了，光線互相平行）', { dy: -2, dx: -14, align: 'right', size: 11, c: '#cbd5e1' });
-        if (S.p > 0.02) {
+        if (S.p > 0.02 && !S.norev) {
           // 第一天的地球 A（淡）
           addBall(posA, ER, { c1: '#3b82f6', c2: '#0b1a3a', a: 0.32 });
           addText(add(posA, [-ER, 0, 0]), 'A 12:00（第一天）', { dx: -8, align: 'right', size: 12, c: '#fca5a5', a: 0.9 });
           // 從現在的地球往恆星 X：與上面那條平行
           addLine([add(pos, [ER * 0.2, 0, 0]), [XFAR, pos[1], 0]], { c: '#e2e8f0', w: u >= 1 ? 1.6 : 1, dash: [5, 5], a: u >= 1 ? 0.95 : 0.45 });
           star(pos[1], u >= 1 ? 1 : 0.5);
-          wedge([0, 0, 0], posA, pos, 105, 'rgba(96,165,250,0.30)', '#60a5fa', S.big ? '公轉約 1°（放大畫）' : '公轉約 1°', '#bfdbfe', { lr: S.big ? 1.5 : 1.7 });
+          if (u >= 1) addText([XFAR * 0.55, pos[1], 0], '往恆星 X（和上面那條平行）', { dy: 14, align: 'center', size: 11.5, c: '#e2e8f0' });
+          wedge([0, 0, 0], posA, pos, 105, 'rgba(96,165,250,0.30)', '#60a5fa', S.big ? '公轉約 1°（放大畫）' : '公轉約 1°', '#bfdbfe', { lr: S.big ? 1.45 : 1.7 });
           addLine([[0, 0, 0], posA], { c: '#60a5fa', w: 1, a: 0.4 }); addLine([[0, 0, 0], pos], { c: '#60a5fa', w: 1, a: 0.4 });
         }
         // 往太陽的方向
-        addLine([pos, mul(sunDir, -SUNR * 0)], { c: '#fbbf24', w: S.p === 0 || S.p >= 2 ? 1.8 : 1, dash: [3, 4], a: S.p === 0 || S.p >= 2 ? 1 : 0.6 });
+        const sunOn = S.p === 0 || S.p >= 2 || (S.norev && u >= 1);
+        addLine([pos, [0, 0, 0]], { c: '#fbbf24', w: sunOn ? 1.8 : 1, dash: [3, 4], a: sunOn ? 1 : 0.6 });
         // 地球與觀測者
         const G = globe(pos, ER, [0, 0, 1], sunDir, (phi - (L + 180)) * DEG, { nLat: 12, nLon: 24 });
         addGlobe(G);
         const foot = add(pos, mul(zen, ER));
         addFig(foot, zen, 24, '', { z: gFront(G) });
         arrow(add(foot, mul(zen, 26)), add(foot, mul(zen, 96)), '#f87171', { w: 2.2, z: gFront(G) - 1 });
-        if (S.p < 0.999) addText(add(foot, mul(zen, 96)), '中天方向', { dx: 6, dy: -12, size: 11.5, c: '#fecaca' });
+        if (S.p < 0.999) addText(add(foot, mul(zen, 96)), '中天方向（頭頂朝外）', { dx: 6, dy: -12, size: 11.5, c: '#fecaca' });
         // 已自轉的角度
         if (u > 0.01 && u < 0.999) addLine(circlePts(pos, [0, 0, 1], ER + 12, 48, [1, 0, 0], 0, 360 * u), { c: '#fde047', w: 2.2, z: gFront(G) + 3 });
-        if (S.p >= 1) {
-          wedge(pos, [1, 0, 0], sunDir, ER + 64, 'rgba(244,114,182,0.38)', '#f472b6', S.p >= 2 ? '多轉了約 1°' : '還差約 1°', '#fbcfe8', { lr: S.big ? 1.28 : 1.5, z: gFront(G) - 2 });
+        if (S.p >= 1 && !S.norev) {
+          wedge(pos, [1, 0, 0], sunDir, ER + 64, 'rgba(244,114,182,0.38)', '#f472b6', S.p >= 2 ? '多轉了約 1°' : '還差約 1°', '#fbcfe8', { lr: S.big ? 1.25 : 1.5, z: gFront(G) - 2 });
         }
         let lab = 'A 12:00', lc = '#fca5a5';
-        if (S.p > 0.02 && u < 0.999) { lab = '自轉中… ' + Math.round(phi) + '°'; lc = '#fde68a'; }
+        if (S.norev) { lab = u < 0.02 ? '12:00 太陽與 X 都在中天' : u < 0.999 ? '自轉中… ' + Math.round(phi) + '°' : '自轉 360°：太陽與 X 同時回到中天'; lc = '#fde68a'; }
+        else if (S.p > 0.02 && u < 0.999) { lab = '自轉中… ' + Math.round(phi) + '°'; lc = '#fde68a'; }
         else if (u >= 0.999 && v < 0.001) { lab = 'B 11:56（隔天）恆星 X 在中天'; lc = '#fde68a'; }
         else if (v > 0 && v < 0.999) { lab = '再多轉一點…'; lc = '#fbcfe8'; }
         else if (v >= 0.999) { lab = 'C 12:00（隔天）太陽在中天'; lc = '#fbcfe8'; }
         addText(add(pos, [0, -ER * 1.35, 0]), lab, { dy: 14, align: 'center', size: 13, c: lc });
       }
 
+      // 真實角度：N 天後，地球公轉了 N°。觀測者站在正午（或恆星 X 過中天的那一刻）
+      function buildYear() {
+        const R = 44, n = Math.round(S.yd), dg = yDeg(), L = 180 + S.yd * 360 / 365.25, pos = mul(dir2(L), A), posA = mul(dir2(180), A);
+        const sunDir = norm(mul(pos, -1)), zen = S.ywhen ? [1, 0, 0] : sunDir;
+        addLine(circlePts([0, 0, 0], [0, 0, 1], A, 120), { c: '#60a5fa', w: 1.2, a: 0.5 });
+        drawSunStar();
+        addLine([[posA[0] + R, 0, 0], [XFAR, 0, 0]], { c: '#e2e8f0', w: 1, dash: [5, 5], a: 0.4 });
+        star(0, 1);
+        if (S.yd > 0.5) {
+          addBall(posA, R, { c1: '#3b82f6', c2: '#0b1a3a', a: 0.3 });
+          addText(add(posA, [-R, 0, 0]), '第 0 天', { dx: -8, align: 'right', size: 12, c: '#93c5fd' });
+          const pts = circlePts([0, 0, 0], [0, 0, 1], A, Math.max(4, Math.ceil(dg / 3)), posA, 0, S.yd >= 364.5 ? 360 : dg);
+          addLine(pts, { c: '#93c5fd', w: 3, a: 0.9 });
+          if (S.yd < 364.5) wedge([0, 0, 0], posA, pos, 78, 'rgba(96,165,250,0.28)', '#60a5fa', dg > 180 ? '' : '公轉 ' + fd(dg) + '°', '#bfdbfe', { lr: 1.5 });
+          if (dg > 180 && S.yd < 364.5) addText([0, -SUNR * 2.6, 0], '公轉 ' + fd(dg) + '°', { align: 'center', size: 12.5, c: '#bfdbfe' });
+        }
+        addLine([pos, [0, 0, 0]], { c: '#fbbf24', w: 1.4, dash: [3, 4], a: 0.9 });
+        const G = globe(pos, R, [0, 0, 1], sunDir, 0, { nLat: 12, nLon: 24 });
+        addGlobe(G);
+        const zf = gFront(G);
+        // 往恆星 X 的方向（和第 0 天那條平行）
+        addLine([add(pos, [R * 0.3, 0, 0]), [XFAR, pos[1], 0]], { c: '#fef08a', w: 1.5, dash: [5, 5], a: 0.95 });
+        if (Math.abs(pos[1]) > 12) star(pos[1], 0.9);
+        const foot = add(pos, mul(zen, R));
+        addFig(foot, zen, 22, '', { z: zf });
+        arrow(add(foot, mul(zen, 24)), add(foot, mul(zen, 104)), '#f87171', { w: 2.4, z: zf - 1 });
+        addText(add(foot, mul(zen, 112)), '中天方向', { align: 'center', dy: -10, size: 11.5, c: '#fecaca' });
+        const w = yWest();
+        if (!S.ywhen && w[1] > 0.6) wedge(pos, sunDir, [1, 0, 0], R + 50, 'rgba(244,114,182,0.36)', '#f472b6', 'X ' + w[0] + ' ' + fd(w[1]) + '°', '#fbcfe8', { lr: 1.42, z: zf - 2, size: 12.5 });
+        if (S.ywhen && dg > 0.6 && dg < 359.4) wedge(pos, [1, 0, 0], sunDir, R + 50, 'rgba(253,224,71,0.25)', '#fde047', '', '#fef08a', { z: zf - 2 });
+        addText(add(pos, [0, -R * 1.5, 0]), S.ywhen ? '第 ' + n + ' 天 ' + hm(yTransit()) + '：X 在中天' : '第 ' + n + ' 天 正午 12:00', { dy: 14, align: 'center', size: 13, c: '#fde68a' });
+      }
+
       function buildSky() {
-        const H = hourAngle(), p = mul(eq(DEC, H), SR), p0 = mul(eq(DEC, 0), SR);
+        const H = hourAngle(), p = mul(eq(DEC, H), SR), p0 = mul(eq(DEC, 0), SR), def = S.def;
         addSkyBase({ zenith: true });
-        skyLine(circlePts([0, 0, 0], [1, 0, 0], SR, 72), { c: '#f87171', w: 1.3, a: 0.75 });
-        addText(mul(hz(180, 76), SR), '中天子午線', { dx: 8, dy: -6, size: 11.5, c: '#fecaca' });
+        skyLine(circlePts([0, 0, 0], [1, 0, 0], SR, 72), { c: '#f87171', w: def ? 2.6 : 1.3, a: def ? 1 : 0.75, below: !def });
+        addText(mul(hz(180, 76), SR), '中天子午線', { dx: 8, dy: -6, size: def ? 13 : 11.5, c: '#fecaca' });
+        if (def) {
+          addLine([[0, 0, 0], mul(P, SR)], { c: '#94a3b8', w: 1, dash: [3, 4], a: 0.8 });
+          addText(mul(P, SR * 1.07), '天球北極', { align: 'center', size: 11.5, c: '#cbd5e1' });
+          addText(mul(hz(0, 0), SR * 1.22), '（正北）', { align: 'center', size: 10.5, c: '#94a3b8' });
+          addText(mul(hz(180, 0), SR * 1.24), '（正南）', { align: 'center', size: 10.5, c: '#94a3b8' });
+        }
         skyLine(arcPts(DEC, -180, 180), { c: '#e2e8f0', w: 1.1, a: 0.5 });
         addText(mul(eq(DEC, -62), SR), '東升', { dy: -12, align: 'center', size: 11, c: '#cbd5e1' });
         addText(mul(eq(DEC, 62), SR), '西落', { dy: -12, align: 'center', size: 11, c: '#cbd5e1' });
+        if (def === 1) {
+          const alt = Math.asin(clamp(p[2] / SR, -1, 1)) / DEG, onM = Math.abs(H) < 5;
+          addDot(p0, { r: 6, c: 'rgba(0,0,0,0)', ring: '#fde047' });
+          addBall(p, 6, { c1: '#ffffff', c2: '#fde047', glow: 'rgba(253,224,71,0.55)' });
+          addLine([[0, 0, 22], p], { c: '#fde047', w: 1, dash: [3, 4], a: 0.7 });
+          addText(p, onM ? '在中天！仰角最高' : '恆星（仰角 ' + Math.round(alt) + '°）', { dy: 18, align: 'center', size: onM ? 14 : 12.5, c: onM ? '#fde047' : '#fef08a' });
+          return;
+        }
+        if (def === 2) {
+          const ps = mul(eq(DECSUN, 0), SR);
+          skyLine(arcPts(DECSUN, -180, 180), { c: '#fbbf24', w: 1.1, a: 0.5 });
+          addBall(ps, 12, { c1: '#fff7c2', c2: '#f59e0b', glow: 'rgba(251,191,36,0.5)' });
+          addText(ps, '太陽 12:00 在中天', { dx: 16, dy: -6, align: 'left', size: 12.5, c: '#fde68a' });
+          addBall(p0, 5.5, { c1: '#ffffff', c2: '#fde047', glow: 'rgba(253,224,71,0.55)' });
+          addText(p0, '恆星 X 也在中天（白天看不到）', { dx: 12, dy: 8, align: 'left', size: 12.5, c: '#fef08a' });
+          return;
+        }
         // 第 0 天 20:00 的位置（中天）
         addDot(p0, { r: 3, c: '#f8fafc', a: 0.9, ring: E.dist < 300 ? null : 'rgba(248,250,252,0.7)' });
         if (Math.abs(H) > 0.3) {
@@ -1901,14 +2032,27 @@
         addText(p, hm(S.clock * 60) + ' ' + where + (p[2] < 0 ? '（地平面下）' : ''), { dy: 18, align: 'center', size: 12.5, c: '#fef08a' });
       }
 
-      PAGE.build = () => { if (S.scene === 'orbit') buildOrbit(); else buildSky(); };
+      PAGE.build = () => { ({ orbit: buildOrbit, year: buildYear, sky: buildSky })[S.scene](); };
       PAGE.readout = () => {
         if (S.scene === 'orbit') {
           const u = clamp(S.p, 0, 1), v = clamp(S.p - 1, 0, 1), rotd = 360 * u + (360 / 365.25) * v, min = Math.round(rotd * 1436.07 / 360);
-          return [['地球已自轉 ' + (v > 0 ? rotd.toFixed(1) : Math.round(rotd)) + '°｜經過 ' + Math.floor(min / 60) + ' 小時 ' + (min % 60) + ' 分', '#fde68a'],
-            ['公轉 ' + ((u + v * 0.003) * 0.986).toFixed(2) + '°' + (S.big ? '（圖中放大成 20°）' : '（真實比例）'), '#bfdbfe'],
-            ['從黃道北極上方往下看：公轉、自轉都是逆時針', '#94a3b8']];
+          const L = [['地球已自轉 ' + (v > 0 ? rotd.toFixed(1) : Math.round(rotd)) + '°｜經過 ' + Math.floor(min / 60) + ' 小時 ' + (min % 60) + ' 分', '#fde68a']];
+          if (S.norev) { L.push([u >= 1 ? '⭐☀️ 恆星 X 和太陽同時回到中天' : '⭐☀️ 還沒回到中天', u >= 1 ? '#86efac' : '#cbd5e1'], ['假想：地球只自轉、不公轉', '#94a3b8']); return L; }
+          L.push(['⭐ 恆星 X：' + (u >= 1 ? '已回到中天（23 時 56 分）＝1 恆星日' : '還沒回到中天'), u >= 1 ? '#86efac' : '#cbd5e1']);
+          L.push(['☀️ 太陽：' + (S.p >= 2 ? '已回到中天（24 時）＝1 太陽日' : u >= 1 ? '還沒！還差約 1°（4 分鐘）' : '還沒回到中天'), S.p >= 2 ? '#86efac' : u >= 1 ? '#fca5a5' : '#cbd5e1']);
+          L.push([S.big ? '一天公轉約 1°，圖上放大成 ' + BIG + '° 才看得清楚' : '真實比例：一天公轉約 1°', '#94a3b8']);
+          return L;
         }
+        if (S.scene === 'year') {
+          const n = Math.round(S.yd), w = yWest(), t = yTransit(), night = mod(t, 1440) >= 1080 || mod(t, 1440) <= 360;
+          return [['過了 ' + n + ' 天｜地球公轉了約 ' + fd(yDeg()) + '°', '#fde68a'],
+            ['正午時，恆星 X 在中天' + (w[1] < 0.6 ? '' : w[0] + '約 ' + fd(w[1]) + '°'), '#fbcfe8'],
+            ['X 過中天的時刻：比正午提早約 ' + eh(em(S.yd)) + ' → ' + hm(t), '#fef08a'],
+            [night ? '🌙 晚上過中天：夜裡看得到它高掛天空' : '☀️ 白天過中天：被陽光蓋住', night ? '#a5b4fc' : '#94a3b8'],
+            ['真實角度（沒有放大）', '#94a3b8']];
+        }
+        if (S.def === 1) { const H = S.defH; return [['中天子午線：通過正北、天頂、正南的大圓', '#fecaca'], [Math.abs(H) < 5 ? '恆星正在過中天：仰角最高' : H < 0 ? '恆星在東邊，愈爬愈高' : '恆星過了中天，往西邊落下', '#fef08a'], ['📍 北緯 23.5°，從天球外面看', '#94a3b8']]; }
+        if (S.def === 2) return [['第一天正午 12:00', '#fde68a'], ['太陽、恆星 X 同時在中天 → 開始計時', '#fef08a'], ['📍 北緯 23.5°，從天球外面看', '#94a3b8']];
         const H = hourAngle(), n = Math.round(S.days);
         return [['過了 ' + n + ' 天｜現在 ' + hm(S.clock * 60), '#fde68a'],
           [Math.abs(H) < 0.3 ? '恆星在中天' : '恆星在中天' + (H > 0 ? '偏西約 ' : '偏東約 ') + fd(Math.abs(H)) + '°', '#fef08a'],
@@ -1918,12 +2062,22 @@
       PAGE.caption = () => {
         if (S.scene === 'orbit') {
           const p = S.p;
+          if (S.norev) return p < 0.999 ? '假如地球不公轉：只要自轉 360°…' : '…太陽和恆星 X 就同時回到中天。恆星日＝太陽日，沒有差別。';
           if (p <= 0.001) return '① 第一天正午 12:00：太陽與恆星 X 同時在 A 處的中天。';
           if (p < 0.999) return '② 地球一邊公轉（一天約 360° ÷ 365 日 ≈ 1°）、一邊自轉。';
           if (p < 1.001) return '③ 自轉剛好 360°（23 時 56 分）：恆星 X 回到中天＝1 恆星日。太陽還差約 1°！';
           if (p < 1.999) return '④ 再自轉約 1°：24 × 60 分 ÷ 360° ＝ 4 分鐘。';
           return '⑤ 共自轉約 361°（24 小時）：太陽回到中天＝1 太陽日。';
         }
+        if (S.scene === 'year') {
+          const n = Math.round(S.yd), w = yWest();
+          if (n === 0) return '第 0 天正午：太陽和恆星 X 都在中天。';
+          if (n >= 364) return '一年後：公轉一圈 360°，提早了 24 小時 → 恆星 X 又在正午過中天。';
+          if (S.ywhen) return n + ' 天後：每天提早約 4 分鐘，累積約 ' + eh(em(S.yd)) + ' → X 在 ' + hm(yTransit()) + ' 過中天。';
+          return n + ' 天後的正午：每天約 1°，累積起來 → 恆星 X 在中天' + w[0] + '約 ' + fd(w[1]) + '°。';
+        }
+        if (S.def === 1) return '「位於中天」＝天體走到中天子午線上＝一天中仰角最高的時刻。';
+        if (S.def === 2) return '一天＝某個天體「過中天」到「下一次過中天」的時間。看太陽 → 太陽日；看恆星 → 恆星日。';
         const n = Math.round(S.days);
         if (S.when) return n + ' 天後：提早 4 分鐘 × ' + n + ' ＝ ' + em(n) + ' 分鐘 → ' + hm(transitMin()) + ' 就過中天。';
         if (n === 0) return '今日 20:00：恆星在中天（仰角最高的地方）。';
@@ -1931,74 +2085,115 @@
         return n + ' 天後的 20:00：西移 1° × ' + n + ' ≈ ' + fd(mod(S.days * 360 / 365.25, 360)) + '°' + (n >= 360 ? '，繞了一圈回到中天。' : '。');
       };
 
-      const TIP_O = '🎯 <strong>如何觀察互動：</strong>紅色箭頭是觀測者的「中天方向」。看它什麼時候和白色虛線（往恆星 X）平行、什麼時候對準太陽。按「🔍 角度放大顯示」可切換真實的 1°。';
+      const TIP_D = '🎯 <strong>如何觀察互動：</strong>拖曳畫面可以換角度看這個天球；紅色大圓就是中天子午線。';
+      const TIP_O = '🎯 <strong>如何觀察互動：</strong><span class="hl-coral">紅色箭頭</span>是觀測者頭頂朝外的方向（中天方向）。它指到誰，誰就在中天。右上角有兩行 ⭐、☀️，會顯示各自回到中天了沒。';
+      const TIP_Y = '🎯 <strong>如何觀察互動：</strong>這裡的角度是<strong>真的</strong>，沒有放大。拖「📅 過了幾天」滑桿或按「▶ 公轉一年」。粉紅色的角＝正午時恆星 X 離中天多遠。';
       const TIP_S = '🎯 <strong>如何觀察互動：</strong>黃色粗線是這顆星從「今日 20:00 的位置」往西移動的角度。拖「📅 過了幾天」的滑桿，看它一天天往西。';
+      const yCard = (title, lead) => () => {
+        const n = Math.round(S.yd), w = yWest();
+        return [title, lead + '<br><br>現在：過了 <strong>' + n + ' 天</strong>，地球公轉約 <strong>' + fd(yDeg()) + '°</strong>。<br>正午時恆星 X 在中天' + (w[1] < 0.6 ? '' : w[0] + '約 <strong>' + fd(w[1]) + '°</strong>') + '。<br>X 過中天的時刻：每天提早約 4 分，累積約 ' + eh(em(S.yd)) + ' → <strong>' + hm(yTransit()) + '</strong>。', TIP_Y];
+      };
       PAGE.G = {
-        intro: ['🌍 恆星的周年運動', '地球除了自轉，每天還繞太陽<strong>公轉約 1°</strong>。這 1° 讓恆星每天<strong>提早 4 分鐘</strong>升起，一年後又回到原來的時刻——這就是恆星的<strong>周年運動</strong>。<br>請依序按下方 1 → 8：A 排從太空看原因，B 排回到地面看結果。', '🎯 <strong>如何觀察互動：</strong>拖曳旋轉、滾輪或雙指縮放、右鍵或兩指拖曳平移。畫面是從黃道北極上方往下看，公轉與自轉都是逆時針。'],
-        b1: ['1. 第一天：太陽與恆星 X 都在中天', '地球在 <strong>A</strong> 的位置，時間是正午 <strong>12:00</strong>。<br>觀測者的<span class="hl-coral">中天方向</span>（紅色箭頭）同時指著<strong>太陽</strong>和更遠的<strong>恆星 X</strong>：兩者都在中天。<br>恆星 X 非常遙遠，所以來自它的光線可以看成<strong>平行線</strong>（白色虛線）。', TIP_O],
-        b2: ['2. 公轉約 1°、自轉一圈', '過了一天，地球做了兩件事：<br>① 在公轉軌道上前進約 <strong>1°</strong>（360° ÷ 365 日 ≈ 1°／日）。<br>② 自己<strong>自轉</strong>了一圈（黃色弧線是已經轉過的角度）。<br>圖上的 1° 是放大畫的，不然看不出來。', TIP_O],
-        b3: ['3. 恆星 X 回到中天＝恆星日', '地球自轉剛好 <strong>360°</strong> 時，到了 <strong>B</strong> 的位置。<br>紅色箭頭和原本那條白色虛線<strong>平行</strong> → 恆星 X 又回到中天。<br>這段時間 ＝ <span class="hl-gold">1 恆星日 ≈ 23 小時 56 分</span>。<br>但是你看：紅色箭頭<strong>沒有</strong>對準太陽，太陽還差約 1°。', TIP_O],
-        b4: ['4. 再轉 1°：太陽回到中天＝太陽日', '因為地球公轉了約 1°，太陽的方向也偏了約 1°（粉紅色的角）。<br>地球要<strong>再自轉 1°</strong> 到 <strong>C</strong>，太陽才回到中天。<br>自轉 1° 需要 24 × 60 分 ÷ 360° ＝ <strong>4 分鐘</strong>。<br>所以 <span class="hl-gold">1 太陽日 ≈ 自轉 361° ＝ 24 小時</span>，比恆星日多 4 分鐘。', TIP_O],
-        all: ['🎬 連續播放：A → B → C', '把 1～4 連起來看一次，畫面下方有字幕：<br>① A 12:00，太陽與 X 都在中天<br>② 公轉約 1°、同時自轉<br>③ 自轉 360° 到 B（11:56）：X 在中天＝恆星日<br>④ 再轉 1°（4 分鐘）<br>⑤ 到 C（12:00）：太陽在中天＝太陽日', TIP_O],
-        big: () => ['🔍 角度放大顯示', S.big ? '現在把一天的公轉角度<strong>放大成 20°</strong>，方便看清楚 A、B、C 的差別（課本的圖也是放大畫的）。' : '現在是<strong>真實比例</strong>：一天只公轉約 1°。A 和 B 幾乎疊在一起，粉紅色的角小到快看不見——但就是這 1°，造成每天 4 分鐘的差別。', '🎯 <strong>如何觀察互動：</strong>再按一次可以切換回來。用滾輪放大地球附近，可以看到那個小小的 1°。'],
-        b5: ['5. 今日 20:00 恆星在中天', '回到地面。現在從天球<strong>外面</strong>看站在北緯 23.5° 的觀測者。<br>今天晚上 <strong>20:00</strong>，某顆恆星剛好走到<span class="hl-coral">中天子午線</span>（紅色大圓）上，在正南方、仰角最高。<br>白色細線是它一整晚東升西落的路徑。', TIP_S],
-        b6: ['6. 隔日 20:00：中天偏西 1°', '第二天，這顆星<strong>提早 4 分鐘</strong>（19:56）就到中天了。<br>等到 20:00，它已經多走了 4 分鐘 → 往西移了 <strong>1°</strong>。<br>畫面已經拉近：白點是昨天 20:00 的位置，黃點是今天 20:00 的位置。', TIP_S],
-        b7: ['7. 一個月後 20:00：偏西 30°', '每天同一時刻西移 1°，30 天就是 <strong>30°</strong>。<br>換成時間：每天提早 4 分鐘 × 30 ＝ <strong>2 小時</strong>，所以它 18:00 就過中天了。<br>記法：<span class="hl-gold">一天 1°、4 分鐘；一個月 30°、2 小時</span>。', TIP_S],
-        b8: () => ['8. 它幾點過中天？', '把時鐘往回撥到這顆星剛好在中天的時刻。<br>過了 <strong>' + Math.round(S.days) + ' 天</strong>：提早 4 分鐘 × ' + Math.round(S.days) + ' ＝ <strong>' + em(S.days) + ' 分鐘</strong>，所以它在 <strong>' + hm(transitMin()) + '</strong> 過中天。<br>拖滑桿換天數，看過中天的時刻怎麼提早。', '🎯 <strong>如何觀察互動：</strong>右上角讀數會顯示現在的時刻。再按一次這顆按鈕，回到 20:00。'],
-        year: ['🎬 每晚 20:00 看一年', '每天都在 20:00 看同一顆星：它一天天往西移，沒入西方地平面，半年後在地平面下（白天才在天上），最後從東邊繞回來。<br>一年後剛好回到中天——<strong>同樣的星空在同一時刻再現的週期是一年</strong>。', TIP_S],
+        intro: ['🌍 恆星日與太陽日', '這一頁要弄懂三件事：<br>① 什麼是<strong>中天</strong>？<br>② <strong>恆星日</strong>（23 時 56 分）和<strong>太陽日</strong>（24 時）為什麼差 4 分鐘？<br>③ 每天差 4 分鐘，累積一年 → 恆星的<strong>周年運動</strong>。<br>請從下方 <strong>1</strong> 開始，一顆一顆按到 15。', TIP_D],
+        b1: ['1. 什麼是「中天」', '<span class="hl-coral">紅色大圓</span>叫<strong>中天子午線</strong>：從正北出發，通過天球北極、頭頂的天頂，到正南。它把天空分成東半邊和西半邊。<br>課本把「中天子午線」<strong>簡稱「中天」</strong>，兩個詞指的是同一條線。<br>「某顆星<strong>位於中天</strong>」＝它剛好走到這條線上。<br>星星從東邊升起、愈爬愈高，走到這條線時<span class="hl-gold">仰角最高</span>，之後開始往西邊落下。太陽也一樣：太陽過中天的時刻就是<strong>正午</strong>。', '🎯 <strong>如何觀察互動：</strong>看黃色的星沿著白線由東往西走，每次碰到紅線就會顯示「在中天！」。注意它那時的仰角是不是最大。'],
+        b2: ['2. 「一天」怎麼量', '一天不是用時鐘定義的，是用<strong>天體過中天</strong>來量的：<br>某個天體<strong>過中天</strong> → 地球自轉 → 它<strong>下一次過中天</strong>，這段時間就是「一天」。<br>選的天體不同，量出來的一天也不同：<br>・盯著<span class="hl-gold">太陽</span>量 → <strong>太陽日</strong><br>・盯著<span class="hl-gold">某顆恆星</span>量 → <strong>恆星日</strong><br>畫面是第一天正午：太陽和恆星 X 剛好<strong>同時在中天</strong>。兩支碼表同時按下，看誰先回來。', '🎯 <strong>如何觀察互動：</strong>太陽和恆星 X 都在紅線上。接下來 3～7 改從太空看，同一件事會畫成「紅色箭頭同時指著太陽和 X」。'],
+        b3: ['3. 假如地球不公轉', '先想最簡單的情況：地球<strong>只自轉、不公轉</strong>，一直待在原地。<br><span class="hl-coral">紅色箭頭</span>是觀測者頭頂朝外的方向，它指到誰，誰就在中天。<br>一開始箭頭同時指著太陽和恆星 X。地球自轉 360° 後，箭頭回到原來的方向 → 太陽和 X <strong>同時</strong>回到中天。<br>結論：不公轉的話，<strong>恆星日＝太陽日</strong>，沒有任何差別。<br>所以差別一定是<strong>公轉</strong>造成的 → 按 4。', TIP_O],
+        b4: ['4. 第一天正午：都在中天', '現在把公轉加回來。地球在公轉軌道上 <strong>A</strong> 的位置，時間是正午 <strong>12:00</strong>。<br>紅色箭頭同時指著<strong>太陽</strong>和更遠的<strong>恆星 X</strong>：兩者都在中天（和按鈕 2 是同一刻）。<br>恆星 X 非常遙遠，所以來自它的光線可以看成<strong>平行線</strong>（白色虛線）——這是等一下的關鍵。', TIP_O],
+        b5: ['5. 過一天：邊公轉、邊自轉', '過了一天，地球同時做兩件事：<br>① 在公轉軌道上前進約 <strong>1°</strong>（360° ÷ 365 日 ≈ 1°／日）。<br>② 自己<strong>自轉</strong>（黃色弧線是已經轉過的角度）。<br>真的 1° 太小看不出來，所以圖上<strong>放大成 30°</strong> 來畫（課本的圖也是放大的）。<br>看紅色箭頭轉一圈之後，會先指到誰。', TIP_O],
+        b6: ['6. 恆星 X 先回到中天＝恆星日', '地球自轉剛好 <strong>360°</strong>，到了 <strong>B</strong>。<br>紅色箭頭和下面那條白色虛線重合，而那條虛線和第一天的<strong>平行</strong> → 箭頭又指著恆星 X → <strong>X 回到中天</strong>。<br>這段時間＝<span class="hl-gold">1 恆星日 ≈ 23 小時 56 分</span>（自轉 360°）。<br>但是太陽呢？地球換了位置，<strong>太陽的方向變了</strong>（黃色虛線），紅色箭頭沒有指到它。<br>原因：恆星太遠，地球移動一點方向不變；太陽很近，方向就偏了。', TIP_O],
+        b7: ['7. 再多轉一點＝太陽日', '太陽的方向偏了多少？剛好等於地球公轉的角度：約 <strong>1°</strong>（粉紅色的角，圖上放大畫）。<br>所以地球要<strong>再自轉約 1°</strong> 到 <strong>C</strong>，紅色箭頭才指到太陽 → 太陽回到中天。<br>自轉 1° 要多久？24 × 60 分 ÷ 360° ＝ <strong>4 分鐘</strong>。<br><span class="hl-gold">1 太陽日 ≈ 自轉 361° ＝ 24 小時</span>。<br><br>整理：<br>恆星日：自轉 360°，23 時 56 分<br>太陽日：自轉 361°，24 時<br>我們的時鐘是照太陽日走的，所以用時鐘看，<strong>恆星每天提早 4 分鐘</strong>回到同一個位置。', TIP_O],
+        all: ['🎬 4→7 連續播放', '把 4～7 連起來看一次，畫面下方有字幕：<br>① A 12:00，太陽與 X 都在中天<br>② 公轉約 1°、同時自轉<br>③ 自轉 360° 到 B（11:56）：X 在中天＝恆星日<br>④ 再轉 1°（4 分鐘）<br>⑤ 到 C（12:00）：太陽在中天＝太陽日', TIP_O],
+        big: () => ['🔍 角度放大顯示', S.big ? '現在把一天的公轉角度<strong>放大成 30°</strong>，方便看清楚 A、B、C 的差別（課本的圖也是放大畫的）。' : '現在是<strong>真實比例</strong>：一天只公轉約 1°。A 和 B 幾乎疊在一起，粉紅色的角小到快看不見。<br>一天的 1° 很沒有感覺——但它會<strong>累積</strong>。請按 C 排的 8～11，看 30 天、90 天、半年後變成多大。', '🎯 <strong>如何觀察互動：</strong>再按一次可以切換回來。'],
+        b8: yCard('8. 一個月後的正午', '一天只差 1°、4 分鐘，很沒有感覺。那就讓它<strong>累積</strong>。<br>這裡用<strong>真實角度</strong>：過了一個月（約 30 天），地球真的公轉了約 <strong>30°</strong>。<br>每天正午，紅色箭頭（中天方向）都指著太陽；黃色虛線是往恆星 X 的方向，永遠和第 0 天平行。<br>兩者的夾角（粉紅色）就是正午時 X 離中天多遠。每天提早 4 分 × 30 天 ＝ 120 分 → X 已經<strong>提早 2 小時</strong>（10:00）過中天了。'),
+        b9: yCard('9. 三個月後的正午', '三個月後（約 90 天），地球公轉了約 <strong>90°</strong>。<br>正午時恆星 X 已經在中天<strong>偏西 90°</strong> → 在西方地平線，正要落下。<br>一個月提早 2 小時 × 3 ＝ 6 小時 → 它在<strong>清晨 6:00</strong> 過中天。'),
+        b10: yCard('10. 半年後的正午', '半年後，地球跑到太陽的另一邊，公轉了約 <strong>180°</strong>。<br>正午時恆星 X 在<strong>腳底下</strong>的方向（離中天 180°）。<br>反過來說：X 提早了 12 小時，變成<strong>半夜 0:00 過中天</strong> → 晚上看得到它高掛天空。<br>這就是為什麼不同季節，晚上看到的星座不一樣。'),
+        b11: yCard('11. 一年後：周年運動', '一年後，地球公轉一圈 <strong>360°</strong> 回到原位。<br>每天提早 4 分鐘 × 365 ≈ <strong>24 小時</strong>，剛好提早一整天 → 恆星 X 又在正午過中天，和第 0 天一模一樣。<br><br><span class="hl-gold">恆星的周年運動</span>：因為地球每天繞日公轉約 1°，恆星每天提早 4 分鐘升起（過中天），一年後提早 24 小時；同樣的星空在<strong>同一時刻</strong>再出現的週期是<strong>一年</strong>。'),
+        yplay: yCard('▶ 公轉一年', '看地球繞太陽一圈：粉紅色的角一天長 1°，從 0° 一路長到 180°（半年），再從另一邊縮回來。'),
+        ydays: yCard('📅 換天數', '每過 1 天：公轉 1°、恆星 X 提早 4 分鐘過中天。'),
+        ywhen: () => { const n = Math.round(S.yd); return ['🕐 X 幾點過中天？', S.ywhen ? '把觀測者轉到<strong>恆星 X 剛好在中天</strong>的那一刻（紅色箭頭指著 X）。<br>過了 ' + n + ' 天：每天提早約 4 分，累積約 ' + eh(em(S.yd)) + ' → <strong>' + hm(yTransit()) + '</strong>。<br>看觀測者站在地球的哪一側：在白天那一側（朝太陽）就看不到 X；轉到夜晚那一側，X 就是晚上看得到的星。' : '回到每天<strong>正午 12:00</strong>（紅色箭頭指著太陽）。', TIP_Y]; },
+        b12: ['12. 今日 20:00 恆星在中天', '回到地面，改成晚上看（課本的打鐵趁熱）。從天球<strong>外面</strong>看站在北緯 23.5° 的觀測者。<br>今天晚上 <strong>20:00</strong>，某顆恆星剛好走到<span class="hl-coral">中天子午線</span>（紅色大圓）上，在正南方、仰角最高。<br>白色細線是它一整晚東升西落的路徑。', TIP_S],
+        b13: ['13. 隔日 20:00：中天偏西 1°', '第二天，這顆星<strong>提早 4 分鐘</strong>（19:56）就到中天了。<br>等到 20:00，它已經多走了 4 分鐘 → 往西移了 <strong>1°</strong>。<br>畫面已經拉近：白點是昨天 20:00 的位置，黃點是今天 20:00 的位置。<br>（1° 就是這麼小。和 C 排一樣，要累積才明顯 → 按 14。）', TIP_S],
+        b14: ['14. 一個月後 20:00：偏西 30°', '每天同一時刻西移 1°，30 天就是 <strong>30°</strong>。<br>換成時間：每天提早 4 分鐘 × 30 ＝ <strong>2 小時</strong>，所以它 18:00 就過中天了。<br>記法：<span class="hl-gold">一天 1°、4 分鐘；一個月 30°、2 小時</span>。', TIP_S],
+        b15: () => ['15. 它幾點過中天？', '把時鐘往回撥到這顆星剛好在中天的時刻。<br>過了 <strong>' + Math.round(S.days) + ' 天</strong>：提早 4 分鐘 × ' + Math.round(S.days) + ' ＝ <strong>' + em(S.days) + ' 分鐘</strong>，所以它在 <strong>' + hm(transitMin()) + '</strong> 過中天。<br>拖滑桿換天數，看過中天的時刻怎麼提早。', '🎯 <strong>如何觀察互動：</strong>右上角讀數會顯示現在的時刻。再按一次這顆按鈕，回到 20:00。'],
+        year: ['🎬 每晚 20:00 看一年', '每天都在 20:00 看同一顆星：它一天天往西移，沒入西方地平面，半年後在地平面下（白天才在天上），最後從東邊繞回來。<br>一年後剛好回到中天——<strong>同樣的星空在同一時刻再現的週期是一年</strong>，這就是周年運動。', TIP_S],
         days: () => ['📅 過了 ' + Math.round(S.days) + ' 天', '每天 20:00 看：恆星西移 1° × ' + Math.round(S.days) + ' ≈ <strong>' + fd(mod(S.days * 360 / 365.25, 360)) + '°</strong>。<br>過中天的時刻提早 4 分鐘 × ' + Math.round(S.days) + ' ＝ ' + em(S.days) + ' 分鐘 → <strong>' + hm(transitMin()) + '</strong>。', TIP_S],
         q1: ['✏️ 打鐵趁熱 題 1', '今日 20:00 某顆恆星位於中天。隔日 20:00，恆星會位於中天偏東或偏西幾度？<details><summary>看答案</summary><strong>中天偏西 1 度</strong>。<br>① 同一顆星提早 4 分鐘（19:56）到達相同的位置。<br>② 4 分鐘後（20:00），恆星會往西移 1 度。</details>', TIP_S],
         q2: ['✏️ 打鐵趁熱 題 2', '一個月後恆星幾點位於中天？當天 20:00 該恆星會位於何處？<details><summary>看答案</summary><strong>18:00 位於中天；20:00 在中天偏西 30 度</strong>。<br>① 同一顆星提早 2 小時到達相同的位置（4 分鐘 × 30）。<br>② 2 小時後，恆星會往西移 30 度（15° × 2）。</details>', TIP_S]
       };
 
-      function goOrbit(p, pT) { S.auto = null; S.year = null; if (S.scene !== 'orbit') { S.scene = 'orbit'; E.fade = 1; pan.x = 0; pan.y = 0; view(VO, true); } S.p = p; S.pT = pT; }
+      function sw(scene, v) { if (S.scene !== scene) { S.scene = scene; E.fade = 1; pan.x = 0; pan.y = 0; view(v, true); } else view(v); }
+      function stop() { S.auto = null; S.year = null; S.yplay = false; }
+      function goDef(n) { stop(); S.def = n; S.when = false; if (n === 1) S.defH = -70; sw('sky', VS); }
+      function goOrbit(p, pT, norev, v) { stop(); S.norev = !!norev; sw('orbit', v || VO); S.p = p; S.pT = pT; }
+      function goYear(d) { stop(); S.ywhen = false; sw('year', VY); if (d != null) S.yd = d; }
       function goSky(days, v) {
-        S.auto = null; S.year = null; S.when = false; S.clock = 20;
-        if (S.scene !== 'sky') { S.scene = 'sky'; E.fade = 1; pan.x = 0; pan.y = 0; view(v || VS, true); } else view(v || VS);
+        stop(); S.def = 0; S.when = false; S.clock = 20;
+        sw('sky', v || VS);
         if (days != null) S.days = days;
       }
       const nearStar = () => ({ yaw: 180 * DEG, pitch: 30 * DEG, dist: 135, tgt: mul(eq(DEC, 0), SR) });
-      on('btn1', () => { goOrbit(0, 0); view(VO); syncUI(); guide('b1'); });
-      on('btn2', () => { goOrbit(0, 1); view(VO); syncUI(); guide('b2'); });
-      on('btn3', () => { goOrbit(1, 1); view({ yaw: 180 * DEG, pitch: 64 * DEG, dist: 900, tgt: [-40, -40, 0] }); syncUI(); guide('b3'); });
-      on('btn4', () => { goOrbit(1, 2); view({ yaw: 180 * DEG, pitch: 64 * DEG, dist: 900, tgt: [-40, -40, 0] }); syncUI(); guide('b4'); });
-      on('btnAll', () => { goOrbit(0, 0); view(VO); S.auto = { T: 0 }; syncUI(); guide('all'); });
-      on('btnBig', () => { S.big = !S.big; goOrbit(1, 1); if (!S.big) view({ yaw: 180 * DEG, pitch: 62 * DEG, dist: 620, tgt: [-A + 70, -10, 0] }); else view(VO); syncUI(); guide('big'); });
-      on('btn5', () => { goSky(0); syncUI(); guide('b5'); });
-      on('btn6', () => { goSky(1, nearStar()); syncUI(); guide('b6'); });
-      on('btn7', () => { goSky(30); syncUI(); guide('b7'); });
-      on('btn8', () => {
-        const was = S.when;
-        if (S.scene !== 'sky') goSky(Math.max(30, S.days)); else { S.year = null; view(VS); }
+      on('btn1', () => { goDef(1); syncUI(); guide('b1'); });
+      on('btn2', () => { goDef(2); syncUI(); guide('b2'); });
+      on('btn3', () => { goOrbit(0, 1, true, { yaw: 180 * DEG, pitch: 62 * DEG, dist: 1100, tgt: [100, -20, 0] }); syncUI(); guide('b3'); });
+      on('btn4', () => { goOrbit(0, 0); syncUI(); guide('b4'); });
+      on('btn5', () => { goOrbit(0, 1); syncUI(); guide('b5'); });
+      on('btn6', () => { goOrbit(1, 1, false, S.big ? VB : null); syncUI(); guide('b6'); });
+      on('btn7', () => { goOrbit(1, 2, false, S.big ? VB : null); syncUI(); guide('b7'); });
+      on('btnAll', () => { goOrbit(0, 0); S.auto = { T: 0 }; syncUI(); guide('all'); });
+      on('btnBig', () => { S.big = !S.big; goOrbit(1, 1, false, S.big ? VB : { yaw: 180 * DEG, pitch: 62 * DEG, dist: 620, tgt: [-A + 70, -10, 0] }); syncUI(); guide('big'); });
+      on('btn8', () => { goYear(30.4); syncUI(); guide('b8'); });
+      on('btn9', () => { goYear(91.3); syncUI(); guide('b9'); });
+      on('btn10', () => { goYear(182.6); syncUI(); guide('b10'); });
+      on('btn11', () => { goYear(365); syncUI(); guide('b11'); });
+      on('btnYearO', () => { const was = S.yplay; goYear(was ? null : (S.yd >= 364 ? 0 : S.yd)); S.yplay = !was; syncUI(); if (S.yplay) guide('yplay'); });
+      on('btnWhen', () => { const was = S.ywhen && S.scene === 'year'; goYear(S.yd < 0.5 ? 91.3 : null); S.ywhen = !was; syncUI(); guide('ywhen'); });
+      $('yearSlider').addEventListener('input', () => {
+        const w = S.ywhen && S.scene === 'year'; goYear(Number($('yearSlider').value)); S.ywhen = w;
+        syncUI(); if (['ydays', 'ywhen'].includes(E.guideKey)) reguide(); else guide('ydays', true);
+      });
+      on('btn12', () => { goSky(0); syncUI(); guide('b12'); });
+      on('btn13', () => { goSky(1, nearStar()); syncUI(); guide('b13'); });
+      on('btn14', () => { goSky(30); syncUI(); guide('b14'); });
+      on('btn15', () => {
+        const was = S.when && S.scene === 'sky' && !S.def;
+        if (S.scene !== 'sky' || S.def) goSky(Math.max(30, S.days)); else { S.year = null; view(VS); }
         if (S.days < 0.5) S.days = 30;
         S.when = !was; S.clock = S.when ? transitMin() / 60 : 20;
-        syncUI(); guide('b8');
+        syncUI(); guide('b15');
       });
       on('btnYear', () => { goSky(0); S.year = { T: 0 }; syncUI(); guide('year'); });
       $('daySlider').addEventListener('input', () => {
         const d = Number($('daySlider').value);
-        if (S.scene !== 'sky') goSky(d); else { S.year = null; S.days = d; }
+        if (S.scene !== 'sky' || S.def) goSky(d); else { S.year = null; S.days = d; }
         if (S.when) S.clock = transitMin() / 60;
         syncUI();
-        if (E.guideKey === 'b8') reguide(); else guide('days', true);
+        if (E.guideKey === 'b15') reguide(); else guide('days', true);
       });
       on('btnQ1', () => { goSky(1, nearStar()); syncUI(); guide('q1'); });
       on('btnQ2', () => { goSky(30); syncUI(); guide('q2'); });
-      on('btnResetAll', () => { S.big = true; S.days = 0; S.when = false; S.clock = 20; E.autoRotate = false; goOrbit(0, 0); pan.x = 0; pan.y = 0; view(VO); syncUI(); guide('intro'); });
+      on('btnResetAll', () => { S.big = true; S.days = 0; S.yd = 0; S.when = false; S.ywhen = false; S.clock = 20; S.p = S.pT = 0; E.autoRotate = false; goDef(1); pan.x = 0; pan.y = 0; view(VS); syncUI(); guide('intro'); });
       PAGE.sync = () => {
-        const o = S.scene === 'orbit', n = Math.round(S.days);
-        act('btn1', o && !S.auto && S.p === 0 && S.pT === 0); act('btn2', o && !S.auto && S.pT === 1 && S.p < 1);
-        act('btn3', o && !S.auto && S.p === 1 && S.pT === 1); act('btn4', o && !S.auto && S.pT === 2);
+        const o = S.scene === 'orbit', y = S.scene === 'year', k = S.scene === 'sky' && !S.def, n = Math.round(S.days), yn = Math.round(S.yd), run = !S.auto;
+        act('btn1', S.scene === 'sky' && S.def === 1); act('btn2', S.scene === 'sky' && S.def === 2);
+        act('btn3', o && S.norev);
+        act('btn4', o && !S.norev && run && S.p === 0 && S.pT === 0); act('btn5', o && !S.norev && run && S.pT === 1 && S.p < 1);
+        act('btn6', o && !S.norev && run && S.p === 1 && S.pT === 1); act('btn7', o && !S.norev && run && S.pT === 2);
         act('btnAll', o && !!S.auto); act('btnBig', S.big);
         $('btnBig').textContent = S.big ? '🔍 角度放大顯示中（按一下看真實的 1°）' : '🔍 真實比例 1°（按一下放大）';
-        act('btn5', !o && n === 0 && !S.when); act('btn6', !o && n === 1 && !S.when); act('btn7', !o && n === 30 && !S.when);
-        act('btn8', !o && S.when); act('btnYear', !o && !!S.year);
+        act('btn8', y && yn === 30 && !S.yplay); act('btn9', y && yn === 91 && !S.yplay); act('btn10', y && yn === 183 && !S.yplay); act('btn11', y && yn === 365 && !S.yplay);
+        act('btnYearO', S.yplay); $('btnYearO').textContent = S.yplay ? '⏸️ 暫停' : '▶ 公轉一年';
+        act('btnWhen', y && S.ywhen);
+        $('yearSlider').value = yn; $('yearVal').textContent = yn + ' 天';
+        act('btn12', k && n === 0 && !S.when); act('btn13', k && n === 1 && !S.when); act('btn14', k && n === 30 && !S.when);
+        act('btn15', k && S.when); act('btnYear', k && !!S.year);
         $('daySlider').value = n; $('dayVal').textContent = n + ' 天';
       };
-      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btn4', 5: 'btn5', 6: 'btn6', 7: 'btn7', 8: 'btn8', 9: 'btnBig' };
-      PAGE.onQuery = (q) => {   // 測試用：?p=1.5 直接跳到動畫的某一刻；?days=90
+      PAGE.STEP = { 1: 'btn1', 2: 'btn2', 3: 'btn3', 4: 'btn4', 5: 'btn5', 6: 'btn6', 7: 'btn7', 8: 'btn8', 9: 'btn9', 10: 'btn10', 11: 'btn11', 12: 'btn12', 13: 'btn13', 14: 'btn14', 15: 'btn15' };
+      PAGE.onQuery = (q) => {   // 測試用：?p=1.5 直接跳到動畫的某一刻；?days=90；?yd=120；?h=0
         const a = /[?&]p=([\d.]+)/.exec(q); if (a) { S.auto = null; S.p = S.pT = Number(a[1]); }
         const b = /[?&]days=(\d+)/.exec(q); if (b) { goSky(Number(b[1])); syncUI(); }
+        const c = /[?&]yd=(\d+)/.exec(q); if (c) { S.yd = Number(c[1]); syncUI(); reguide(); }
+        const d = /[?&]h=(-?\d+)/.exec(q); if (d) { S.defH = Number(d[1]); S.def = 1; PAGE.update = () => {}; }
       };
 
       // ---------- 啟動 ----------
