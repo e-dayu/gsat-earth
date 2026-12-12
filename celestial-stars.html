@@ -273,7 +273,7 @@
       padding: 5px 11px;
       border-radius: 999px;
       pointer-events: none;
-      backdrop-filter: blur(4px);
+      backdrop-filter: none;   /* 效能：蓋在一直重畫的畫布上，不做背景模糊 */
     }
 
     /* 畫布右下懸浮縮放、重置與全螢幕鈕 */
@@ -305,7 +305,7 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      backdrop-filter: blur(4px);
+      backdrop-filter: none;   /* 效能：蓋在一直重畫的畫布上，不做背景模糊 */
       transition: all 0.16s ease;
     }
 
@@ -345,7 +345,7 @@
       border-radius: 12px;
       padding: 10px 12px;
       color: var(--text-main);
-      backdrop-filter: blur(8px);
+      backdrop-filter: none;   /* 效能：蓋在一直重畫的畫布上，不做背景模糊 */
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
       z-index: 8;
       opacity: 0;
@@ -1857,13 +1857,11 @@
 
       function updateAngleHudValues() {
         if (!state.angleHudVisible) return;
-        if (valYaw) valYaw.textContent = (cam.yaw / DEG).toFixed(1) + '° (' + cam.yaw.toFixed(2) + ')';
-        if (valPitch) valPitch.textContent = (cam.pitch / DEG).toFixed(1) + '° (' + cam.pitch.toFixed(2) + ')';
-        if (valZoom) {
-          valZoom.textContent = state.view === 'earth'
-            ? look.zoom.toFixed(2) + 'x（地球視角）'
-            : (ZOOM_BASE_DIST / camera.dist).toFixed(2) + 'x (' + Math.round(camera.dist) + ')';
-        }
+        setTxt(valYaw, (cam.yaw / DEG).toFixed(1) + '° (' + cam.yaw.toFixed(2) + ')');
+        setTxt(valPitch, (cam.pitch / DEG).toFixed(1) + '° (' + cam.pitch.toFixed(2) + ')');
+        setTxt(valZoom, state.view === 'earth'
+          ? look.zoom.toFixed(2) + 'x（地球視角）'
+          : (ZOOM_BASE_DIST / camera.dist).toFixed(2) + 'x (' + Math.round(camera.dist) + ')');
       }
 
       function copyAngleToClipboard() {
@@ -2205,14 +2203,18 @@
       // 3D 繪圖輔助元件
       // =========================================================================
       function drawBackgroundStars(t) {
+        // 效能：顏色固定、只改透明度，不必每顆星每一幀都組一次顏色字串
+        const ga = ctx.globalAlpha;
+        ctx.fillStyle = 'rgb(226, 232, 240)';
         for (let i = 0; i < bgStars.length; i++) {
           const s = bgStars[i];
           const alpha = 0.22 + 0.52 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.globalAlpha = ga * Number(alpha.toFixed(2));
           ctx.beginPath();
           ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.globalAlpha = ga;
       }
 
       function drawFloor(alphaMul) {
@@ -3231,6 +3233,11 @@
       let lastW = 0;
       let lastH = 0;
 
+      // 效能：3D 區捲出畫面時不重畫（時間與動畫照常前進）
+      let onScreen = true;
+      if (window.IntersectionObserver) new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; }).observe(canvas);
+      // 效能：數值沒變就不重寫文字，避免每一幀都讓瀏覽器重新排版
+      function setTxt(el, v) { if (el && el.textContent !== v) el.textContent = v; }
       function animate(now) {
         const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
         lastTime = now;
@@ -3294,6 +3301,7 @@
 
         updateCam(dt);
 
+        if (!onScreen) { requestAnimationFrame(animate); return; }
         ctx.clearRect(0, 0, width, height);
         if (state.scene !== 'planet' && state.e < 0.98) {
           ctx.save();

@@ -265,7 +265,7 @@
       box-shadow:
         0 16px 38px rgba(0, 0, 0, 0.65),
         inset 0 1px 0 rgba(254, 243, 199, 0.16);
-      backdrop-filter: blur(10px);
+      backdrop-filter: none;   /* 效能：蓋在一直重畫的畫布上，不做背景模糊 */
       z-index: 9;
       transform-origin: center center;
       transition:
@@ -408,7 +408,7 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      backdrop-filter: blur(6px);
+      backdrop-filter: none;   /* 效能：蓋在一直重畫的畫布上，不做背景模糊 */
       transition: all 0.16s ease;
     }
 
@@ -492,7 +492,7 @@
       border-radius: 12px;
       padding: 10px 12px;
       color: var(--text-main);
-      backdrop-filter: blur(8px);
+      backdrop-filter: none;   /* 效能：蓋在一直重畫的畫布上，不做背景模糊 */
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
       z-index: 10;
       opacity: 0;
@@ -1355,7 +1355,7 @@
       const items = [];
       function addLine(pts, o) {
         const pp = new Array(pts.length);
-        for (let i = 0; i < pts.length; i++) pp[i] = proj(pts[i]);
+        for (let i = 0; i < pts.length; i++) pp[i] = pts[i] ? proj(pts[i]) : null;
         items.push({ t: 'l', p: pp, c: o.c, w: o.w || 1.5, aN: o.aN == null ? 1 : o.aN, aF: o.aF == null ? 0.45 : o.aF, dash: o.dash || null, bDash: o.bDash || null, bA: o.bA == null ? 0.45 : o.bA });
       }
       function addDot(p, o) { const s = proj(p); if (s) items.push({ t: 'd', s: s, r: o.r, c: o.c, a: o.a == null ? 1 : o.a, ring: o.ring || null }); }
@@ -1371,7 +1371,39 @@
         if (a && b) items.push({ t: 'h', a: a, b: b, c: c, size: size || 9 });
       }
 
+      // 效能：重複出現的文字（描邊＋填色）先畫成小貼圖，之後直接貼上；一直在變的數字照原本的方式畫
+      const TX_FONT = '"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
+      const txCache = new Map(), txSeen = new Map();
       function txt(x, y, text, o) {
+        o = o || {};
+        if (o.base && o.base !== 'middle') { txtRaw(x, y, text, o); return; }
+        const size = o.size || 13, bold = o.bold !== false, col = o.c || '#f8fafc';
+        const key = text + '|' + size + '|' + (bold ? 1 : 0) + '|' + col + '|' + dpr;
+        let sp = txCache.get(key);
+        if (!sp) {
+          const c = (txSeen.get(key) || 0) + 1;
+          if (c < 6) { if (txSeen.size > 800) txSeen.clear(); txSeen.set(key, c); txtRaw(x, y, text, o); return; }
+          txSeen.delete(key);
+          const font = (bold ? '800 ' : '600 ') + size + 'px ' + TX_FONT;
+          ctx.font = font;
+          const wf = ctx.measureText(text).width, w = Math.ceil(wf), pad = 5, cw = w + pad * 2, ch = Math.ceil(size * 1.6) + pad * 2;
+          const cv = document.createElement('canvas');
+          cv.width = Math.ceil(cw * dpr); cv.height = Math.ceil(ch * dpr);
+          const g = cv.getContext('2d');
+          g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          g.font = font; g.textAlign = 'left'; g.textBaseline = 'middle';
+          g.lineJoin = 'round'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(3,6,18,0.88)';
+          g.strokeText(text, pad, ch / 2);
+          g.fillStyle = col; g.fillText(text, pad, ch / 2);
+          sp = { cv: cv, w: wf, pad: pad, cw: cv.width / dpr, ch: cv.height / dpr, h2: ch / 2 };
+          if (txCache.size > 400) txCache.clear();
+          txCache.set(key, sp);
+        }
+        const al = o.align || 'left';
+        const dx = x - (al === 'right' ? sp.w : al === 'center' ? sp.w / 2 : 0) - sp.pad, dy = y - sp.h2;
+        ctx.drawImage(sp.cv, Math.round(dx * dpr) / dpr, Math.round(dy * dpr) / dpr, sp.cw, sp.ch);
+      }
+      function txtRaw(x, y, text, o) {
         o = o || {};
         ctx.font = (o.bold === false ? '600 ' : '800 ') + (o.size || 13) + 'px "PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif';
         ctx.textAlign = o.align || 'left';
@@ -1390,7 +1422,16 @@
           const it = items[n];
           if (it.t === 'l') {
             const p = it.p;
+            let mask = 0;   // 效能：先掃一次，只畫真的有線段的組別
+            for (let i = 0; i < p.length - 1; i++) {
+              const a = p[i], b = p[i + 1];
+              if (!a || !b) continue;
+              if (((a.b && b.b) ? 'b' : 'a') !== pass) continue;
+              mask |= 1 << ((a.far && b.far ? 1 : 0) + (a.h && b.h ? 2 : 0));
+            }
+            if (!mask) continue;
             for (let g = 0; g < 4; g++) {
+              if (!(mask >> g & 1)) continue;
               const far = g & 1, hid = g >> 1;
               let any = false, last = -2;
               ctx.beginPath();
@@ -1659,10 +1700,20 @@
 
         // 星星與短尾巴
         const tailOn = state.playing;
+        if (tailOn) {   // 效能：所有星星的短尾巴合成一筆畫（中間用 null 斷開），不必一顆一顆描
+          const tails = [];
+          for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            if (s.polaris) continue;
+            const H = hourAngle(s.ra, state.t), a = arcPts(s.dec, H - 15 * 0.5, H);
+            for (let k = 0; k < a.length; k++) tails.push(a[k]);
+            tails.push(null);
+          }
+          addLine(tails, { c: '#e2e8f0', w: 1, aN: 0.38, aF: 0.2, bA: 0.3 });
+        }
         for (let i = 0; i < stars.length; i++) {
           const s = stars[i];
           const H = hourAngle(s.ra, state.t);
-          if (tailOn && !s.polaris) addLine(arcPts(s.dec, H - 15 * 0.5, H), { c: '#e2e8f0', w: 1, aN: 0.38, aF: 0.2, bA: 0.3 });
           const p = mul(eq(s.dec, H), R);
           if (s.polaris) {
             addDot(p, { r: 3.2, c: '#fde047' });
@@ -1878,7 +1929,7 @@
       }
 
       // ---------- 主迴圈 ----------
-      let lastT = 0, lastLat = null;
+      let lastT = 0, lastLat = null, onScreen = true;
       function frame(now) {
         const dt = Math.min(0.1, lastT ? (now - lastT) / 1000 : 0.016);
         lastT = now;
@@ -1915,6 +1966,7 @@
           }
         }
         updateCam();
+        if (!onScreen) { requestAnimationFrame(frame); return; }   // 效能：3D 區捲出畫面時不重畫（時間照常流動）
         ctx.clearRect(0, 0, Wd, Hd);
         drawBackground();
         if (state.scene === 'earth') {
@@ -2166,6 +2218,7 @@
       // ---------- 啟動 ----------
       window.addEventListener('resize', resizeCanvas);
       if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(wrap);
+      if (window.IntersectionObserver) new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; }).observe(wrap);
       guide('intro', true);
       resizeCanvas();
       syncUI();

@@ -265,7 +265,7 @@
       box-shadow:
         0 16px 38px rgba(0, 0, 0, 0.65),
         inset 0 1px 0 rgba(254, 243, 199, 0.16);
-      backdrop-filter: blur(10px);
+      backdrop-filter: none;   /* 效能：蓋在一直重畫的畫布上，不做背景模糊 */
       z-index: 9;
       transform-origin: center center;
       transition:
@@ -408,7 +408,7 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      backdrop-filter: blur(6px);
+      backdrop-filter: none;   /* 效能：蓋在一直重畫的畫布上，不做背景模糊 */
       transition: all 0.16s ease;
     }
 
@@ -492,7 +492,7 @@
       border-radius: 12px;
       padding: 10px 12px;
       color: var(--text-main);
-      backdrop-filter: blur(8px);
+      backdrop-filter: none;   /* 效能：蓋在一直重畫的畫布上，不做背景模糊 */
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
       z-index: 10;
       opacity: 0;
@@ -1689,9 +1689,9 @@
         const zoomFactor = (ZOOM_BASE_DIST / camera.dist).toFixed(2);
         const distInt = Math.round(camera.dist);
 
-        if (valYaw) valYaw.textContent = `${yawDeg}° (${normalizeAngle(camera.yaw).toFixed(2)})`;
-        if (valPitch) valPitch.textContent = `${pitchDeg}° (${camera.pitch.toFixed(2)})`;
-        if (valZoom) valZoom.textContent = `${zoomFactor}x (${distInt})`;
+        setTxt(valYaw, `${yawDeg}° (${normalizeAngle(camera.yaw).toFixed(2)})`);
+        setTxt(valPitch, `${pitchDeg}° (${camera.pitch.toFixed(2)})`);
+        setTxt(valZoom, `${zoomFactor}x (${distInt})`);
       }
 
       function copyAngleToClipboard() {
@@ -1961,14 +1961,18 @@
       // 3D 繪圖元件庫
       // =========================================================================
       function drawBackgroundStars(t) {
+        // 效能：顏色固定、只改透明度，不必每顆星每一幀都組一次顏色字串
+        const ga = ctx.globalAlpha;
+        ctx.fillStyle = 'rgb(226, 232, 240)';
         for (let i = 0; i < bgStars.length; i++) {
           const s = bgStars[i];
           const alpha = 0.22 + 0.52 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-          ctx.fillStyle = `rgba(226, 232, 240, ${alpha.toFixed(2)})`;
+          ctx.globalAlpha = ga * Number(alpha.toFixed(2));
           ctx.beginPath();
           ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.globalAlpha = ga;
       }
 
       // 繪製天球下方 3D 透視參考網格（依深度自動霧化淡出）
@@ -2755,6 +2759,11 @@
       // =========================================================================
       let lastTime = performance.now();
 
+      // 效能：3D 區捲出畫面時不重畫（時間與動畫照常前進）
+      let onScreen = true;
+      if (window.IntersectionObserver) new IntersectionObserver((es) => { onScreen = es[es.length - 1].isIntersecting; }).observe(canvas);
+      // 效能：數值沒變就不重寫文字，避免每一幀都讓瀏覽器重新排版
+      function setTxt(el, v) { if (el && el.textContent !== v) el.textContent = v; }
       function animate(now) {
         const dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
         lastTime = now;
@@ -2811,6 +2820,7 @@
         state.animSeasons = stepAnim(state.animSeasons, state.showSeasons);
 
         // 7. 清空畫布並依畫家演算法繪製
+        if (!onScreen) { requestAnimationFrame(animate); return; }
         ctx.clearRect(0, 0, width, height);
         drawBackgroundStars(state.elapsed);
         drawPerspectiveFloor();
