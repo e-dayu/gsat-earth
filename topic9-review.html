@@ -882,6 +882,16 @@
     .wq table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 6px 0 4px; }
     .wq th, .wq td { border: 1px solid var(--border-soft); padding: 6px 9px; color: var(--text-sub); text-align: center; }
     .wq th { color: #fff; background: rgba(56, 189, 248, 0.12); }
+    .wq details.explain { margin: 8px 0 6px; border: 1px solid rgba(125, 211, 252, 0.4); border-radius: 10px; background: rgba(8, 15, 40, 0.75); }
+    .wq details.explain > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin: 8px 10px; padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(125, 211, 252, 0.6); background: rgba(56, 189, 248, 0.16); color: #e0f2fe; font-weight: 800; font-size: 0.88rem; }
+    .wq details.explain > summary::-webkit-details-marker { display: none; }
+    .wq details.explain > summary::before { content: '▶'; font-size: 0.7rem; }
+    .wq details.explain[open] > summary::before { content: '▼'; }
+    .wq details.explain[open] > summary { background: rgba(56, 189, 248, 0.3); }
+    .wq .ex-body { padding: 4px 16px 14px; }
+    .wq .ex-body h5 { color: #7dd3fc; font-size: 0.95rem; margin: 14px 0 4px; }
+    .wq .ex-body p { margin: 4px 0; }
+    .wq .ex-body .sum { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.4); color: #d1fae5; }
     @media (max-width: 720px) {
       .canvas-wrapper { height: 640px; }
       .canvas-guide-card { left: 8px; right: 8px; top: 8px; bottom: auto; width: auto; max-width: none; max-height: 45%; padding: 10px 12px; }
@@ -1011,7 +1021,55 @@
       <ol class="opts"><li>(A) 6 小時</li><li>(B) 12 小時</li><li>(C) 18 小時</li><li>(D) 24 小時</li><li>(E) 不同季節，時間長度不一致</li></ol>
       <h4>容易錯在哪</h4>
       <ul>
-        <li><b>把恆星當成太陽：</b>太陽一年中赤緯在 +23.5° ～ −23.5° 之間移動，所以夏天白天長、冬天白天短。但<b>恆星在天球上的位置固定</b>，A 的赤緯永遠是 0°。</li>
+        <li><b>把恆星當成太陽：</b>太陽一年中赤緯在 +23.5° ～ −23.5° 之間移動，所以夏天白天長、冬天白天短。但<b>恆星在天球上的位置固定</b>，A 的赤緯永遠是 0°。
+          <details class="explain">
+            <summary>完整詳解：什麼是「赤緯」？這句話在說什麼？</summary>
+            <div class="ex-body">
+              <h5>① 先認識「赤緯」：天球上的緯度</h5>
+              <p>地球上用<b>緯度</b>說一個地方離赤道多遠：臺南在北緯 23°，就是在赤道往北 23° 的地方。</p>
+              <p>把地球的赤道往外無限延伸，印到天球上，就是<b>天球赤道</b>。用同樣的方法量星星：<b>星星離天球赤道幾度，就叫它的「赤緯」</b>，常用希臘字母 δ 表示。</p>
+              <ul>
+                <li>在天球赤道<b>北邊</b>記成「＋」，<b>南邊</b>記成「−」，範圍從 −90° 到 ＋90°。</li>
+                <li>天球赤道上的星：赤緯 <b>0°</b>（題目的恆星 A）。</li>
+                <li>天球北極：赤緯 ＋90°；北極星約 ＋89.3°，所以幾乎在天球北極上。</li>
+                <li>天球南極：赤緯 −90°。</li>
+              </ul>
+              <p>一句話：<b>赤緯 ＝ 星星在天球上的「緯度」</b>。（課本 3D-6 的甲～戊，就是五顆赤緯不同的星。）</p>
+
+              <h5>② 赤緯決定一顆星每天走哪一圈</h5>
+              <p>地球自轉，天球看起來每天繞自轉軸轉一圈。星星繞的圈（周日圈）和天球赤道平行，所以<b>星星轉一整天，赤緯都不會變</b>：赤緯 0° 的星一直沿著天球赤道走，赤緯 ＋30° 的星一直沿著「北 30° 的那一圈」走。</p>
+              <p>周日圈有多少在地平面上，就決定這顆星一天在地平面上幾小時。在臺南：</p>
+              <table>
+                <tr><th>赤緯</th><th>周日圈在地平面上</th><th>一天在地平面上</th></tr>
+                <tr><td>＋23.5°（偏北）</td><td>超過一半</td><td>約 13.4 小時</td></tr>
+                <tr><td>0°（天球赤道）</td><td>剛好一半 180°</td><td>12 小時</td></tr>
+                <tr><td>−23.5°（偏南）</td><td>不到一半</td><td>約 10.6 小時</td></tr>
+              </table>
+              <p><button type="button" class="jump" data-jump="b12a">看 3D：A 的周日圈 ▸</button>（再拖 A 排的「A 的赤緯 δ」滑桿，看時數怎麼變）</p>
+
+              <h5>③ 恆星：赤緯一整年都不變</h5>
+              <p>恆星離我們非常非常遠（最近的也要 4 光年以上），地球繞太陽一圈的那點距離，對它們來說小到可以忽略。所以<b>恆星在天球上的位置是固定的</b>，赤緯一整年都一樣。</p>
+              <p>題目說恆星 A 在天球赤道上 → A 的赤緯<b>永遠是 0°</b> → 一年 365 天，每天都在地平面上 <b>12 小時</b>。</p>
+
+              <h5>④ 太陽：赤緯一年中會變</h5>
+              <p>太陽不一樣。地球的自轉軸傾斜 23.5°，又一邊繞著太陽公轉，從地球看，太陽在天球上的位置一年中會<b>往北、往南慢慢移動</b>：</p>
+              <table>
+                <tr><th>日期</th><th>太陽的赤緯</th><th>太陽直射</th><th>臺南白天長度</th></tr>
+                <tr><td>春分（3 月）</td><td>0°</td><td>赤道</td><td>約 12 小時</td></tr>
+                <tr><td>夏至（6 月）</td><td>＋23.5°</td><td>北回歸線</td><td>約 13.4 小時（最長）</td></tr>
+                <tr><td>秋分（9 月）</td><td>0°</td><td>赤道</td><td>約 12 小時</td></tr>
+                <tr><td>冬至（12 月）</td><td>−23.5°</td><td>南回歸線</td><td>約 10.6 小時（最短）</td></tr>
+              </table>
+              <p>對照 ② 的表就懂了：太陽的赤緯在變，它每天走的周日圈也跟著變，所以<b>夏天白天長、冬天白天短</b>。「太陽一年中赤緯在 ＋23.5° ～ −23.5° 之間移動」說的就是這件事。</p>
+
+              <h5>⑤ 回到題目：為什麼不選 (E)</h5>
+              <p>選 (E)「不同季節，時間長度不一致」，是把恆星 A 想成太陽：以為 A 也會像太陽一樣，夏天待得久、冬天待得短。</p>
+              <p>但 A 是恆星，赤緯固定在 0°，所以每天都是 12 小時。季節改變的只有<b>這 12 小時落在白天還是晚上</b>：夏至時太陽就在 A 旁邊，A 跟著太陽一起升落，整段都在白天，被陽光蓋住看不到；冬至時太陽在 A 的對面，A 整夜都在天上。</p>
+              <p><button type="button" class="jump" data-jump="seasonSum">看 3D：夏至 ▸</button><button type="button" class="jump" data-jump="seasonWin">看 3D：冬至 ▸</button></p>
+              <div class="sum">✅ 總結：<b>赤緯 ＝ 天球上的緯度</b>。恆星的赤緯固定 → 在地平面上的時間全年一樣；太陽的赤緯一年在 ±23.5° 之間變 → 白天長短隨季節改變。恆星 A 赤緯 0°，每天都是 <b>12 小時</b>，答案 (B)。</div>
+            </div>
+          </details>
+        </li>
         <li><b>把「在地平面上」和「看得到」混在一起：</b>季節改變的是 A 在<b>白天還是晚上</b>出現（白天被陽光蓋住看不到），不是它在地平面上的時間長短。</li>
       </ul>
       <h4>正確想法</h4>
