@@ -320,6 +320,171 @@
       color: #e0f2fe;
     }
 
+
+    .fab-btn-guide {
+      background: linear-gradient(135deg, rgba(48, 36, 18, 0.92), rgba(28, 21, 12, 0.94));
+      border-color: rgba(245, 198, 96, 0.62);
+      color: #fde68a;
+    }
+
+    .fab-btn-guide:hover {
+      background: linear-gradient(135deg, rgba(84, 60, 22, 0.95), rgba(48, 35, 14, 0.95));
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .fab-btn-guide.pulse-catch {
+      animation: catchPulse 0.55s ease;
+    }
+
+    @keyframes catchPulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.75); }
+      45% { transform: scale(1.12); box-shadow: 0 0 0 10px rgba(251, 191, 36, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    }
+
+    /* =========================================================================
+       畫布內：直立式黑曜琥珀金教學互動面板（靠下、依內容伸縮、過高可捲動）
+       ========================================================================= */
+    .canvas-guide-card {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      width: 286px;
+      max-width: calc(100% - 28px);
+      height: auto;
+      max-height: calc(100% - 108px);
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(28, 22, 16, 0.93) 0%, rgba(16, 13, 10, 0.95) 100%);
+      border: 1px solid rgba(245, 198, 96, 0.52);
+      border-radius: 15px;
+      padding: 15px 16px;
+      color: #fef3c7;
+      box-shadow:
+        0 16px 38px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(254, 243, 199, 0.16);
+      backdrop-filter: blur(10px);
+      z-index: 9;
+      transform-origin: center center;
+      transition:
+        transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.32s ease,
+        box-shadow 0.25s ease;
+    }
+
+    .canvas-guide-card::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .canvas-guide-card::-webkit-scrollbar-thumb {
+      background: rgba(245, 198, 96, 0.42);
+      border-radius: 999px;
+    }
+
+    .canvas-guide-card.is-collapsed {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(var(--fly-x, 260px), var(--fly-y, 40px)) scale(0.12);
+    }
+
+    .canvas-guide-card.is-flash {
+      box-shadow:
+        0 0 0 2px rgba(251, 191, 36, 0.72),
+        0 18px 42px rgba(0, 0, 0, 0.70),
+        inset 0 1px 0 rgba(254, 243, 199, 0.25);
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid rgba(245, 198, 96, 0.24);
+    }
+
+    .guide-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      line-height: 1.38;
+      color: #fde68a;
+      letter-spacing: 0.01em;
+    }
+
+    .guide-close-btn {
+      appearance: none;
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(245, 198, 96, 0.35);
+      background: rgba(245, 198, 96, 0.12);
+      color: #fde68a;
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s ease;
+    }
+
+    .guide-close-btn:hover {
+      background: rgba(245, 198, 96, 0.28);
+      border-color: #fde68a;
+      color: #ffffff;
+    }
+
+    .guide-body {
+      font-size: 0.98rem;
+      line-height: 1.68;
+      color: #fef9c3;
+      margin-bottom: 11px;
+    }
+
+    .guide-body strong {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .guide-tip {
+      font-size: 0.92rem;
+      line-height: 1.58;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .guide-tip strong {
+      color: #ffffff;
+    }
+
+    @media (max-width: 720px) {
+      .canvas-guide-card {
+        width: 248px;
+        bottom: 140px;
+        max-height: calc(100% - 232px);
+        padding: 12px 13px;
+      }
+      .guide-title { font-size: 0.98rem; }
+      .guide-body { font-size: 0.91rem; }
+      .guide-tip { font-size: 0.85rem; }
+    }
+
+    /* 3D-1：說明卡放在左側（避開左上角狀態框），手機版改放上方 */
+    .canvas-guide-card { top: 74px; bottom: auto; max-height: calc(100% - 128px); }
+    @media (max-width: 720px) {
+      .canvas-wrapper { height: 600px; }
+      .canvas-guide-card { left: 8px; right: 8px; top: 70px; bottom: auto; width: auto; max-width: none; max-height: 42%; padding: 10px 12px; }
+      .guide-header { margin-bottom: 6px; padding-bottom: 6px; }
+      .guide-body { margin-bottom: 8px; line-height: 1.58; }
+    }
+    .canvas-hint { display: none; }
+
     .fab-btn-fs.is-active {
       background: rgba(239, 68, 68, 0.28);
       border-color: rgba(248, 113, 113, 0.75);
@@ -738,6 +903,16 @@
 
         <div class="canvas-hint">🖱️ 左鍵旋轉 · 右鍵平移 · 滾輪縮放｜兩指縮放、平移</div>
 
+        <!-- 畫布內教學說明卡（比照 3D-2：點按鈕出現說明，可收合到右下「教學說明」） -->
+        <aside class="canvas-guide-card" id="canvasGuideCard" aria-live="polite">
+          <div class="guide-header">
+            <div class="guide-title" id="guideTitle">🧭 初始天球空間</div>
+            <button type="button" class="guide-close-btn" id="btnCloseGuide" title="收合至右下方教學說明">✕</button>
+          </div>
+          <div class="guide-body" id="guideBody"></div>
+          <div class="guide-tip" id="guideTip"></div>
+        </aside>
+
         <!-- 右下角懸浮操作鈕 -->
         <div class="canvas-fab">
           <button type="button" id="fabZoomIn" class="fab-btn" title="放大">＋</button>
@@ -752,6 +927,7 @@
             </svg>
             <span>全螢幕</span>
           </button>
+          <button type="button" id="fabGuideToggle" class="fab-btn fab-btn-guide" title="開啟／收合教學說明">📖 教學說明</button>
         </div>
       </div>
 
@@ -866,6 +1042,12 @@
       if (!ctx) return;
 
       const liveText = document.getElementById('liveText');
+      const canvasGuideCard = document.getElementById('canvasGuideCard');
+      const guideTitle = document.getElementById('guideTitle');
+      const guideBody = document.getElementById('guideBody');
+      const guideTip = document.getElementById('guideTip');
+      const btnCloseGuide = document.getElementById('btnCloseGuide');
+      const fabGuideToggle = document.getElementById('fabGuideToggle');
       const bodyBtns = document.querySelectorAll('.body-btn');
       const btnAddAll = document.getElementById('btnAddAll');
       const btnClearAll = document.getElementById('btnClearAll');
@@ -941,7 +1123,10 @@
         pinchDist: 0,
         angleHudVisible: false,
         autoRotate: true,   // 預設讓水平角緩緩轉動
-        hudHover: false
+        hudHover: false,
+        guideCollapsed: false,
+        viewShiftX: 0,
+        viewShiftY: 0
       };
 
       function normalize3(x, y, z) {
@@ -1055,8 +1240,8 @@
 
         const scale = camera.focal / depth;
         return {
-          x: width * 0.5 + pan.x + x1 * scale,
-          y: height * 0.50 + pan.y - y2 * scale,
+          x: width * 0.5 + pan.x + state.viewShiftX + x1 * scale,
+          y: height * 0.50 + pan.y + state.viewShiftY - y2 * scale,
           z: z2,
           depth: depth,
           scale: scale
@@ -1182,6 +1367,106 @@
       // =========================================================================
       // 狀態控制與 UI 同步
       // =========================================================================
+      // =========================================================================
+      // 畫布內教學說明卡（比照 3D-2：展開 / 收合飛入右下「教學說明」按鈕）
+      // =========================================================================
+      function syncGuideMotionVector() {
+        if (!canvasGuideCard || !fabGuideToggle) return;
+        const a = canvasGuideCard.getBoundingClientRect(), b = fabGuideToggle.getBoundingClientRect();
+        if (a.width === 0 || b.width === 0) return;
+        canvasGuideCard.style.setProperty('--fly-x', ((b.left + b.width / 2) - (a.left + a.width / 2)).toFixed(1) + 'px');
+        canvasGuideCard.style.setProperty('--fly-y', ((b.top + b.height / 2) - (a.top + a.height / 2)).toFixed(1) + 'px');
+      }
+      function closeGuideCard() {
+        if (!canvasGuideCard || state.guideCollapsed) return;
+        syncGuideMotionVector();
+        state.guideCollapsed = true;
+        canvasGuideCard.classList.add('is-collapsed');
+        if (fabGuideToggle) setTimeout(() => {
+          fabGuideToggle.classList.remove('pulse-catch');
+          void fabGuideToggle.offsetWidth;
+          fabGuideToggle.classList.add('pulse-catch');
+        }, 260);
+      }
+      function openGuideCard() {
+        if (!canvasGuideCard) return;
+        state.guideCollapsed = false;
+        canvasGuideCard.classList.remove('is-collapsed');
+      }
+      function showGuide(key, quiet) {
+        const g = GUIDE_TEXT[key];
+        if (!g || !canvasGuideCard) return;
+        const v = typeof g === 'function' ? g() : g;
+        guideTitle.textContent = v[0];
+        guideBody.innerHTML = v[1];
+        guideTip.innerHTML = v[2];
+        if (quiet) return;
+        openGuideCard();
+        canvasGuideCard.scrollTop = 0;
+        canvasGuideCard.classList.remove('is-flash');
+        void canvasGuideCard.offsetWidth;
+        canvasGuideCard.classList.add('is-flash');
+        setTimeout(() => canvasGuideCard.classList.remove('is-flash'), 520);
+      }
+      const TIP_DRAG = '🎯 <strong>如何觀察互動：</strong>左鍵拖曳旋轉、滾輪或雙指縮放、右鍵或兩指拖曳平移。';
+      const GUIDE_TEXT = {
+        intro: ['🧭 初始天球空間',
+          '畫面中央的藍色球是<strong>地球（觀測中心）</strong>，外面半透明的大球是<strong>假想天球殼</strong>，下方是透視參考網格。<br>請依序按「加入天體」的按鈕把天體放進空間，再試「空間投影」，看天球是怎麼來的。',
+          TIP_DRAG + '右上角可暫停自動旋轉。'],
+        moon: ['🌕 月亮（最近）',
+          '月亮是離地球<strong>最近</strong>的天體，約 <strong>38 萬公里</strong>，光只要約 1.3 秒就到。<br>畫面中它離地球最近；底下的垂直虛線和地板光圈，標出它在空間中的真實位置。',
+          '🎯 接著加入「太陽」，比一比兩者離地球的遠近。'],
+        sun: ['☀️ 太陽（中遠）',
+          '太陽離地球約 <strong>1.5 億公里</strong>，是月亮的約 <strong>390 倍</strong>遠，陽光要走約 8 分 20 秒。<br>⚠️ 畫面中的距離只是示意：如果月亮離地球 1 公分，太陽要放在約 <strong>4 公尺</strong>外。',
+          '🎯 接著加入恆星 A、B、C：它們比太陽還要遠非常多。'],
+        starA: ['✦ 近處恆星 A',
+          '太陽以外的恆星都非常遠，距離要用<strong>光年</strong>（光走一年的距離）來算。最近的恆星（比鄰星）約 4.2 光年，大約是太陽距離的 <strong>27 萬倍</strong>。<br>恆星 A 代表「比較近」的恆星：數光年遠（例如天狼星約 8.6 光年）。',
+          '🎯 用前面的比例：月亮 1 公分，最近的恆星要在約 <strong>1000 公里</strong>外——比台灣南北還長兩倍多。'],
+        starB: ['✦ 遠處恆星 B',
+          '恆星 B 代表<strong>數百光年</strong>遠的恆星（例如北極星約 400 多光年）。<br>它發出的光要走幾百年才到地球，我們今晚看到的是它幾百年前的樣子。',
+          '🎯 從地球看出去，A 和 B 都只是天上一個亮點，肉眼分不出誰遠誰近。'],
+        starC: ['✦ 極遠恆星 C',
+          '恆星 C 代表<strong>數千光年</strong>遠的恆星（例如天津四約 2600 光年）。<br>月亮、太陽、恆星 A、B、C 的真實距離天差地遠，但在天空中看起來全都「貼在同一片天上」。',
+          '🎯 五個天體都加入後，試試「空間投影」的「投影至天球殼」。'],
+        addAll: ['＋ 全部加入',
+          '五個天體一次放進空間：月亮最近、太陽中遠、恆星 A → B → C 越來越遠。<br>每個天體下方的<strong>垂直虛線與地板光圈</strong>，讓你在 3D 空間中看出它們真正的位置和遠近。',
+          '🎯 拖曳旋轉從不同角度看，再按「投影至天球殼」。'],
+        clearAll: ['✕ 全部清空',
+          '所有天體都移除，投影也一併取消，回到只有地球、天球殼和參考網格的初始空間。',
+          '🎯 可以重新一個一個加入天體，從頭再看一次。'],
+        removed: () => {
+          const n = getActiveCount();
+          return ['➖ 移除天體', n ? '已把這個天體移出空間，畫面上還有 <strong>' + n + '</strong> 個天體。' : '畫面上已經沒有天體了。', '🎯 再按一次同一個按鈕就能加回來。'];
+        },
+        sky: ['🌌 投影至天球殼',
+          '每個天體都沿著<strong>「地球 → 天體」的視線</strong>（粉紅虛線）被推到天球殼上；淡淡的小球是它原本的真實位置。<br>推的過程中<strong>方向不變、距離被拿掉</strong>：不論原本多遠，最後都貼在同一個球面上。<br>這就是天球：<strong>只記錄天體的方向，不管遠近</strong>。',
+          '🎯 轉到從地球往外看的方向：天體原本的位置和投影點落在同一條視線上，從地球看起來就是同一點。'],
+        skyOff: ['🌌 取消天球投影',
+          '天體回到它們在空間中的真實位置，又能看出遠近差別。',
+          '🎯 來回切換幾次，注意每個天體都只沿著自己的那條視線前後移動。'],
+        floor: ['🗺️ 投影至平面網格（2D 北極俯視）',
+          '天體（連同地球）<strong>垂直往下壓</strong>到參考網格上，畫面同時轉到<strong>天球北極正上方往下看</strong>——這就是考卷最常見的 2D 北極俯視圖。<br>彩色實線是從地球到各天體投影點的連線，代表它們的<strong>方位</strong>。',
+          '🎯 壓平後保留了方位，但<strong>失去高低和遠近</strong>：看 2D 圖時要記得它是從北極上方看下來的。再按一次回到 3D。'],
+        floorOff: ['🗺️ 取消平面投影',
+          '天體回到 3D 空間，畫面也轉回立體視角。',
+          '🎯 試試「僅切換正上方俯視」，比較「換視角」和「壓平」有什麼不同。'],
+        top: ['⬆️ 正上方俯視',
+          '只換<strong>視角</strong>、不壓平：攝影機移到<strong>天球北極正上方</strong>往下看，天體仍留在原本的 3D 位置，只是上下方向疊在一起。<br>和「投影至平面網格」比一比：從正上方看，天體的方位和壓平後差不多；真正的差別要轉到側面才看得出來（天體有沒有被壓到網格上）。',
+          '🎯 拖曳畫面就會離開俯視；再按一次回到立體 3D。'],
+        topOff: ['⬆️ 回到立體 3D',
+          '攝影機回到原本的斜側視角，可以再看出天體的高低與遠近。',
+          TIP_DRAG],
+        opacity: () => ['🔮 天球透明度：' + Math.round(state.shellOpacity * 100) + '%',
+          '調整假想天球殼的透明度：<strong>0%</strong> 完全看不到球面，方便看清裡面的天體；調高則像一顆實心的球，更容易感覺「天體都貼在球面上」。',
+          '🎯 先按「投影至天球殼」，再把透明度調高，最能看出天球的樣子。'],
+        shellOff: ['✨ 關掉球面',
+          '天球殼的球面隱藏了（透明度 0%），只留下三條大圓線，裡面的天體看得最清楚。',
+          '🎯 再按一次會恢復成原本的透明度。'],
+        shellOn: () => ['✨ 打開球面',
+          '天球殼的球面恢復顯示（透明度 ' + Math.round(state.shellOpacity * 100) + '%）。天球是以地球為球心、半徑無窮大的假想球面。',
+          '🎯 用左邊的滑桿可以細調透明度。']
+      };
+
       function getActiveCount() {
         let c = 0;
         for (let i = 0; i < celestialBodies.length; i++) {
@@ -1819,6 +2104,16 @@
           state.floorAnim = state.anim.fromFloor + (state.anim.toFloor - state.anim.fromFloor) * e;
         }
 
+        // 說明卡展開時，把 3D 中心移到沒被卡片蓋住的地方
+        let tsx = 0, tsy = 0;
+        if (canvasGuideCard && !state.guideCollapsed) {
+          if (window.innerWidth <= 720) tsy = Math.min(150, (canvasGuideCard.offsetTop + canvasGuideCard.offsetHeight) * 0.5 - 30);
+          else if (width > 620) tsx = (canvasGuideCard.offsetLeft + canvasGuideCard.offsetWidth) * 0.5;
+        }
+        const sk = Math.min(1, dt * 6);
+        state.viewShiftX += (tsx - state.viewShiftX) * sk;
+        state.viewShiftY += (tsy - state.viewShiftY) * sk;
+
         ctx.clearRect(0, 0, width, height);
         drawBackgroundStars(state.elapsed);
         drawPerspectiveFloor();
@@ -1950,6 +2245,7 @@
           if (b.active && b.pop <= 0.01) b.pop = 0.01;
           syncBodyButtons();
           updateLiveExplanation();
+          showGuide(b.active ? b.id : 'removed');
         });
       });
 
@@ -1961,6 +2257,7 @@
           });
           syncBodyButtons();
           updateLiveExplanation();
+          showGuide('addAll');
         });
       }
 
@@ -1971,6 +2268,7 @@
           state.floorProjected = false;
           syncBodyButtons();
           triggerProjectionAnim();
+          showGuide('clearAll');
         });
       }
 
@@ -1979,6 +2277,7 @@
           ensureBodiesExist();
           state.skyProjected = !state.skyProjected;
           triggerProjectionAnim();
+          showGuide(state.skyProjected ? 'sky' : 'skyOff');
         });
       }
 
@@ -1996,10 +2295,13 @@
             resetView3D(); // 平滑復原至預設 3D 立體視角
           }
           triggerProjectionAnim();
+          showGuide(state.floorProjected ? 'floor' : 'floorOff');
         });
       }
 
-      if (btnTopView) btnTopView.addEventListener('click', toggleTopView);
+      if (btnTopView) btnTopView.addEventListener('click', () => { toggleTopView(); showGuide(state.isTopView ? 'top' : 'topOff'); });
+      if (btnCloseGuide) btnCloseGuide.addEventListener('click', closeGuideCard);
+      if (fabGuideToggle) fabGuideToggle.addEventListener('click', () => { if (state.guideCollapsed) openGuideCard(); else closeGuideCard(); });
       if (fabReset) fabReset.addEventListener('click', resetView3D);
       if (fabZoomIn) fabZoomIn.addEventListener('click', () => adjustZoom(-85));
       if (fabZoomOut) fabZoomOut.addEventListener('click', () => adjustZoom(85));
@@ -2014,15 +2316,22 @@
       }
 
       if (shellOpacitySlider) {
-        shellOpacitySlider.addEventListener('input', e => applyShellOpacity(e.target.value));
+        shellOpacitySlider.addEventListener('input', e => {
+          applyShellOpacity(e.target.value);
+          showGuide('opacity', state.guideKeyOpacity === true && !state.guideCollapsed);
+          state.guideKeyOpacity = true;
+        });
+        shellOpacitySlider.addEventListener('change', () => { state.guideKeyOpacity = false; });
       }
 
       if (btnQuickOpacity) {
         btnQuickOpacity.addEventListener('click', () => {
           if (state.shellOpacity > 0.01) {
             applyShellOpacity(0);
+            showGuide('shellOff');
           } else {
             applyShellOpacity(state.lastNonZeroOpacity || 28);
+            showGuide('shellOn');
           }
         });
       }
@@ -2059,6 +2368,7 @@
         syncBodyButtons();
         applyShellOpacity(28);
         updateLiveExplanation();
+        showGuide('intro', true);
         syncAutoRotateBtn();
         showAngleHud(false); // 一開始先露出 3 秒，讓人知道暫停鈕在這裡
         requestAnimationFrame(animate);
